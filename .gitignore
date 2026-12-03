@@ -9,6 +9,7 @@ simulation/**
 !simulation/**/
 !simulation/**/*.py
 !simulation/**/*.ipynb
+!simulation/**/*.md
 !simulation/NullingPIC_Gen2_sims/P-*/*.csv
 !simulation/NullingPIC_Gen2_sims/P-*/*.ind
 !simulation/NullingPIC_Gen2_sims/P-*/*.gds

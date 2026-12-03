@@ -1,22 +1,70 @@
-"""Small helpers shared across the library."""
+''' Small helpers shared across the library.
+
+Contents
+--------
+param_str, parse_param
+    The naming convention of scan parameters in file names (Wav1p450, Radius500p000, ...)
+interp_pchip
+    Shape-preserving interpolation without extrapolation, used for the n_eff tables
+'''
 
 
 def param_str(value, decimals=3):
-    """Filename-safe string for a scan parameter: 1.45 -> '1p450', 500 -> '500p000'.
+    ''' File-name-safe string for a scan parameter.
 
-    This is the naming convention used for scan outputs (Wav1p450, Radius500p000, ...).
-    """
+    The naming convention of scan outputs (Wav1p450, Radius500p000, ...): 1.45 -> '1p450', 500 -> '500p000'.
+
+    Parameters
+    ----------
+    value : float
+        Parameter value
+    decimals : int
+        Number of decimals
+
+    Returns
+    -------
+    text : str
+        The value with its decimal point written as p
+    '''
     return f"{value:0.{decimals}f}".replace(".", "p")
 
 
 def parse_param(text):
-    """Inverse of param_str: '1p450' -> 1.45."""
+    ''' Value of a scan parameter in a file name: the inverse of param_str ('1p450' -> 1.45).
+
+    Parameters
+    ----------
+    text : str
+        The value as written by param_str
+
+    Returns
+    -------
+    value : float
+        The parameter value
+    '''
     return float(str(text).replace("p", "."))
 
 
 def interp_pchip(x, y, xq):
-    """Shape-preserving (PCHIP) interpolation of y(x) at xq, without extrapolation: NaN where xq is outside [x[0], x[-1]].
-    x must increase. With one point, a constant that is valid only at that x."""
+    ''' Shape-preserving (PCHIP) interpolation, without extrapolation.
+
+    Points within a relative 1e-9 of the ends count as inside. With one point the result is that point's value, valid
+    only at that x.
+
+    Parameters
+    ----------
+    x : array_like
+        Sample positions, increasing
+    y : array_like
+        Sample values
+    xq : array_like
+        Positions to interpolate at
+
+    Returns
+    -------
+    yq : ndarray
+        Interpolated values, shape of xq; NaN where xq is outside [x[0], x[-1]] (and everywhere if x is empty)
+    '''
     import numpy as np
     from scipy.interpolate import PchipInterpolator
     x, y, xq = np.asarray(x, float), np.asarray(y, float), np.asarray(xq, float)

@@ -1,19 +1,32 @@
-"""RSoft circuits: the structures as RSoft CAD (.ind files), exportable to GDS with RSoft's own export.
+''' RSoft circuits: structures as RSoft CAD (.ind) files, exportable to GDS with RSoft's own export.
 
-Paths and widths come from rsoft_lib.geometry. A path becomes straight lines and circular arcs (an arc is one RSoft segment, a raised-cosine
-taper is one segment with a user taper), the segments are put into pathways with launch fields and monitors, and the file is written
-and checked with RSoft's own parser. rsoft_lib.gds has the independent GDS reader and writer.
+A circuit is a list of RSoft segments (straight lines, tapers and circular arcs) and pathways through them, with a
+launch field and power and phase monitors per pathway. Paths and widths can come from rsoft_lib.geometry (add_path,
+paths_to_circuit fit them with lines and arcs) or be built piece by piece (add_route). The file is written with the
+symbols, materials and numerical settings of a BeamPROP run and read back with RSoft's own parser. rsoft_lib.gds has
+an independent GDS reader and writer.
 
-Contents (in this order)
-    Global parameters   defaults of the files: mode file, segment limit, materials, taper profiles
-    File text           _material_block, _segment_text, _ind_text, _write_ind
-    Arcs                arc_end_point, fit_path (x, z, phi -> lines and free arcs)
-    Circuit             segments, pathways and the file: line, arc, free_arc, add_path, add_pathway, path_length, extent, write, export, plot;
-                        builders add_mmi, add_delay_arm, add_sbend, add_sidestep, add_route, add_apd, add_tapered_arm
-    Any path            paths_to_circuit (x, z, phi, width -> a circuit with one pathway per path)
-    mzi                 an unbalanced Mach-Zehnder: two 2x2 MMIs joined by a bump delay arm and a tapered arm
-    Run helpers         pathway_file_symbols (the symbols to set per run), ind2gds (RSoft's GDS export)
-"""
+Contents
+--------
+Global parameters
+    DEFAULT_MODE_FILE, MAX_PATHWAY_SEGMENTS, materials, PROFILES (user-taper expressions)
+File text
+    _material_block, _segment_text, _ind_text, _write_ind
+Arcs
+    arc_end_point, fit_path (x, z, phi -> lines and free arcs)
+APD tables
+    read_apd_tables, apd_pieces (achromatic-phase-delay designs as route pieces)
+Circuit
+    Segment, Pathway (the records), Circuit: line, arc, free_arc, add_path, add_pathway, segment, pathway,
+    pathway_segments, path_length, extent, write, export, plot; builders add_route, add_sidestep, add_sbend,
+    add_delay_arm, add_apd, add_mmi, add_tapered_arm
+Any path
+    paths_to_circuit (x, z, phi, width -> a circuit with one pathway per path)
+Devices
+    mzi (an unbalanced Mach-Zehnder with MMIs), radiation_witness (the first P-03 layouts)
+Run helpers
+    pathway_file_symbols (the symbols to set per run), ind2gds (RSoft's GDS export)
+'''
 
 
 import re
@@ -98,16 +111,57 @@ PROFILES = {"cosine": "0.5 - 0.5*cos(180*z)"}
 
 
 def _material_block(number, name, index_factor=None):
-    """The material block of the .ind file: the library index of MATERIAL_NK_FILE, times index_factor if there is one."""
+    ''' Material block of the .ind file.
+
+    Parameters
+    ----------
+    number : int
+        Material number in the file
+    name : str
+        Material name
+    index_factor : str or None
+        Factor applied to the library index (the core: CORE_INDEX_FACTOR); None for the library index itself
+
+    Returns
+    -------
+    text : str
+        The material block, from MATERIAL_TEMPLATE with MATERIAL_NK_FILE as the index library
+    '''
     return MATERIAL_TEMPLATE.format(number=number, name=name, nk_file=MATERIAL_NK_FILE,
                                     scale=f"{index_factor}*" if index_factor else "")
 
 
 def _segment_text(n, kind, A, B, wa, wb, width, extended=False, user_taper=None, free_arc=None):
-    """The text of one RSoft segment: a line or an arc (arc_iangle = 0, tangent to z at A) from A to B, with widths wa and wb.
-    `width` is the default width symbol; widths are written when they differ from it. user_taper is the number k of a
-    user_taper block (width_taper = TAPER_USER_k); otherwise a width change is linear. free_arc = (radius, iangle, fangle)
-    writes the arc as ARC_FREE (any start heading) instead of arc_iangle = 0."""
+    ''' Text of one RSoft segment.
+
+    Widths are written only where they differ from the default width symbol. A width change is a user taper if user_taper
+    is given, otherwise linear.
+
+    Parameters
+    ----------
+    n : int
+        Segment number
+    kind : str
+        "line" or "arc"
+    A, B : tuple of float
+        Begin and end points (x, z), in um
+    wa, wb : float
+        Widths at A and B, in um
+    width : float
+        The file's default width, in um
+    extended : bool
+        Write extended = 1 (width measured across the segment)
+    user_taper : int or None
+        Number k of a user_taper block (width_taper = TAPER_USER_k)
+    free_arc : tuple or None
+        (radius, initial heading, final heading) of an arc written as ARC_FREE (degrees from +z toward +x); None writes an
+        arc tangent to z at A (ARC_IANGLE, arc_iangle = 0)
+
+    Returns
+    -------
+    text : str
+        The segment block
+    '''
     lines = [f"segment {n}"]
     if extended:
         lines.append("\textended = 1")
@@ -130,12 +184,41 @@ def _segment_text(n, kind, A, B, wa, wb, width, extended=False, user_taper=None,
 def _ind_text(segments, pathways, launch_x, xmin, xmax, width, height, Padding, PML_width, Contrast, Grid_Size, Grid_Edge, Step_z,
               pade_order, wavelength, core_material, cladding_material, write_materials, launch_files, monitor_files,
               launch_pathways=None, user_tapers=()):
-    """The text of a BeamPROP .ind file: symbols, materials, user tapers, segments, pathways, monitors and launch fields.
+    ''' Text of a BeamPROP .ind file.
 
-    segments : the text of every segment (see _segment_text); pathways : for every pathway the list of its segment numbers;
-    launch_x : the lateral position (x) of the start of every pathway (where its launch field goes);
-    launch_pathways : the pathways (1, 2, ...) that get a launch field (default: all); user_tapers : the text of the
-    user_taper blocks. Every pathway gets a power and a phase monitor."""
+    Symbols, materials, user tapers, segments, pathways, monitors (a power and a phase monitor per pathway) and launch
+    fields. The numerical settings become symbols, so a run can change them (run_scan, run_sim).
+
+    Parameters
+    ----------
+    segments : list of str
+        Text of every segment (_segment_text)
+    pathways : list of list of int
+        Segment numbers of every pathway
+    launch_x : list of float
+        x of the start of every pathway (where its launch field goes), in um
+    xmin, xmax : float
+        x extent of the circuit including widths, in um (the domain is this extent plus Padding)
+    width, height : float
+        Default waveguide width and height, in um
+    Padding, PML_width, Contrast, Grid_Size, Grid_Edge, Step_z, pade_order, wavelength
+        Numerical settings and the core index contrast (see Circuit.write)
+    core_material, cladding_material : str
+        Material names
+    write_materials : bool
+        Include the material blocks
+    launch_files, monitor_files : list of str
+        Mode file of every pathway, written as Launch_filename_k and Monitor_filename_k
+    launch_pathways : list of int or None
+        Pathways (from 1) that get a launch field (None: all)
+    user_tapers : sequence of str
+        Text of the user_taper blocks
+
+    Returns
+    -------
+    text : str
+        The whole file, with LF line ends
+    '''
     n = len(pathways)
     esc = lambda s: str(s).replace("\\", "\\\\")
     symbols = {
@@ -181,9 +264,26 @@ def _ind_text(segments, pathways, launch_x, xmin, xmax, width, height, Padding, 
 
 
 def _write_ind(ind_path, text, validate=True):
-    """Write the .ind file (CRLF line ends) and, if validate and RSoft's tools are installed, read it back with RSoft's own parser
-    (rstools.RSoftCircuit.read returns 1 when it reads the file and 0 when it fails), so a syntax error or a limit such as the
-    pathway length shows up in Python and not when you open the file in the CAD."""
+    ''' Write an .ind file and check it with RSoft's own parser.
+
+    The file is written with CRLF line ends. If validate and RSoft's Python tools are installed, it is read back with
+    rstools.RSoftCircuit.read (1 = read, 0 = failed), so a syntax error or a limit such as the pathway length shows up in
+    Python rather than when the file is opened in the CAD.
+
+    Parameters
+    ----------
+    ind_path : str or Path
+        File to write
+    text : str
+        File text (_ind_text)
+    validate : bool
+        Read the file back with RSoft's parser
+
+    Raises
+    ------
+    RuntimeError
+        RSoft's parser could not read the file
+    '''
     with open(ind_path, "w", newline="") as f:
         f.write(text.replace("\n", "\r\n"))
     if validate and _env.RSoftCircuit is not None and not _env.RSoftCircuit().read(str(ind_path)):
@@ -198,24 +298,55 @@ def _write_ind(ind_path, text, validate=True):
 
 
 def arc_end_point(begin, radius, iangle, fangle):
-    """End point (x, z) of an RSoft free arc (arc_type = ARC_FREE): it starts at `begin` with the heading `iangle` and ends
-    with the heading `fangle` (degrees, measured from +z toward +x), on a circle of the given radius. It turns toward +x when
-    fangle > iangle and toward -x otherwise. Checked against the polygons RSoft exports for three arcs."""
+    ''' End point of an RSoft free arc (arc_type = ARC_FREE).
+
+    The arc starts at begin with heading iangle and ends with heading fangle, on a circle of the given radius; it turns
+    toward +x when fangle > iangle and toward -x otherwise. Checked against the polygons RSoft exports for three arcs.
+
+    Parameters
+    ----------
+    begin : tuple of float
+        Start point (x, z), in um
+    radius : float
+        Arc radius, in um
+    iangle, fangle : float
+        Initial and final heading, in degrees from +z toward +x
+
+    Returns
+    -------
+    end : ndarray
+        End point (x, z), in um
+    '''
     p0, p1 = np.radians(iangle), np.radians(fangle)
     sign = np.sign(fangle - iangle)
     return np.asarray(begin, float) + sign * radius * np.array([np.cos(p0) - np.cos(p1), np.sin(p1) - np.sin(p0)])
 
 
 def fit_path(x, z, phi=None, tol=5e-3, min_run=5):
-    """Straight lines and circular arcs (RSoft free arcs) that follow a path given by x, z and the tangent angle phi (rad).
+    ''' Straight lines and circular arcs (RSoft free arcs) that follow a path.
 
-    Constant-curvature stretches of the path (the circular S-bend arcs, the plateau of a partial Euler bend) and straight
-    stretches become exact primitives. A stretch whose curvature changes (the clothoid ramps of an Euler bend) is approximated
-    by arcs that each follow the heading of the path: an arc starts at a point of the path with the heading there and ends with the
-    heading at its last point, and is made as long as the path stays within `tol` (um) of it. The path must head toward +z.
-    phi=None computes it from x and z. min_run: the fewest samples of a constant-curvature stretch.
-    Returns a list of dicts: kind "line" (begin, end) or "arc" (begin, end, radius, iangle, fangle; degrees), each with its
-    deviation (um) from the path."""
+    Constant-curvature stretches (circular arcs, the plateau of an Euler bend) and straight stretches become exact
+    primitives. A stretch whose curvature changes (the clothoid ramps of an Euler bend) is approximated by arcs that follow
+    the heading of the path: each starts at a point of the path with the heading there, ends with the heading at its last
+    point, and is as long as the path stays within tol of it.
+
+    Parameters
+    ----------
+    x, z : ndarray
+        Path points, in um
+    phi : ndarray or None
+        Tangent angle from +z toward +x, in rad (None: computed from x and z)
+    tol : float
+        Largest distance between the path and the fitted pieces, in um
+    min_run : int
+        Fewest samples of a constant-curvature stretch
+
+    Returns
+    -------
+    pieces : list of dict
+        kind "line" (begin, end) or "arc" (begin, end, radius, iangle, fangle in degrees), each with i and j (the path
+        indices it spans) and deviation (its largest distance from the path, in um)
+    '''
     x, z = np.asarray(x, float), np.asarray(z, float)
     P = np.column_stack([x, z])
     N = len(x)
@@ -307,16 +438,32 @@ _APD_PROFILES = {"raised_cosine": "cosine", "cosine": "cosine", "linear": None}
 
 
 def read_apd_tables(sections_csv, tapers_csv):
-    """Read an achromatic-phase-delay design from its two tables (CSV files, as from the APD designs):
+    ''' Read an achromatic-phase-delay design from its two tables.
 
-        sections: section, length_um, top_width_um, bottom_width_um
-        tapers:   boundary, taper_length_um, profile, top_from_um, top_to_um, bot_from_um, bot_to_um
+    Taper i joins section i - 1 and section i; taper 0 starts from the access guide and the last returns to it, so there
+    is one more taper than sections. A raised-cosine profile is w0 + (w1 - w0) (0.5 - 0.5 cos(pi s)), the profile of the
+    APD phase model and of Circuit.line(profile="cosine").
 
-    Taper i joins section i - 1 and section i; taper 0 starts from the access guide and the last one returns to it, so there is
-    one more taper than sections. profile is raised_cosine (w0 + (w1 - w0) * (0.5 - 0.5 cos(pi s)), the profile of the APD phase
-    model and of Circuit.line(profile="cosine")) or linear. The tapers' from/to widths must agree with the sections and with one
-    access-guide width at both ends; any disagreement raises ValueError. Returns a dict: sections [(length, top, bottom)],
-    tapers [(length, profile)], guide_width, length (the APD length, sections + tapers)."""
+    Parameters
+    ----------
+    sections_csv : str
+        CSV with columns section, length_um, top_width_um, bottom_width_um
+    tapers_csv : str
+        CSV with columns boundary, taper_length_um, profile (raised_cosine or linear), top_from_um, top_to_um,
+        bot_from_um, bot_to_um
+
+    Returns
+    -------
+    apd : dict
+        sections [(length, top width, bottom width)], tapers [(length, profile)], guide_width (the access guide) and
+        length (sections + tapers), in um
+
+    Raises
+    ------
+    ValueError
+        The number of tapers is not one more than the sections, a profile is unknown, or a taper's widths disagree with
+        the sections or the access guide
+    '''
     import csv
 
     def rows(path):
@@ -348,10 +495,30 @@ def read_apd_tables(sections_csv, tapers_csv):
 
 
 def apd_pieces(apd, arm, path_offset=0.0):
-    """One arm of an achromatic phase delay (apd: the dict of read_apd_tables) as pieces for Circuit.add_route, starting at the
-    access-guide width: taper, section, taper, ..., taper back to the access guide. arm: "top" or "bottom".
-    path_offset (um): extra access-width guide at the end of this arm (give it to the arm that gets the extra path).
-    Use as c.add_route(x, z, heading, apd_pieces(apd, "top"), width=apd["guide_width"])."""
+    ''' One arm of an achromatic phase delay as pieces for Circuit.add_route.
+
+    Taper, section, taper, ..., taper back to the access guide, starting at the access-guide width. Use as
+    c.add_route(x, z, heading, apd_pieces(apd, "top"), width=apd["guide_width"]).
+
+    Parameters
+    ----------
+    apd : dict
+        The design (read_apd_tables)
+    arm : str
+        "top" or "bottom"
+    path_offset : float
+        Extra access-width guide at the end of this arm, in um (give it to the arm that gets the extra path)
+
+    Returns
+    -------
+    pieces : list of tuple
+        ("taper", length, width, profile) and ("line", length, width) pieces
+
+    Raises
+    ------
+    ValueError
+        arm is not "top" or "bottom"
+    '''
     if arm not in ("top", "bottom"):
         raise ValueError('arm is "top" or "bottom"')
     col = 1 if arm == "top" else 2
@@ -368,7 +535,8 @@ def apd_pieces(apd, arm, path_offset=0.0):
 
 
 class _Record(dict):
-    """A dict whose keys can also be read as attributes: r.start is r["start"]."""
+    ''' A dict whose keys can also be read as attributes: r.start is r["start"].
+    '''
 
     def __getattr__(self, name):
         try:
@@ -378,27 +546,54 @@ class _Record(dict):
 
 
 class Segment(_Record):
-    """A segment of a Circuit: number (its RSoft segment number, from 1), kind ("line" or "arc"), A and B (begin and end (x, z) as
-    written; an arc tangent to z at its far end is written backward), wa and wb (width at A and B), extended, taper (user-taper
-    number or None), and for a free arc free = (radius, initial heading, final heading)."""
+    ''' A segment of a Circuit.
+
+    Keys (also attributes): number (its RSoft segment number, from 1), kind ("line" or "arc"), A and B (begin and end
+    (x, z) as written, in um; an arc tangent to z at its far end is written backward), wa and wb (widths at A and B, in
+    um), extended (written as RSoft's Extended type), taper (user-taper number or None), and for a free arc free =
+    (radius, initial heading, final heading).
+    '''
 
 
 class Pathway(_Record):
-    """A pathway of a Circuit: number (its RSoft pathway number, from 1), segments (the segment numbers in route order), launch
-    (True if it has a launch field), start and end ((x, z) where the guide begins and ends, as drawn, including bend offsets)."""
+    ''' A pathway of a Circuit.
+
+    Keys (also attributes): number (its RSoft pathway number, from 1), segments (the segment numbers in route order),
+    launch (True if it has a launch field), start and end ((x, z) where the guide begins and ends, as drawn, including bend
+    offsets, in um).
+    '''
 
 
 class Circuit:
-    """Segments and pathways of an RSoft circuit.
+    ''' Segments and pathways of an RSoft circuit.
 
-    Segments are added with line() and arc() (or the builders below) and get their numbers in the order they are added.
-    A pathway is a list of segment numbers; it gets a power and a phase monitor, and a launch field if launch=True.
+    Segments are added with line, arc, free_arc and the builders, and are numbered in the order they are added. A
+    pathway is a list of segment numbers; it gets a power and a phase monitor, and a launch field if launch=True.
 
-    orientation: the segment type RSoft draws. "z" (default) writes only the segments you flagged with extended=True (so the others are
-    z-axis segments, as in your P-02 and P-03a files). "extended" writes every segment with extended = 1, RSoft CAD's Extended type
-    (the CAD default for new segments), whose curves are fractured into polygons at the Import/Export Resolution of the CAD
-    preferences. Measured in RSoft CAD for a 40 degree arc: the width along x is 4.5 um (= 3.4 / cos 40 degrees) for both types, so the
-    width stays perpendicular to the path either way; tilted straight segments have not been compared."""
+    Segment types: a z-axis segment keeps its width along x, so a straight tilted by an angle a is only width * cos(a)
+    wide across itself, and arcs are distorted at steep headings (at 40 degrees the CAD measured the full width).
+    An extended segment measures its width across itself at any heading; RSoft fractures its curves into polygons at the
+    CAD's Import/Export Resolution, so set that fine (e.g. 0.001 um).
+
+    Parameters
+    ----------
+    width : float
+        Default waveguide width, in um
+    height : float
+        Waveguide height, in um
+    orientation : str
+        "z": only segments created with extended=True are extended; "extended": every segment is (see the orientation
+        property)
+
+    Attributes
+    ----------
+    segments : list of Segment
+        Segment number n is segments[n - 1] (or segment(n))
+    pathways : list of Pathway
+        Pathway number k is pathways[k - 1] (or pathway(k))
+    width, height : float
+        Default waveguide width and height, in um
+    '''
 
     def __init__(self, width=3.4, height=3.4, orientation="z"):
         self.width, self.height = width, height              # default waveguide width and height (um)
@@ -410,9 +605,17 @@ class Circuit:
 
     @property
     def orientation(self):
-        """"extended" (every segment is written as RSoft's Extended type) or "z" (only segments created with extended=True are).
-        Each segment's `extended` value is what is written: in an "extended" circuit every segment has extended=True, and setting
-        orientation to "extended" later marks all existing segments extended. Setting it back to "z" keeps the segments as they are."""
+        ''' Segment type the circuit writes: "extended" or "z".
+
+        "extended": every segment is written as RSoft's Extended type, and setting the orientation to "extended" marks all
+        existing segments extended. "z": only segments created with extended=True are; setting it back to "z" leaves existing
+        segments as they are. Each segment's extended value is what is written.
+
+        Raises
+        ------
+        ValueError
+            A value other than "extended" or "z" (when set)
+        '''
         return self._orientation
 
     @orientation.setter
@@ -426,9 +629,25 @@ class Circuit:
 
     # ---- segments
     def line(self, begin, end, width=None, profile=None, extended=False):
-        """A straight segment from begin to end (x, z). width: a number, or (width at begin, width at end) for a taper.
-        profile: how the width changes: None for linear, "cosine", or an expression in z (0 to 1) that goes from 0 to 1.
-        Returns the segment number."""
+        ''' Straight segment, with a constant width or a width taper.
+
+        Parameters
+        ----------
+        begin, end : tuple of float
+            Begin and end points (x, z), in um
+        width : float, tuple of float or None
+            Width, or (width at begin, width at end) for a taper, in um (None: the circuit's width)
+        profile : str or None
+            How a taper's width changes: None (linear), "cosine" (raised cosine), or an expression in z (0 to 1) that goes
+            from 0 to 1; written as a user taper
+        extended : bool
+            Write it as an extended segment (always so in an "extended" circuit)
+
+        Returns
+        -------
+        number : int
+            Segment number
+        '''
         wa, wb = (self.width, self.width) if width is None else (width, width) if np.ndim(width) == 0 else tuple(width)
         taper = None
         if profile is not None and wa != wb:
@@ -442,17 +661,54 @@ class Circuit:
         return len(self.segments)
 
     def arc(self, begin, end, width=None, extended=False):
-        """A circular arc from begin to end that is tangent to the z direction at begin (RSoft's arc_iangle = 0). An arc that
-        is tangent to z at its far end is given backward: begin at that end, as in your other circuits. Returns the number."""
+        ''' Circular arc tangent to z at begin (RSoft's arc_iangle = 0).
+
+        An arc tangent to z at its far end is given backward: begin at that end.
+
+        Parameters
+        ----------
+        begin, end : tuple of float
+            Points (x, z), in um; the arc is tangent to z at begin
+        width : float or None
+            Width, in um (None: the circuit's width)
+        extended : bool
+            Write it as an extended segment (always so in an "extended" circuit)
+
+        Returns
+        -------
+        number : int
+            Segment number
+        '''
         w = self.width if width is None else width
         self.segments.append(Segment(number=len(self.segments) + 1, kind="arc", A=tuple(map(float, begin)), B=tuple(map(float, end)),
                                      wa=float(w), wb=float(w), extended=bool(extended) or self._orientation == "extended", taper=None))
         return len(self.segments)
 
     def free_arc(self, begin, radius, iangle, fangle, width=None, extended=False):
-        """A circular arc of the given radius that starts at begin with the heading iangle and ends with the heading fangle
-        (degrees from +z toward +x; it turns toward +x if fangle > iangle, toward -x otherwise), written as ARC_FREE.
-        Returns (segment number, end point): start the next arc there to keep the path smooth."""
+        ''' Circular arc between two headings, written as ARC_FREE.
+
+        It turns toward +x if fangle > iangle, toward -x otherwise.
+
+        Parameters
+        ----------
+        begin : tuple of float
+            Start point (x, z), in um
+        radius : float
+            Arc radius, in um
+        iangle, fangle : float
+            Initial and final heading, in degrees from +z toward +x
+        width : float, tuple of float or None
+            Width, or (width at begin, width at end), in um (None: the circuit's width)
+        extended : bool
+            Write it as an extended segment (always so in an "extended" circuit)
+
+        Returns
+        -------
+        number : int
+            Segment number
+        end : ndarray
+            End point (x, z), in um; start the next piece there to keep the path smooth
+        '''
         end = arc_end_point(begin, radius, iangle, fangle)
         wa, wb = (self.width, self.width) if width is None else (width, width) if np.ndim(width) == 0 else tuple(width)
         self.segments.append(Segment(number=len(self.segments) + 1, kind="arc", A=tuple(map(float, begin)), B=tuple(map(float, end)),
@@ -461,16 +717,40 @@ class Circuit:
         return len(self.segments), end
 
     def add_path(self, x, z, phi=None, width=None, tol=5e-3, width_tol=5e-3, extended_ends=False):
-        """Add any path given by x, z and the tangent angle phi (rad; phi=None computes it) as straight lines and circular arcs
-        (see fit_path): exact for constant-curvature parts, and arcs that follow the heading of the path to within tol (um) where
-        the curvature changes. The path must head toward +z.
-        width: one number, a width at every point, or a function of the path length s (um) from the start of the path, such as
-        lambda s: 3.4 + 1.6 * s / 500. A width that changes is followed to within width_tol (um): a straight
-        piece becomes one segment with a raised-cosine user taper if the widths follow one, otherwise linear tapers (split as
-        needed). extended_ends: extend the first and last segments if they are lines.
-        Returns a dict with the segment numbers (in order), n_lines, n_arcs, n_tapers (user tapers), max_gap (the largest distance
-        between the end of one piece and the start of the next; the pieces are smooth in heading), max_deviation (the largest distance
-        between the path and the lines and arcs) and max_width_error: the accuracy of the circuit against the path you gave."""
+        ''' Add a path as straight lines and circular arcs (see fit_path).
+
+        Exact for constant-curvature parts; where the curvature changes, arcs follow the heading of the path to within tol.
+        A changing width is followed to within width_tol: a straight piece whose width follows a raised cosine becomes one
+        segment with a user taper, otherwise linear tapers (split as needed).
+
+        Parameters
+        ----------
+        x, z : ndarray
+            Path points, in um
+        phi : ndarray or None
+            Tangent angle from +z toward +x, in rad (None: computed from x and z)
+        width : float, ndarray, callable or None
+            One width, a width at every point, or a function of the path length s from the start of the path (e.g.
+            rlib.cosine_tapers(...)), in um (None: the circuit's width)
+        tol : float
+            Largest distance between the path and the lines and arcs, in um
+        width_tol : float
+            Largest width error, in um
+        extended_ends : bool
+            Write the first and last segments as extended if they are lines
+
+        Returns
+        -------
+        info : dict
+            segments (numbers, in order), n_lines, n_arcs, n_tapers (user tapers), max_gap (largest distance between the end of
+            one piece and the start of the next), max_deviation (largest distance between the path and the pieces) and
+            max_width_error, in um
+
+        Warns
+        -----
+        UserWarning
+            A width change on an arc (written as a linear taper along the arc; not checked in RSoft)
+        '''
         x, z = np.asarray(x, float), np.asarray(z, float)
         # if np.any(np.diff(z) < 0):
         #     raise ValueError("The path turns back toward -z; BeamPROP propagates along +z, so a path must keep increasing in z")
@@ -507,8 +787,25 @@ class Circuit:
                     n_tapers=n_tapers, max_gap=gap, max_deviation=float(max(p["deviation"] for p in prims)), max_width_error=float(werr))
 
     def add_pathway(self, numbers, launch=False):
-        """A pathway through the segments `numbers`, in order; launch=True puts a launch field at its start. It is stored in
-        self.pathways as a Pathway, with its start and end points (p.start, p.end). Returns the pathway number."""
+        ''' Add a pathway through the given segments, in order.
+
+        Parameters
+        ----------
+        numbers : list of int
+            Segment numbers, in route order
+        launch : bool
+            Put a launch field at its start
+
+        Returns
+        -------
+        number : int
+            Pathway number; the Pathway (with start and end) is self.pathway(number)
+
+        Raises
+        ------
+        ValueError
+            More than MAX_PATHWAY_SEGMENTS segments (RSoft's limit: "Maximum pathway length exceeded")
+        '''
         if len(numbers) > MAX_PATHWAY_SEGMENTS:
             raise ValueError(f"The pathway has {len(numbers)} segments, but RSoft accepts at most {MAX_PATHWAY_SEGMENTS} in a pathway "
                              f"('Maximum pathway length exceeded'). A larger tol in add_path gives fewer arcs.")
@@ -520,23 +817,79 @@ class Circuit:
         return len(self.pathways)
 
     def segment(self, number):
-        """The segment with this RSoft segment number (from 1), as used in pathways and in the .ind: c.segment(n) is c.segments[n - 1]."""
+        ''' Segment with this RSoft segment number.
+
+        Parameters
+        ----------
+        number : int
+            Segment number, from 1, as in the pathways and the .ind
+
+        Returns
+        -------
+        segment : Segment
+            self.segments[number - 1]
+
+        Raises
+        ------
+        IndexError
+            No such segment
+        '''
         if not 1 <= number <= len(self.segments):
             raise IndexError(f"No segment {number}: the circuit has segments 1-{len(self.segments)}")
         return self.segments[number - 1]
 
     def pathway(self, number):
-        """The pathway with this RSoft pathway number (from 1): c.pathway(k) is c.pathways[k - 1]."""
+        ''' Pathway with this RSoft pathway number.
+
+        Parameters
+        ----------
+        number : int
+            Pathway number, from 1
+
+        Returns
+        -------
+        pathway : Pathway
+            self.pathways[number - 1]
+
+        Raises
+        ------
+        IndexError
+            No such pathway
+        '''
         if not 1 <= number <= len(self.pathways):
             raise IndexError(f"No pathway {number}: the circuit has pathways 1-{len(self.pathways)}")
         return self.pathways[number - 1]
 
     def pathway_segments(self, number):
-        """The segments of pathway `number` (from 1), in route order."""
+        ''' Segments of a pathway, in route order.
+
+        Parameters
+        ----------
+        number : int
+            Pathway number, from 1
+
+        Returns
+        -------
+        segments : list of Segment
+            Its segments, in route order
+        '''
         return [self.segment(n) for n in self.pathway(number).segments]
 
     def path_length(self, numbers):
-        """The length (um) along the segments `numbers`: straight lengths plus arc lengths (radius x angle swept)."""
+        ''' Length along a list of segments.
+
+        Straight lengths plus arc lengths (radius times the angle swept), as drawn.
+
+        Parameters
+        ----------
+        numbers : list of int
+            Segment numbers
+
+        Returns
+        -------
+        length : float
+            Length, in um
+        '''
         total = 0.0
         for n in numbers:
             s = self.segments[n - 1]
@@ -552,7 +905,13 @@ class Circuit:
         return float(total)
 
     def extent(self):
-        """The smallest and largest x (um) of the circuit, including the widths."""
+        ''' Smallest and largest x of the circuit, including the widths.
+
+        Returns
+        -------
+        xmin, xmax : float
+            x extent, in um
+        '''
         lo = min(min(self._outline(s, 60)[0][:, 0]) - max(s["wa"], s["wb"]) / 2 for s in self.segments)
         hi = max(max(self._outline(s, 60)[0][:, 0]) + max(s["wa"], s["wb"]) / 2 for s in self.segments)
         return lo, hi
@@ -561,11 +920,54 @@ class Circuit:
     def write(self, ind_path, launch_files=None, monitor_files=None, default_file=DEFAULT_MODE_FILE, height=None, Padding=20.0,
               PML_width=5.0, Contrast=1.02, Grid_Size=0.1, Grid_Edge=0.5, Step_z=0.2, pade_order=4, wavelength=1.55,
               core_material=None, cladding_material=None, write_materials=True, validate=True):
-        """Write the BeamPROP .ind file. The options are those of gds_to_ind: the same defaults, symbols
-        Launch_filename_<k> and Monitor_filename_<k> for every pathway (default_file unless launch_files / monitor_files are
-        given), a power and a phase monitor on every pathway, and a launch field on the pathways added with launch=True.
-        validate: read the file back with RSoft's own parser (if RSoft's Python tools are installed) and raise if it fails.
-        Returns a dict with the pathways (segment numbers, start x), the x extent and the number of segments."""
+        ''' Write the BeamPROP .ind file.
+
+        Every pathway gets the symbols Launch_filename_k and Monitor_filename_k, a power and a phase monitor, and a launch
+        field if it was added with launch=True. The numerical settings are written as symbols.
+
+        Parameters
+        ----------
+        ind_path : str or Path
+            File to write
+        launch_files, monitor_files : list of str or None
+            Mode file of every pathway (None: default_file for all)
+        default_file : str
+            Mode file used when launch_files / monitor_files are not given
+        height : float or None
+            Waveguide height, in um (None: the circuit's height)
+        Padding : float
+            Space between the circuit and the edges of the domain in x and y, in um
+        PML_width : float
+            Width of the PML, in um
+        Contrast : float
+            Core index / cladding index (the core material's index factor)
+        Grid_Size, Grid_Edge : float
+            Grid step (um) and the grid-edge factor of the nonuniform grid
+        Step_z : float
+            Propagation step, in um
+        pade_order : int
+            Pade order of BeamPROP's wide-angle propagation
+        wavelength : float
+            Free-space wavelength, in um
+        core_material, cladding_material : str or None
+            Material names (None: CORE_MATERIAL, CLADDING_MATERIAL)
+        write_materials : bool
+            Include the material blocks
+        validate : bool
+            Read the file back with RSoft's parser and raise if it fails
+
+        Returns
+        -------
+        info : dict
+            pathways (segments, start_x, launch of each), xmin and xmax (um), n_segments, n_user_tapers
+
+        Raises
+        ------
+        ValueError
+            No pathway, or launch_files / monitor_files not one per pathway
+        RuntimeError
+            RSoft's parser could not read the file (validate=True)
+        '''
         if not self.pathways:
             raise ValueError("The circuit has no pathway: add one with add_pathway")
         n = len(self.pathways)
@@ -590,23 +992,56 @@ class Circuit:
                     xmin=float(xmin), xmax=float(xmax), n_segments=len(self.segments), n_user_tapers=len(self._tapers))
 
     def export(self, ind_path, gds_path=None, layer=1, resolution=0.001, **write_options):
-        """Write the .ind file (write_options go to write) and export the GDS from it with RSoft's ind2gds
-        (layer 0 is mapped to `layer`). The GDS goes next to the .ind file unless gds_path is given. RSoft converts every
-        object to polygons, and `resolution` (um, default 1 nm) is the largest distance between a polygon edge and the true curve
-        (None uses the CAD preference). By default RSoft clips the export to the simulation domain. Returns the info of write."""
+        ''' Write the .ind file and export it to GDS with RSoft's ind2gds.
+
+        RSoft converts every object to polygons; by default it clips the export to the simulation domain.
+
+        Parameters
+        ----------
+        ind_path : str or Path
+            .ind file to write
+        gds_path : str, Path or None
+            GDS file (None: next to the .ind file, same name)
+        layer : int
+            GDS layer that RSoft's layer 0 is mapped to
+        resolution : float or None
+            Largest distance between a polygon edge and the true curve, in um (None: the CAD preference)
+        **write_options
+            Passed to write
+
+        Returns
+        -------
+        info : dict
+            The info of write, plus gds (the GDS path)
+        '''
         info = self.write(ind_path, **write_options)
         info["gds"] = str(ind2gds(ind_path, gds_path, layer=layer, resolution=resolution))
         return info
 
     def plot(self, equal=False, xlim=None, ylim=None, labels=None, legend=True, domain=True, padding=None, pml_width=None,
              figsize=None):
-        """Draw the circuit (x across, z up): each pathway in its own colour, segments shared by pathways (or in none) gray.
-        equal: equal axes (a true-to-scale picture, but a long structure becomes thin). xlim, ylim: (min, max) in um, to zoom in.
-        labels: a name for each pathway, in pathway order (default "pathway 1", "pathway 2", ...); legend=False leaves the legend out.
-        domain: draw the BeamPROP simulation domain and set the axes to it: x from the circuit's extent minus to plus the padding,
-        z over the circuit, with the PML bands (pml_width) shaded inside its x edges. padding and pml_width default to the values
-        of the last write / export of this circuit, else the writer's defaults (20 and 5 um).
-        figsize: (width, height) of the figure in inches (default (7, 8), or (5, 9) with equal=True)."""
+        ''' Draw the circuit (x across, z up).
+
+        Each pathway in its own colour; segments shared by pathways, or in none, gray.
+
+        Parameters
+        ----------
+        equal : bool
+            Equal axes: true to scale, but a long structure becomes thin
+        xlim, ylim : tuple of float or None
+            Axis limits (min, max), in um, to zoom in
+        labels : list of str or None
+            Name of each pathway, in pathway order (default "pathway 1", "pathway 2", ...)
+        legend : bool
+            Draw the legend
+        domain : bool
+            Draw the BeamPROP simulation domain (circuit extent +- padding in x, the circuit in z) with the PML bands, and set
+            the axes to it
+        padding, pml_width : float or None
+            Domain padding and PML width, in um (None: the values of the last write / export of this circuit, else 20 and 5)
+        figsize : tuple of float or None
+            Figure size in inches (None: (7, 8), or (5, 9) with equal=True)
+        '''
         import matplotlib.pyplot as plt
         from matplotlib.colors import to_rgb
         member = {}
@@ -666,7 +1101,24 @@ class Circuit:
         plt.show()
 
     def _outline(self, s, n=400):
-        """Centerline points (n, 2), widths (n,) and unit normals (n, 2) of a segment, for plotting."""
+        ''' Centre line, widths and normals of a segment, for plotting.
+
+        Parameters
+        ----------
+        s : Segment
+            The segment
+        n : int
+            Number of points
+
+        Returns
+        -------
+        centre : ndarray
+            Points (n, 2) of the centre line, (x, z), in um, from A to B
+        widths : ndarray
+            Width (n,) at those points, in um, following the segment's taper profile
+        normals : ndarray
+            Unit normals (n, 2)
+        '''
         A, B = np.array(s["A"]), np.array(s["B"])
         t = np.linspace(0, 1, n)
         if s["kind"] == "line":
@@ -698,10 +1150,32 @@ class Circuit:
 
     # ---- builders
     def add_mmi(self, z, x=0.0, slab_width=17.0, slab_length=682.0, taper_width=5.0, taper_gap=7.0, taper_length=100.0):
-        """A 2x2 MMI as in your MMI circuits: two input tapers (guide width to taper_width over taper_length), the slab
-        (centered on x), and two output tapers back to the guide width. Starts at z. The ports are at x -/+ (taper_gap +
-        taper_width) / 2. Returns a dict with the segment numbers (in_left, in_right, slab, out_left, out_right) and the
-        z of the end of the MMI (z_out) and the port x positions (x_left, x_right)."""
+        ''' 2x2 MMI, as in your MMI circuits.
+
+        Two input tapers (guide width to taper_width), the slab centred on x, and two output tapers back to the guide width.
+        The ports are at x -/+ (taper_gap + taper_width) / 2.
+
+        Parameters
+        ----------
+        z : float
+            Start of the input tapers, in um
+        x : float
+            Centre of the MMI, in um
+        slab_width, slab_length : float
+            Slab size, in um
+        taper_width : float
+            Width of the tapers at the slab, in um
+        taper_gap : float
+            Gap between the two tapers at the slab, in um
+        taper_length : float
+            Length of each taper, in um
+
+        Returns
+        -------
+        info : dict
+            Segment numbers in_left, in_right, slab, out_left, out_right; z_out (end of the MMI), x_left and x_right (port
+            positions), in um
+        '''
         pitch = (taper_gap + taper_width) / 2
         z_slab, z_end = z + taper_length, z + taper_length + slab_length
         out = {}
@@ -714,10 +1188,31 @@ class Circuit:
         return out
 
     def add_delay_arm(self, x, z, z_length, deltaL, R, direction=1, end_straight=None):
-        """The delay arm of delay_arm(): straight, S-bend out (two circular arcs of radius R), straight, S-bend back, straight.
-        It starts at (x, z), spans z_length in z, bumps toward +x (direction=1) or -x, and is deltaL longer than a straight.
-        end_straight: length of the first and last straight (default: a quarter of what the S-bends leave).
-        Returns a dict with the segment numbers (in route order), theta_deg, bump_height, path_length, L_end and L_mid."""
+        ''' Delay arm: straight, S-bend out, straight, S-bend back, straight.
+
+        The S-bends are two circular arcs of radius R each; the arm is deltaL longer than a straight of the same z-length.
+
+        Parameters
+        ----------
+        x, z : float
+            Start point, in um
+        z_length : float
+            z-length of the arm, in um
+        deltaL : float
+            Extra path length, in um
+        R : float
+            Arc radius, in um
+        direction : int
+            1: bump toward +x, -1: toward -x
+        end_straight : float or None
+            Length of the first and last straight, in um (None: a quarter of what the S-bends leave)
+
+        Returns
+        -------
+        info : dict
+            segments (numbers, route order), theta_deg (angle of each arc), bump_height, path_length, L_end and L_mid
+            (straight lengths), in um
+        '''
         p = delay_arm_parameters(z_length, deltaL, R, end_straight)
         theta, L_end, L_mid = p["theta"], p["L_end"], p["L_mid"]
         d = 1.0 if direction >= 0 else -1.0
@@ -746,15 +1241,37 @@ class Circuit:
                     L_end=float(L_end), L_mid=float(L_mid))
 
     def add_sbend(self, x, z, offset, R, straight_offset=0.0, junction_offset=None, direction=1, entry_offset=None, exit_offset=None):
-        """A circular S-bend of two arcs of radius R that moves the guide sideways by `offset` (um) from the straight before it,
-        which is at x and ends at z, to the straight after it, at x + offset (direction=1) or x - offset (direction=-1).
+        ''' Circular S-bend of two arcs of radius R.
 
-        straight_offset: the bend-to-straight shift at each end (the arcs sit that far toward the direction of the S-bend's first turn
-        from the straights, rlib.straight_offset gives the optimum); junction_offset: the step between the two arcs (default
-        2 * straight_offset, the value of your P-02 design). entry_offset and exit_offset set the two ends separately (default
-        straight_offset). The arcs then cover offset + junction_offset - entry_offset - exit_offset.
-        Returns a dict with the segment numbers (in route order), z_end (where the straight after it begins), x_end, z_length, theta_deg
-        (the angle each arc turns) and path_length (the arcs only)."""
+        Moves the guide sideways by offset from the straight before it (at x, ending at z) to the straight after it (at
+        x + offset for direction=1, x - offset for -1). The bend-to-straight shifts move the arcs along x (as in the P-02
+        files); at the tilted junction an x-shift moves the guide sideways by less than its length (add_route offsets the arcs
+        concentrically instead).
+
+        Parameters
+        ----------
+        x, z : float
+            Position of the straight before it and where it ends, in um
+        offset : float
+            Lateral offset between the straights, in um
+        R : float
+            Arc radius, in um
+        straight_offset : float
+            Bend-to-straight shift at each end, in um (toward the side of the first turn)
+        junction_offset : float or None
+            Step between the two arcs, in um (None: 2 * straight_offset)
+        direction : int
+            1: toward +x, -1: toward -x
+        entry_offset, exit_offset : float or None
+            The shifts at the two ends separately (None: straight_offset); the arcs then cover
+            offset + junction_offset - entry_offset - exit_offset
+
+        Returns
+        -------
+        info : dict
+            segments (route order), z_end (where the straight after it begins), x_end, z_length, theta_deg (angle of each arc)
+            and path_length (the arcs only), in um
+        '''
         jo = 2 * straight_offset if junction_offset is None else junction_offset
         entry = straight_offset if entry_offset is None else entry_offset
         leave = straight_offset if exit_offset is None else exit_offset
@@ -770,25 +1287,44 @@ class Circuit:
                     theta_deg=float(np.degrees(theta)), path_length=float(arc_length))
 
     def add_route(self, x, z, heading, pieces, offset_wavelength=None, width=None):
-        """A guide built piece by piece from the point (x, z) and the heading (degrees from +z toward +x).
+        ''' Guide built piece by piece from a start point and heading.
 
-        pieces, in order along the guide:
-          ("line", length)                     a straight at the current width
-          ("line", length, w)                  a straight of width w (w becomes the current width)
-          ("taper", length, w)                 a straight whose width changes from the current width to w along a raised cosine
-          ("taper", length, w, profile)        ... with profile "cosine", None (linear), or an expression in z' (0 to 1)
-          ("arc", radius, turn)                an arc at the current width; turn in degrees, positive toward +x (the heading
-                                               increases), negative toward -x
-        width: the width at the start (default the circuit's width). The pieces join smoothly along a continuous nominal path.
-        Straights and tapers lie on that path; arcs are free arcs. Every piece is written as an extended segment, so its width is
-        measured across the guide at any heading (a z-axis segment keeps its width along x, which narrows a tilted straight to
-        width * cos(angle) and distorts arcs at steep headings).
-        offset_wavelength: if given, every arc is drawn on the circle concentric with its nominal arc and closer to the center by
-        abs(straight_offset(radius, offset_wavelength)) (bend_modes, interpolated between scanned radii). The guide then steps by
-        exactly that offset perpendicular to itself where an arc meets a straight, and by the sum (opposite turns) or the difference
-        (same turn) of the two offsets where two arcs meet, at any heading.
-        Returns a dict: segments (route order), x_end, z_end and heading_end (the nominal end), width_end, path_length and arc_length
-        (nominal)."""
+        Pieces join smoothly along a continuous nominal path. Straights and tapers lie on that path; arcs are free arcs.
+        Every piece is written as an extended segment, so its width is measured across the guide at any heading.
+        With offset_wavelength, every arc is drawn on the circle concentric with its nominal arc and closer to its centre by
+        abs(straight_offset(radius, offset_wavelength)); the guide then steps by exactly that offset perpendicular to itself
+        where an arc meets a straight, and by the sum (opposite turns) or difference (same turn) of the offsets where two arcs
+        meet, at any heading.
+
+        Parameters
+        ----------
+        x, z : float
+            Start point, in um
+        heading : float
+            Start heading, in degrees from +z toward +x
+        pieces : list of tuple
+            In order along the guide:
+            ("line", length) a straight at the current width;
+            ("line", length, w) a straight of width w (w becomes the current width);
+            ("taper", length, w[, profile]) a straight whose width goes from the current width to w (profile "cosine" by
+            default, None for linear, or an expression in z' from 0 to 1);
+            ("arc", radius, turn) an arc at the current width, turn in degrees (positive toward +x)
+        offset_wavelength : float or None
+            Wavelength of the bend-to-straight offsets, in um (None: no offsets)
+        width : float or None
+            Width at the start, in um (None: the circuit's width)
+
+        Returns
+        -------
+        info : dict
+            segments (route order), x_end, z_end and heading_end (the nominal end), width_end, path_length and arc_length
+            (nominal), in um and degrees; offsets ({radius: offset} used)
+
+        Raises
+        ------
+        ValueError
+            An unknown piece
+        '''
         offsets = {}
         if offset_wavelength is not None:
             from .bend_modes import straight_offset
@@ -834,17 +1370,44 @@ class Circuit:
                     path_length=float(path_length), arc_length=float(arc_length), offsets=offsets)
 
     def add_sidestep(self, x, z, R, angle_deg, straight, R2=None, shifts=None, direction=1, offsets=None):
-        """An arc of radius R that turns the guide by angle_deg, a straight tilted by that angle (length `straight`), and a second arc
-        of radius R2 (default R) that turns it back to z: a side-step, of lateral displacement
-        R (1 - cos a) + straight sin a + R2 (1 - cos a). direction=1 steps toward +x, -1 toward -x.
+        ''' Circular side-step: an arc, a tilted straight, and an arc back to z.
 
-        offsets=(s1, s2): the bend-to-straight offsets of the two arcs (um, e.g. abs(rlib.straight_offset(R, wav))). Each arc is drawn
-        on a circle concentric with the nominal one and s closer to its center, so the guide steps by exactly s perpendicular to itself
-        at both ends of each arc, also at the tilted straight; the straights stay on the nominal path, which is continuous.
-        shifts=(s0, s1, s2, s3): instead, x-shifts (um, positive toward the direction of the step) at the four joints (guide before ->
-        arc 1, arc 1 -> straight, straight -> arc 2, arc 2 -> guide after), as in an .ind with "begin.x = ... rel end segment" offsets.
-        At the two tilted joints an x-shift of s moves the guide sideways by only s cos(angle).
-        Returns a dict with the segment numbers (route order), x_end and z_end (where the guide after it begins) and path_length."""
+        The first arc (radius R) turns by angle_deg, the straight is tilted by that angle, and the second arc (radius R2)
+        turns back; lateral displacement R (1 - cos a) + straight sin a + R2 (1 - cos a). For other start and end headings
+        use geometry.circular_sidestep with add_route.
+
+        Parameters
+        ----------
+        x, z : float
+            Start point, in um (heading along z)
+        R : float
+            Radius of the first arc, in um
+        angle_deg : float
+            Angle of each arc, in degrees
+        straight : float
+            Length of the tilted straight, in um
+        R2 : float or None
+            Radius of the second arc, in um (None: R)
+        shifts : tuple of float or None
+            (s0, s1, s2, s3): x-shifts at the four joints (before -> arc 1, arc 1 -> straight, straight -> arc 2, arc 2 ->
+            after), in um, positive toward the step, as in an .ind with "rel end segment" offsets; at the tilted joints an
+            x-shift of s moves the guide sideways by only s cos(angle)
+        direction : int
+            1: toward +x, -1: toward -x
+        offsets : tuple of float or None
+            (s1, s2): bend-to-straight offsets of the two arcs, in um; each arc is drawn concentric with its nominal arc and s
+            closer to its centre, so the guide steps by exactly s perpendicular to itself at both ends of each arc
+
+        Returns
+        -------
+        info : dict
+            segments (route order), x_end and z_end (where the guide after it begins) and path_length, in um
+
+        Raises
+        ------
+        ValueError
+            Both offsets and shifts given
+        '''
         if offsets is not None and shifts is not None:
             raise ValueError("Give offsets or shifts, not both")
         R2 = R if R2 is None else R2
@@ -874,12 +1437,28 @@ class Circuit:
         return dict(segments=numbers, x_end=float(p7[0]), z_end=float(p7[1]), path_length=float(R * a + straight + R2 * a))
 
     def add_apd(self, x_top, x_bottom, z, apd, path_offset=0.0):
-        """Both arms of an achromatic phase delay (apd: the dict of read_apd_tables), straight along z from z: "top" at x_top and
-        "bottom" at x_bottom. Each arm is add_route(x, z, 0, apd_pieces(apd, arm), width=apd["guide_width"]) and its own chain of
-        segments, so give each its own pathway. To place or route an arm on its own, use apd_pieces with add_route directly.
-        path_offset (um): extra access-width guide at the end of the top arm (> 0) or of the bottom arm (< 0), as in the APD designs'
-        PATH_OFFSET_UM; each arm stays continuous, so the arms then end path_offset apart.
-        Returns a dict: top and bottom (each the add_route result, with x), length (the APD length without the offset)."""
+        ''' Both arms of an achromatic phase delay, straight along z.
+
+        Each arm is add_route(x, z, 0, apd_pieces(apd, arm), width=apd["guide_width"]) and its own chain of segments, so
+        give each its own pathway. To place or route an arm on its own, use apd_pieces with add_route directly.
+
+        Parameters
+        ----------
+        x_top, x_bottom : float
+            x of the top and bottom arms, in um
+        z : float
+            Start, in um
+        apd : dict
+            The design (read_apd_tables)
+        path_offset : float
+            Extra access-width guide at the end of the top arm (> 0) or the bottom arm (< 0), in um; each arm stays
+            continuous, so the arms then end path_offset apart
+
+        Returns
+        -------
+        info : dict
+            top and bottom (each the add_route result, with x) and length (the APD length without the offset, in um)
+        '''
         out = {}
         for name, x, dL in (("top", x_top, max(path_offset, 0.0)), ("bottom", x_bottom, max(-path_offset, 0.0))):
             r = self.add_route(x, z, 0.0, apd_pieces(apd, name, dL), width=apd["guide_width"])
@@ -888,9 +1467,37 @@ class Circuit:
         return out
 
     def add_tapered_arm(self, x, z, z_length, taper_width, taper_length, hold_length=0.0, start=None, profile="cosine"):
-        """A straight arm with a width change: guide width, a taper up to taper_width over taper_length, hold_length at
-        taper_width, a taper back down, guide width again. The block starts `start` after z (default: centered in z_length).
-        profile: "cosine" (raised cosine, a user taper) or None for linear tapers. Returns the segment numbers (route order)."""
+        ''' Straight arm with a width change.
+
+        Guide width, a taper up to taper_width, hold_length at taper_width, a taper back down, guide width again.
+
+        Parameters
+        ----------
+        x, z : float
+            Start point, in um
+        z_length : float
+            Length of the arm, in um
+        taper_width : float
+            Width in the middle, in um
+        taper_length : float
+            Length of each taper, in um
+        hold_length : float
+            Length at taper_width, in um
+        start : float or None
+            Distance from z to the first taper, in um (None: the block centred in the arm)
+        profile : str or None
+            "cosine" (raised cosine, a user taper) or None (linear)
+
+        Returns
+        -------
+        info : dict
+            segments (route order) and path_length, in um
+
+        Raises
+        ------
+        ValueError
+            The tapers do not fit in the arm
+        '''
         block = 2 * taper_length + hold_length
         if block > z_length:
             raise ValueError(f"The tapers ({block:g} um) are longer than the arm ({z_length:g} um)")
@@ -919,8 +1526,27 @@ class Circuit:
 
 
 def _width_spec(ws, s, kind, width_tol):
-    """How the widths ws (at path lengths s) of one piece are written: ("linear", w0, w1) for a constant or linearly changing width,
-    ("cosine", w0, w1) for a raised cosine (straight pieces only, a user taper), or None if neither follows them. Also the error."""
+    ''' How the widths of one piece are written.
+
+    Parameters
+    ----------
+    ws : ndarray
+        Widths along the piece, in um
+    s : ndarray
+        Path lengths of those widths, in um
+    kind : str
+        "line" or "arc" (a raised cosine is only allowed on a line)
+    width_tol : float
+        Largest width error, in um
+
+    Returns
+    -------
+    spec : tuple or None
+        ("linear", w0, w1) for a constant or linear width, ("cosine", w0, w1) for a raised cosine, None if neither
+        follows the widths
+    error : float or None
+        Largest width error of that spec, in um
+    '''
     if np.ptp(ws) <= width_tol:
         m = float(np.mean(ws))
         return ("linear", m, m), float(np.abs(ws - m).max())
@@ -938,8 +1564,27 @@ def _width_spec(ws, s, kind, width_tol):
 
 
 def _width_breaks(ws, s, rel=0.005, min_run=5):
-    """Indices (inside the piece) where the width goes from flat to changing or back: the ends of the tapers. The width is flat where
-    its slope is below `rel` of its steepest slope; runs shorter than min_run samples (an abrupt step) are not breaks."""
+    ''' Ends of the tapers within a piece.
+
+    The width counts as flat where its slope is below rel of its steepest slope; runs shorter than min_run samples (an
+    abrupt step) are merged into their neighbours.
+
+    Parameters
+    ----------
+    ws : ndarray
+        Widths along the piece, in um
+    s : ndarray
+        Path lengths of those widths, in um
+    rel : float
+        Slope threshold, relative to the steepest slope
+    min_run : int
+        Fewest samples of a flat or tapered run
+
+    Returns
+    -------
+    breaks : list of int
+        Indices (within the piece) where the width goes from flat to changing or back
+    '''
     slope = np.abs(np.gradient(ws, s))
     if slope.max() <= 0:
         return []
@@ -969,9 +1614,29 @@ def _width_breaks(ws, s, rel=0.005, min_run=5):
 
 
 def _fit_with_widths(x, z, phi, w, tol, width_tol):
-    """The pieces (primitive, width spec, width error) that follow the path to within tol and its widths to within width_tol.
-    A piece whose widths are not linear or a raised cosine is split at the ends of its tapers (where the width goes from flat to
-    changing), or, if that does not help, where the width departs most from a straight line."""
+    ''' Pieces that follow a path and its widths.
+
+    A piece whose widths are neither linear nor a raised cosine is split at the ends of its tapers, or, if that does not
+    help, where the width departs most from a straight line, and fitted again.
+
+    Parameters
+    ----------
+    x, z : ndarray
+        Path points, in um
+    phi : ndarray
+        Tangent angle, in rad
+    w : ndarray
+        Width at every point, in um
+    tol : float
+        Largest distance between the path and the pieces, in um
+    width_tol : float
+        Largest width error, in um
+
+    Returns
+    -------
+    pieces : list of tuple
+        (primitive of fit_path, width spec of _width_spec, width error)
+    '''
     prims = fit_path(x, z, phi, tol)
     s = np.r_[0.0, np.cumsum(np.hypot(np.diff(x), np.diff(z)))]
     out = []
@@ -995,16 +1660,36 @@ def _fit_with_widths(x, z, phi, w, tol, width_tol):
 
 def paths_to_circuit(x, z, phi=None, width=3.4, tol=5e-3, width_tol=5e-3, launch=True, extended_ends=True, height=3.4,
                     orientation="z"):
-    """Turn any paths into an RSoft circuit: one pathway per path, built from straight lines, circular arcs and tapers.
+    ''' Turn paths into an RSoft circuit, one pathway per path.
 
-    The arguments are those of save_gds: x, z (um) and the tangent angle phi (rad; None computes it) of one path (1D arrays),
-    of several paths (a 2D array with one row per path, NaN-padded if they differ in length, or a list of 1D arrays); width: one
-    value, one per path, one per point, or a function of the path length s (um) along the path. tol and width_tol (um) are how closely the geometry and the widths are followed
-    (see Circuit.add_path). launch: True for a launch field on every pathway, False for none, or a list of the pathway
-    numbers (1, 2, ...) that get one. extended_ends: extend the first and last segment of a path if they are lines.
-    orientation: "z" (default) or "extended", the segment type RSoft draws (see Circuit).
-    Returns (circuit, info): circuit.write(ind) or circuit.export(ind, gds) writes the file(s); info is a list with the
-    add_path result of every path."""
+    The arguments are those of save_gds. Each path is added with Circuit.add_path.
+
+    Parameters
+    ----------
+    x, z : ndarray or list of ndarray
+        One path (1D), several (2D, one row per path, NaN-padded) or a list of 1D arrays, in um
+    phi : ndarray, list or None
+        Tangent angles, in rad (None: computed)
+    width : float, sequence, ndarray or callable
+        One value, one per path, one per point, or a function of the path length s, in um
+    tol, width_tol : float
+        How closely the geometry and the widths are followed, in um (see Circuit.add_path)
+    launch : bool or list of int
+        True: a launch field on every pathway; False: none; or the pathway numbers (from 1) that get one
+    extended_ends : bool
+        Write the first and last segment of a path as extended if they are lines
+    height : float
+        Waveguide height, in um
+    orientation : str
+        "z" or "extended" (see Circuit)
+
+    Returns
+    -------
+    circuit : Circuit
+        The circuit; circuit.write(ind) or circuit.export(ind, gds) writes the file(s)
+    info : list of dict
+        The add_path result of every path
+    '''
     paths = path_list(x, z, phi, width)
     default_width = float(np.median(np.concatenate([p[3] for p in paths])))
     c = Circuit(default_width, height, orientation)
@@ -1025,17 +1710,47 @@ def paths_to_circuit(x, z, phi=None, width=3.4, tol=5e-3, width_tol=5e-3, launch
 def mzi(z_length, deltaL, R, arm_taper_width, arm_taper_length, arm_hold_length=0.0, arm_taper_start=None, bump_end_straight=None,
         launch="bump", mmi=None, lead_length=100.0, output_length=300.0, bump_side=-1, width=3.4, height=3.4, profile="cosine",
         orientation="z"):
-    """An unbalanced Mach-Zehnder: a 2x2 MMI, two arms of the same z-length, and a second 2x2 MMI.
+    ''' Unbalanced Mach-Zehnder: a 2x2 MMI, two arms of the same z-length, a second 2x2 MMI.
 
-    One arm is the bump delay arm (deltaL longer than a straight, S-bends of radius R); the other is straight with a width
-    taper (a taper up to arm_taper_width over arm_taper_length, arm_hold_length at that width, a taper back; cosine).
-    z_length is the z-length of the arms between the two MMIs. The bump arm is at x = bump_side * port pitch (bump_side=-1:
-    on the -x side, bumping further toward -x). The MMIs are centered on x = 0; mmi overrides their parameters (slab_width,
-    slab_length, taper_width, taper_gap, taper_length; the defaults are those of your 2x2MMI circuits).
-    lead_length / output_length: the straight guides before the first MMI and after the second.
-    Pathway 1 follows the bump arm and pathway 2 the tapered arm, each from its input guide to its output guide.
-    launch: "bump" (a launch field on pathway 1), "taper" (pathway 2) or "both".
-    Returns (circuit, info); circuit.write(...) writes the .ind file."""
+    One arm is a bump delay arm (deltaL longer, S-bends of radius R); the other is straight with a width taper. Pathway 1
+    follows the bump arm and pathway 2 the tapered arm, each from its input guide to its output guide.
+
+    Parameters
+    ----------
+    z_length : float
+        z-length of the arms between the MMIs, in um
+    deltaL : float
+        Extra path length of the bump arm, in um
+    R : float
+        Radius of the bump's arcs, in um
+    arm_taper_width, arm_taper_length, arm_hold_length : float
+        Width change of the tapered arm: width (um), taper length and hold length (um)
+    arm_taper_start : float or None
+        Start of the taper block in the arm, in um (None: centred)
+    bump_end_straight : float or None
+        Straights at the ends of the bump arm, in um (see add_delay_arm)
+    launch : str
+        "bump" (pathway 1), "taper" (pathway 2) or "both"
+    mmi : dict or None
+        Overrides of the MMI parameters (slab_width, slab_length, taper_width, taper_gap, taper_length)
+    lead_length, output_length : float
+        Straights before the first MMI and after the second, in um
+    bump_side : int
+        -1: the bump arm on the -x side, bumping toward -x; 1: the +x side
+    width, height : float
+        Waveguide width and height, in um
+    profile : str or None
+        Profile of the arm's tapers ("cosine" or None)
+    orientation : str
+        "z" or "extended" (see Circuit)
+
+    Returns
+    -------
+    circuit : Circuit
+        The circuit
+    info : dict
+        bump and taper (the arm builders' results), z_arms, z_total, port_pitch, x_bump_arm, x_tapered_arm and deltaL
+    '''
     c = Circuit(width, height, orientation)
     m = dict(slab_width=17.0, slab_length=682.0, taper_width=5.0, taper_gap=7.0, taper_length=100.0)
     m.update(mmi or {})
@@ -1066,23 +1781,50 @@ def radiation_witness(kind="circular", bend_radius=1400.0, bend_angle=30.0, bend
                       straight_offset=0.0, junction_offset=None, input_length=100.0, witness_offset=100.0, witness_return=400.0,
                       witness_radius=1400.0, witness_straight=1000.0, detector_offsets=(-100.0, -15.0, 300.0), detector_length=1000.0,
                       width=3.4, height=3.4, launch=True, tol=5e-3, orientation="z"):
-    """Your P-03 radiation-witness structures: a main guide with a bend, a witness guide 100 um to its -x side, and three straight
-    detector guides next to the main guide's output.
+    ''' The first P-03 radiation-witness layouts (kept for reference; the current P-03 scripts build their pathways with add_route).
 
-    kind selects the main guide's bend:
-      "circular": an arc of bend_radius turning by bend_angle, a tilted straight of bend_straight, and an arc back (P-03a).
-                  The witness runs concentric to it (radius bend_radius + witness_offset, then bend_radius - witness_offset).
-      "euler":    a partial-Euler S-bend with lateral offset bend_offset, minimum radius bend_radius and Euler fraction euler_p
-                  (P-03b; the witness runs parallel to it at witness_offset).
-      "reference": no bend, the main guide is straight (P-03ref).
-    The witness then returns witness_return um toward -x in a circular S-bend of radius witness_radius and ends in a straight of
-    witness_straight; the main guide has the same z-length after its bend, so both end together. The detectors are straights of
-    detector_length that end there, at detector_offsets (um) from the main guide's x.
-    straight_offset: the bend-to-straight offsets of the arcs (junction_offset: of the witness S-bend, default 2 * straight_offset
-    for "euler"); see the notes in the code for where each kind applies them.
-    tol: the accuracy of the lines and arcs fitted to the Euler paths (um).
-    Pathways: 1 the main guide (launch field if launch), 2 the witness, 3, 4 and 5 the detectors (in the order of detector_offsets).
-    Returns (circuit, info); circuit.write(...) or circuit.export(...) writes the .ind (and GDS)."""
+    A main guide with a bend, a witness guide to its -x side that returns in a circular S-bend, and three straight
+    detector guides next to the main guide's output. Pathways: 1 the main guide, 2 the witness, 3-5 the detectors.
+
+    Parameters
+    ----------
+    kind : str
+        "circular" (arc, tilted straight, arc: P-03a), "euler" (a partial-Euler S-bend: P-03b) or "reference" (straight)
+    bend_radius, bend_angle, bend_straight : float
+        Circular bend: radius (um), angle (deg), tilted straight (um)
+    bend_offset, euler_p : float
+        Euler S-bend: lateral offset (um) and Euler fraction (minimum radius bend_radius)
+    straight_offset, junction_offset : float
+        Bend offsets, applied as in the original P-03 files (x-shifts)
+    input_length : float
+        Straight before the bend, in um
+    witness_offset, witness_return, witness_radius, witness_straight : float
+        Witness: distance from the main guide, return S-bend offset and radius, straight after it, in um
+    detector_offsets : tuple of float
+        x of the detectors relative to the main guide's output, in um
+    detector_length : float
+        Length of the detectors, in um
+    width, height : float
+        Waveguide width and height, in um
+    launch : bool
+        Launch field on the main guide
+    tol : float
+        Accuracy of the arcs fitted to the Euler paths, in um
+    orientation : str
+        "z" or "extended" (see Circuit)
+
+    Returns
+    -------
+    circuit : Circuit
+        The circuit
+    info : dict
+        Geometry: x_out, z_out, z_end, path lengths and, for "euler", the fit accuracy
+
+    Raises
+    ------
+    ValueError
+        An unknown kind
+    '''
     if kind not in ("circular", "euler", "reference"):
         raise ValueError('kind must be "circular", "euler" or "reference"')
     c = Circuit(width, height, orientation)
@@ -1140,13 +1882,27 @@ def radiation_witness(kind="circular", bend_radius=1400.0, bend_angle=30.0, bend
 
 
 def pathway_file_symbols(pathways, launch=None, monitor=None):
-    """The symbols {Launch_filename_k, Monitor_filename_k} of a file written by gds_to_ind, for run_sim(..., symbols=...).
+    ''' Launch and monitor file symbols of a circuit file, for a run.
 
-    pathways : the path of the .ind file (the number of pathways is read from its Launch_filename_<k> symbols, so the file can
-               come from an earlier session), or the number of pathways, or the list info["pathways"] that gds_to_ind returned.
-    launch, monitor : one file name for every pathway, or a list with one file name per pathway (in the order of the
-                      pathways), or a function of the pathway number k = 1, 2, ... that returns the file name.
-                      None leaves those symbols as they are in the file."""
+    Parameters
+    ----------
+    pathways : str, Path, int or list
+        The .ind file (the number of pathways is read from its Launch_filename_k symbols), the number of pathways, or
+        the list info["pathways"] of Circuit.write
+    launch, monitor : str, list, callable or None
+        One file name for every pathway, one per pathway (in order), or a function of the pathway number k; None leaves
+        those symbols as they are
+
+    Returns
+    -------
+    symbols : dict
+        {Launch_filename_k: ..., Monitor_filename_k: ...}
+
+    Raises
+    ------
+    ValueError
+        The file has no Launch_filename_k symbols, or a list does not have one name per pathway
+    '''
     if isinstance(pathways, (str, Path)):
         found = [int(k) for k in re.findall(r"^Launch_filename_(\d+) =", Path(pathways).read_text(errors="replace"), re.M)]
         if not found:
@@ -1166,10 +1922,38 @@ def pathway_file_symbols(pathways, launch=None, monitor=None):
 
 
 def ind2gds(ind_path, gds_path=None, layer=None, resolution=None, cwd=None):
-    """Export an RSoft .ind file to GDS with RSoft's ind2gds utility (layer 0 -> `layer`; default resolution: CAD preference).
+    ''' Export an .ind file to GDS with RSoft's ind2gds utility.
 
-    ind2gds looks for files that the circuit refers to (such as an imported .gds) relative to its working directory, which is
-    the folder of the .ind file unless `cwd` says otherwise."""
+    ind2gds looks for files the circuit refers to (such as an imported .gds) relative to its working directory, which is
+    the folder of the .ind file unless cwd is given.
+
+    Parameters
+    ----------
+    ind_path : str or Path
+        .ind file
+    gds_path : str, Path or None
+        GDS file (None: next to the .ind file, same name)
+    layer : int or None
+        GDS layer that RSoft's layer 0 is mapped to (None: unchanged)
+    resolution : float or None
+        Largest distance between a polygon edge and the true curve, in um (None: the CAD preference)
+    cwd : str, Path or None
+        Working directory of ind2gds
+
+    Returns
+    -------
+    gds_path : Path
+        The GDS file
+
+    Raises
+    ------
+    FileNotFoundError
+        The .ind file does not exist
+    NotADirectoryError
+        cwd does not exist
+    RuntimeError
+        ind2gds produced no file
+    '''
     ind_path = Path(ind_path).resolve()
     if not ind_path.is_file():
         raise FileNotFoundError(f"The .ind file does not exist: {ind_path}")

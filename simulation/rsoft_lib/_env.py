@@ -1,10 +1,19 @@
-"""RSoft installation paths and the RSoftCircuit import.
+''' RSoft installation path, and the import of RSoft's Python tools (RSoftCircuit).
 
-Set the RSOFT_ROOT environment variable to override the install location.
-If RSoft's Python tools are not installed on this machine, `RSoftCircuit`
-is None: the parsing/plotting parts of the library still work, and only
-code that builds or edits circuits needs RSoft.
-"""
+The folders of RSoft's Python tools under RSOFT_ROOT are added to sys.path, then rstools.RSoftCircuit is imported.
+Without RSoft's Python tools on this machine, RSoftCircuit is None: reading files (monitors, fields, symbols, mode
+tables), geometry, estimates and writing .ind files with Circuit.write still work. What needs RSoft: checking written
+files with RSoft's parser (Circuit.write with validate=True, skipped without it), setting symbols in run_sim, running
+simulations, and the GDS export (Circuit.export, ind2gds).
+
+Attributes
+----------
+RSOFT_ROOT : str
+    RSoft install folder; the RSOFT_ROOT environment variable overrides the default
+    C:/Synopsys/PhotonicSolutions/2024.09-SP2-3/RSoft
+RSoftCircuit : class or None
+    rstools.RSoftCircuit, or None if RSoft's Python tools cannot be imported
+'''
 import os
 import sys
 

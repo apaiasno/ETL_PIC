@@ -1,4 +1,19 @@
-"""Mode library: fundamental-mode files and n_eff for straight waveguides."""
+''' Straight-waveguide mode library: mode files and n_eff of the Ex-dominant mode, by wavelength and width.
+
+The library is a folder (MODE_LIB_DIR) of FemSIM results, one set per wavelength and width:
+
+    StraightWaveguide_Wav1p550_Width3p400.nef       n_eff of each mode: index, Re n_eff[, Im n_eff]
+    StraightWaveguide_Wav1p550_Width3p400_ex.m00    Ex field of mode 0 (.m01, ...; _ey for Ey)
+
+The Ex-dominant mode is the one used for launching and as the monitor reference (mode_field, ex_mode_index).
+
+Contents
+--------
+Mode files
+    mode_field, ex_mode_index, classify_modes
+n_eff
+    straight_neff (interpolated in wavelength and width), StraightModel, straight_model
+'''
 import os
 import re
 from functools import lru_cache
@@ -12,34 +27,48 @@ MODE_LIB_DIR = r"D:\DATA\ETL_PIC\simulation\rsoft_lib\StraightWaveguide_neff_tab
 
 
 def ex_mode_index(width, height=3.4):
-    """Index (0 or 1) of the Ex-dominant mode of a width x height guide.
+    ''' Index of the Ex-dominant mode of a width x height guide.
 
-    The fundamental mode is polarized along the longer cross-section
-    dimension, so for width < height the Ex-dominant mode is the second
-    (.m01); otherwise it is the fundamental (.m00). At width == height the
-    two polarizations are degenerate, so the result is not meaningful there.
-    """
+    The fundamental mode is polarized along the longer cross-section dimension, so for width < height the Ex-dominant
+    mode is the second (.m01); otherwise it is the fundamental (.m00). At width == height the two polarizations are
+    degenerate, so the result is not meaningful there.
+
+    Parameters
+    ----------
+    width : float
+        Guide width, in um
+    height : float
+        Guide height, in um
+
+    Returns
+    -------
+    index : int
+        0 or 1
+    '''
     return 1 if round(width, 3) < height else 0
 
 
 def mode_field(wav, width, mode_dir=MODE_LIB_DIR, height=3.4):
-    """Filename and n_eff of the Ex-dominant mode (the one used for launching).
+    ''' Mode file and n_eff of the Ex-dominant mode (the one used for launching).
 
     Parameters
     ----------
-    wav, width : float
-        Wavelength and guide width in microns.
+    wav : float
+        Wavelength, in um
+    width : float
+        Guide width, in um
     mode_dir : str
-        Directory of the mode library.
+        Folder of the mode library
     height : float
-        Guide height in microns (sets which mode is Ex-dominant).
+        Guide height, in um (sets which mode is Ex-dominant)
 
     Returns
     -------
     mode_filename : str
-        Mode field file for launch injection or monitor reference.
+        Mode field file, for a launch field or a monitor reference
     neff : float
-    """
+        Its effective index
+    '''
     idx = ex_mode_index(width, height)
     stem = os.path.join(mode_dir, f"StraightWaveguide_Wav{param_str(wav)}_Width{param_str(width)}")
     nef = np.atleast_2d(np.genfromtxt(stem + ".nef"))     # one row per mode: [index, neff]
@@ -47,30 +76,48 @@ def mode_field(wav, width, mode_dir=MODE_LIB_DIR, height=3.4):
 
 
 def _lobes(profile, threshold):
-    """Number of lobes (sign-alternating regions above threshold*peak) in a 1-D profile."""
+    ''' Number of lobes in a 1D field profile.
+
+    A lobe is a sign-alternating region above threshold x the peak.
+
+    Parameters
+    ----------
+    profile : ndarray
+        Signed field along a line
+    threshold : float
+        Fraction of the peak below which the field is ignored
+
+    Returns
+    -------
+    lobes : int
+        Number of lobes
+    '''
     p = profile[np.abs(profile) > threshold * np.abs(profile).max()]
     sign = np.sign(p)
     return 1 + int((sign[1:] != sign[:-1]).sum())
 
 
 def classify_modes(stem, threshold=0.05):
-    """Polarization, lobe counts and symmetry of every mode computed by FemSIM.
+    ''' Polarization, lobe counts and symmetry of every mode FemSIM computed for one guide.
 
-    Reads `<stem>.nef` and `<stem>_ex.mNN` / `<stem>_ey.mNN` for each mode NN.
+    Reads <stem>.nef and <stem>_ex.mNN / <stem>_ey.mNN for each mode NN. A mode with x_lobes = 3 and y_lobes = 1 is the
+    second laterally even mode (even modes have an odd number of lobes).
 
-    Returns a DataFrame with one row per mode:
-      number    mode number (the NN in the file name; modes are ordered by n_eff)
-      neff      real part of the effective index
-      pol       'Ex' or 'Ey' if one component dominates (peak ratio > 3), else 'mixed'
-      x_lobes   lobes of the dominant component along x, through the field maximum
-      y_lobes   lobes along y, through the field maximum
-      parity_x  +1 even / -1 odd under x -> -x (NaN if the grid is not symmetric)
-      parity_y  same for y -> -y
+    Parameters
+    ----------
+    stem : str
+        Path of the files without the extension, e.g. <mode_dir>/StraightWaveguide_Wav1p550_Width3p400
+    threshold : float
+        Lobes smaller than threshold x the peak are ignored
 
-    A mode with x_lobes = 3 and y_lobes = 1 is the second laterally even mode
-    (even modes have an odd number of lobes). Lobes smaller than
-    `threshold` x the peak are ignored.
-    """
+    Returns
+    -------
+    modes : pandas.DataFrame
+        One row per mode: number (the NN of the file name; modes ordered by n_eff), neff (Re), pol ("Ex" or "Ey" if
+        one component's peak is over 3 times the other's, else "mixed"), x_lobes and y_lobes (lobes of the dominant
+        component along x and y, through the field maximum), parity_x and parity_y (+1 even, -1 odd under x -> -x and
+        y -> -y; NaN if the grid is not symmetric)
+    '''
     import pandas as pd
     from .fields import read_mode
 
@@ -103,12 +150,34 @@ _STRAIGHT_NEF = re.compile(r"^StraightWaveguide_Wav(\d+p\d+)_Width(\d+p\d+)\.nef
 
 
 class StraightModel:
-    """n_eff of the Ex-dominant mode of the straight guides in a mode library, interpolated in wavelength and width.
+    ''' n_eff of the Ex-dominant mode of the straight guides in a mode library, interpolated in wavelength and width.
 
-    Reads every StraightWaveguide_Wav<wav>_Width<width>.nef in mode_dir (one row per mode: index, Re n_eff and, if there is a
-    third column, Im n_eff; the row used is the one of the Ex-dominant mode, as in mode_field). The wavelength is interpolated first
-    (PCHIP, per width), then the width (PCHIP), and nothing is extrapolated: a wavelength or width outside the table raises
-    ValueError, or with clamp=True uses the nearest width in the table (the result says which values were clamped)."""
+    Reads every StraightWaveguide_Wav<wav>_Width<width>.nef in mode_dir (the row of the Ex-dominant mode, as in
+    mode_field; Im n_eff from a third column, 0 if there is none). The wavelength is interpolated first (PCHIP, per
+    width), then the width (PCHIP). Nothing is extrapolated: a wavelength or width outside the table raises ValueError,
+    or with clamp=True a width outside it uses the nearest one.
+
+    Parameters
+    ----------
+    mode_dir : str
+        Folder of the mode library
+    height : float
+        Guide height, in um (sets which mode is Ex-dominant)
+
+    Attributes
+    ----------
+    widths : ndarray
+        Tabulated widths, in um, sorted
+    wavelengths : ndarray
+        Tabulated wavelengths, in um, sorted
+    data : dict
+        {width: (wavelengths, Re n_eff, Im n_eff)}
+
+    Raises
+    ------
+    FileNotFoundError
+        No .nef files of the library in mode_dir
+    '''
 
     def __init__(self, mode_dir=MODE_LIB_DIR, height=3.4):
         self.mode_dir, self.height = mode_dir, height
@@ -136,7 +205,22 @@ class StraightModel:
         self._grid_key, self._grid_val = None, None
 
     def _along_width(self, wav):
-        """Widths whose table covers wav, with Re and Im n_eff at wav."""
+        ''' Widths whose table covers a wavelength, with their n_eff there.
+
+        Used for wavelengths that not every width covers. Cached per wavelength.
+
+        Parameters
+        ----------
+        wav : float
+            Wavelength, in um
+
+        Returns
+        -------
+        widths : ndarray
+            The widths covering wav, in um
+        neff_real, neff_imag : ndarray
+            Re and Im n_eff at wav for those widths
+        '''
         key = round(float(wav), 9)
         if key not in self._cache:
             ws, re_, im_ = [], [], []
@@ -150,8 +234,20 @@ class StraightModel:
         return self._cache[key]
 
     def _grid(self, lams):
-        """Re and Im n_eff of every table width at the wavelengths lams: two arrays (n_widths, len(lams)), NaN where the width's own
-        table does not cover the wavelength. Kept for the latest lams only."""
+        ''' Re and Im n_eff of every tabulated width at the given wavelengths.
+
+        Kept for the most recent lams only, so many widths at the same wavelengths interpolate the wavelengths once.
+
+        Parameters
+        ----------
+        lams : ndarray
+            Wavelengths, in um, sorted and unique
+
+        Returns
+        -------
+        neff_real, neff_imag : ndarray
+            Shape (n_widths, len(lams)); NaN where a width's own table does not cover the wavelength
+        '''
         key = lams.tobytes()
         if self._grid_key != key:
             re_, im_ = np.empty((len(self.widths), len(lams))), np.empty((len(self.widths), len(lams)))
@@ -162,9 +258,31 @@ class StraightModel:
         return self._grid_val
 
     def neff(self, wav, width, clamp=False):
-        """Complex n_eff (Re from the table, Im the table's Im n_eff, 0 if it has none) at the wavelengths and widths given (they
-        broadcast). Returns (neff, clamped): clamped is True where the width was outside the table and clamp=True used the nearest.
-        Vectorized over the wavelengths: the wavelength is interpolated for all of them at once, then the width."""
+        ''' Complex n_eff at the given wavelengths and widths.
+
+        The wavelength is interpolated for all wavelengths at once, then the width.
+
+        Parameters
+        ----------
+        wav : float or ndarray
+            Wavelength, in um; broadcast with width
+        width : float or ndarray
+            Guide width, in um
+        clamp : bool
+            Use the nearest tabulated width for a width outside the table instead of raising
+
+        Returns
+        -------
+        neff : ndarray of complex
+            Re from the table, Im the table's Im n_eff (0 if it has none)
+        clamped : ndarray of bool
+            True where the width was outside the table and the nearest was used
+
+        Raises
+        ------
+        ValueError
+            A wavelength outside the table, or a width outside it with clamp=False
+        '''
         from scipy.interpolate import PchipInterpolator
         wav, width = np.broadcast_arrays(np.asarray(wav, float), np.asarray(width, float))
         flat_w, flat_x = wav.ravel(), width.ravel()
@@ -209,11 +327,49 @@ class StraightModel:
 
 @lru_cache(maxsize=4)
 def straight_model(mode_dir=MODE_LIB_DIR, height=3.4):
-    """The StraightModel of a mode library, read once per directory (call straight_model.cache_clear() after adding files)."""
+    ''' StraightModel of a mode library, read once per folder.
+
+    Cached; call straight_model.cache_clear() after adding files.
+
+    Parameters
+    ----------
+    mode_dir : str
+        Folder of the mode library
+    height : float
+        Guide height, in um
+
+    Returns
+    -------
+    model : StraightModel
+        The interpolating model
+    '''
     return StraightModel(mode_dir, height)
 
 
 def straight_neff(wav, width, mode_dir=MODE_LIB_DIR, height=3.4, clamp=False):
-    """Complex n_eff of the Ex-dominant mode of a straight guide of this width (um) at this wavelength (um), interpolated in the
-    mode library's tables (see StraightModel). Scalars or arrays."""
+    ''' Complex n_eff of the Ex-dominant mode of a straight guide, interpolated in the mode library.
+
+    Parameters
+    ----------
+    wav : float or ndarray
+        Wavelength, in um; broadcast with width
+    width : float or ndarray
+        Guide width, in um
+    mode_dir : str
+        Folder of the mode library
+    height : float
+        Guide height, in um
+    clamp : bool
+        Use the nearest tabulated width for a width outside the table instead of raising
+
+    Returns
+    -------
+    neff : complex or ndarray of complex
+        Complex n_eff (see StraightModel)
+
+    Raises
+    ------
+    ValueError
+        A wavelength outside the table, or a width outside it with clamp=False
+    '''
     return straight_model(mode_dir, height).neff(wav, width, clamp)[0][()]
