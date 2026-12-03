@@ -45,7 +45,8 @@ geometry
     S-bends (sbend_lengths, euler_sbend, ...), delay_arm, euler_wave, parallel_path, raised_cosine, cosine_tapers
 circuit
     Circuit (add_route, add_path, add_apd, write, export, plot, ...), paths_to_circuit, read_apd_tables,
-    apd_pieces, mzi, radiation_witness, fit_path, arc_end_point, pathway_file_symbols, ind2gds (RSoft's GDS export)
+    apd_pieces, read_ind (an .ind file as a Circuit), mzi, radiation_witness, fit_path, arc_end_point, pathway_file_symbols,
+    ind2gds (RSoft's GDS export)
 gds
     Independent GDS tools: save_gds, read_gds_shapes, gds_waveguides, gds_to_ind
 '''
@@ -68,7 +69,7 @@ from . import device_setup
 from .geometry import (sbend_lengths, euler_sbend, euler_sidestep, euler_ramp_length, euler_sbend_from_ramp, euler_sbend_fixed_ramp,
                        bend_curvature, parallel_path, path_list, eval_width, sidestep_offset, sidestep_straight, sidestep_angle, circular_sidestep,
                        delay_arm_parameters, delay_arm, euler_wave, raised_cosine, cosine_tapers)
-from .circuit import Circuit, mzi, radiation_witness, read_apd_tables, apd_pieces, paths_to_circuit, arc_end_point, fit_path, pathway_file_symbols, ind2gds
+from .circuit import Circuit, mzi, radiation_witness, read_apd_tables, apd_pieces, read_ind, paths_to_circuit, arc_end_point, fit_path, pathway_file_symbols, ind2gds
 from .gds import save_gds, read_gds_shapes, gds_waveguides, gds_to_ind
 
 __all__ = [
@@ -86,6 +87,6 @@ __all__ = [
     "sbend_lengths", "euler_sbend", "euler_sidestep", "euler_ramp_length", "euler_sbend_from_ramp", "euler_sbend_fixed_ramp", "bend_curvature",
     "parallel_path", "path_list", "eval_width", "sidestep_offset", "sidestep_straight", "sidestep_angle", "circular_sidestep", "delay_arm_parameters",
     "delay_arm", "euler_wave", "raised_cosine", "cosine_tapers",
-    "Circuit", "mzi", "radiation_witness", "read_apd_tables", "apd_pieces", "paths_to_circuit", "arc_end_point", "fit_path", "pathway_file_symbols", "ind2gds",
+    "Circuit", "mzi", "radiation_witness", "read_apd_tables", "apd_pieces", "read_ind", "paths_to_circuit", "arc_end_point", "fit_path", "pathway_file_symbols", "ind2gds",
     "save_gds", "read_gds_shapes", "gds_waveguides", "gds_to_ind",
 ]

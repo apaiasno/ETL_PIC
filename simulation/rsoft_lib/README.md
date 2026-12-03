@@ -120,11 +120,24 @@ dphi = est.difference(1, 2)["phase"]          # rad, unwrapped
 fsr = rlib.transfer.fsr(wl, dphi)             # um
 ```
 
+### Estimate the pathways of an existing .ind file
+
+`read_ind` reads any `.ind` file, including ones drawn in RSoft CAD (symbol expressions, `rel begin/end segment` positions, `ARC_IANGLE`, `ARC_FREE` and `ARC_SBEND` arcs, user tapers), into a `Circuit`:
+
+```python
+c = rlib.read_ind(r"D:\...\P-03a_RadiationWitness_circular.ind")
+est = rlib.estimate_pathways(c, [1.45, 1.50, 1.55, 1.60, 1.65])
+print(est)                                    # length, phase, n_eff and loss of every pathway (first wavelength)
+print({k: e.loss_dB for k, e in est.items()}) # loss (dB) of every pathway at every wavelength
+```
+
+Circuit references (imported GDS layouts) are not read: their guides are missing, with a warning.
+
 ## Modules
 
 | Module | Main contents |
 |---|---|
-| `circuit` | `Circuit` (`add_route`, `add_path`, `add_sidestep`, `add_sbend`, `add_delay_arm`, `add_apd`, `add_mmi`, `write`, `export`, `plot`), `paths_to_circuit`, `read_apd_tables`, `apd_pieces`, `mzi`, `ind2gds` |
+| `circuit` | `Circuit` (`add_route`, `add_path`, `add_sidestep`, `add_sbend`, `add_delay_arm`, `add_apd`, `add_mmi`, `write`, `export`, `plot`), `read_ind` (an existing `.ind` file as a `Circuit`), `paths_to_circuit`, `read_apd_tables`, `apd_pieces`, `mzi`, `ind2gds` |
 | `geometry` | Sampled paths and widths: `euler_sidestep`, `circular_sidestep`, `euler_sbend`, `delay_arm`, `euler_wave`, `parallel_path`, `sidestep_straight`, `cosine_tapers`, `raised_cosine` |
 | `simulation` | `run_sim`, `run_scan`, `scan_wavelengths`, `read_scan`, `read_pathways`, `estimate_pathways` |
 | `transfer` | Ideal transfer matrices: `y_splitter`, `mmi_2x2`, `thermo_optic_phase_shifter`, `pathway`, `chain`, `parallel`, `mzi_response`, `power`, `fsr` (use as `rlib.transfer.<name>`) |
