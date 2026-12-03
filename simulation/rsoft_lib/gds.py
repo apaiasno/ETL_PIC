@@ -1,14 +1,19 @@
-"""GDS: the independent GDS writer and reader, and the conversion of a GDS into an RSoft .ind file.
+''' GDS: an independent GDS writer and reader, and the conversion of a GDS into an RSoft .ind file.
 
-The preferred route is rsoft_lib.circuit (build the circuit in RSoft terms, export the GDS with RSoft's own export). These tools write a
-GDS directly from paths (save_gds, for example to compare with RSoft's export), read waveguides back from a GDS (read_gds_shapes,
-gds_waveguides), and turn a GDS of waveguides into a BeamPROP .ind file (gds_to_ind).
+The preferred route is rsoft_lib.circuit: build the circuit in RSoft terms and export the GDS with RSoft's own export.
+The tools here write a GDS directly from paths (save_gds, for example to compare with RSoft's export), read waveguides
+back from a GDS (read_gds_shapes, gds_waveguides), and turn a GDS of waveguides into a BeamPROP .ind file
+(gds_to_ind). GDS coordinates: x across, y along the propagation direction (RSoft's z), in um on a 1 nm grid.
 
-Contents (in this order)
-    GDS output          save_gds
-    GDS input           read_gds_shapes, gds_waveguides
-    GDS -> .ind         fitting a GDS centerline with lines and arcs (arcs tangent to z), gds_to_ind
-"""
+Contents
+--------
+GDS output
+    save_gds
+GDS input
+    read_gds_shapes, gds_waveguides
+GDS -> .ind
+    gds_to_ind, and the fitting of a centre line with lines and arcs tangent to z (_fit_primitives and helpers)
+'''
 
 
 import struct
@@ -28,19 +33,32 @@ from .geometry import path_list
 
 
 def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=False):
-    """Write the waveguide outlines (centerline +- width/2) to a GDSII file.
+    ''' Write waveguide outlines (centre line +- width/2) to a GDSII file.
 
-    x, z, phi : lateral position (um), propagation position (um) and tangent angle from z (rad) of the centerlines. One path:
-                1D arrays. Several paths: a 2D array with one row per path (rows padded with NaN at the end if the paths
-                have different numbers of points), or a list of 1D arrays. phi=None computes it from x and z.
-    width     : one value for every path; or one value per path; or one value per point (a taper), shaped like x; or a function
-                of the path length s (um) along the path, such as lambda s: 3.4 + 1.6 * s / 500 (one function for every path, or a list
-                with a number, array or function for each path).
-    The GDS has x as the lateral axis and y as the propagation axis, in um on a 1 nm grid. Every polygon is tagged (property 1)
-    with its path number, so that paths which share an end point stay separate paths when gds_to_ind reads the file back.
-    plot     : True draws one outline per path (even if the GDS splits a long path into several polygons), in the orientation of
-               the GDS (x across, propagation z up) with the pathways numbered as gds_to_ind numbers them; "equal" does the same with equal axes (to-scale, but a long structure becomes thin).
-    """
+    The GDS has x as the lateral axis and y as the propagation axis, in um on a 1 nm grid. Long paths are split into
+    polygons of at most 4000 points per side (GDSII allows 8191). Every polygon is tagged (property 1) with its path number,
+    so that paths sharing an end point stay separate when gds_to_ind reads the file back.
+
+    Parameters
+    ----------
+    filename : str or Path
+        GDS file to write
+    x, z : ndarray or list of ndarray
+        Lateral and propagation positions of the centre lines, in um: one path (1D), several (2D, one row per path,
+        NaN-padded at the end if they differ in length), or a list of 1D arrays
+    phi : ndarray, list or None
+        Tangent angle from z, in rad (None: computed from x and z)
+    width : float, sequence, ndarray or callable
+        One value for every path, one per path, one per point (a taper, shaped like x), or a function of the path length
+        s (um), e.g. lambda s: 3.4 + 1.6 * s / 500 (one for every path, or a list with one entry per path)
+    layer : int
+        GDS layer
+    cell_name : str
+        Name of the GDS cell
+    plot : bool or str
+        True: draw one outline per path (however many polygons it takes), x across and z up, with the pathways numbered as
+        gds_to_ind numbers them; "equal": the same with equal axes (to scale)
+    '''
     def rec(rtype, dtype, data=b""):
         data += b"\x00" * (len(data) % 2)
         return struct.pack(">HBB", 4 + len(data), rtype, dtype) + data
@@ -104,9 +122,19 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
 
 
 def read_gds_shapes(gds_path):
-    """Boundaries and paths of a GDS file: a list of dicts (kind, layer, datatype, xy in um, width in um or None, path_id).
+    ''' Boundaries and paths of a GDS file.
 
-    path_id is the path number that save_gds writes as property 1 on every polygon (None if the polygon has none)."""
+    Parameters
+    ----------
+    gds_path : str or Path
+        GDS file
+
+    Returns
+    -------
+    shapes : list of dict
+        kind ("boundary" or "path"), layer, datatype, xy (points, in um), width (of a path, in um, or None) and path_id
+        (the path number save_gds writes as property 1, or None)
+    '''
     def real8(b):
         return (-1 if b[0] & 0x80 else 1) * int.from_bytes(b[1:], "big") / 2 ** 56 * 16.0 ** ((b[0] & 0x7F) - 64)
 
@@ -140,8 +168,21 @@ def read_gds_shapes(gds_path):
 
 
 def _outline_to_centerline(poly):
-    """Centerline (N, 2) and width (N,) of an outline polygon: left side forward then right side backward (as save_gds
-    writes it), or a rectangle/trapezoid with any starting corner. None if the polygon is not of that kind."""
+    ''' Centre line and width of a waveguide outline polygon.
+
+    The outline is the left side forward then the right side backward (as save_gds writes it), or a rectangle or trapezoid
+    with any starting corner.
+
+    Parameters
+    ----------
+    poly : ndarray
+        Polygon points (n, 2), in um, closed or not
+
+    Returns
+    -------
+    result : tuple or None
+        (centre line (N, 2), width (N,)), in um; None if the polygon is not such an outline
+    '''
     P = poly[:-1] if np.allclose(poly[0], poly[-1]) else poly
     M = len(P)
     if M < 4 or M % 2:
@@ -171,11 +212,34 @@ def _outline_to_centerline(poly):
 
 
 def gds_waveguides(gds_path, layer=None, swap=False, default_width=3.4):
-    """The waveguides of a GDS as a list of (centerline (N, 2) as (x, z) in um, width (N,), reversed), each running toward +z.
+    ''' Waveguides of a GDS as centre lines and widths, each running toward +z.
 
-    Polygons tagged with a path number (as save_gds writes them) are grouped by it, in the order of the paths; other polygons
-    are joined when one ends where the next begins. `reversed` says that the path ran toward -z in the GDS and was flipped.
-    swap=False: RSoft x = GDS x and RSoft z = GDS y (as save_gds writes them); swap=True: x = GDS y and z = GDS x."""
+    Polygons tagged with a path number (as save_gds writes them) are grouped by it, in the order of the paths; other
+    polygons are joined when one ends where the next begins. Polygons that are not waveguide outlines are skipped, with a
+    warning.
+
+    Parameters
+    ----------
+    gds_path : str or Path
+        GDS file
+    layer : int, tuple or None
+        Layer, or (layer, datatype), to read (None: all)
+    swap : bool
+        False: RSoft x = GDS x and RSoft z = GDS y (as save_gds writes them); True: x = GDS y and z = GDS x
+    default_width : float
+        Width of GDS paths that have none, in um
+
+    Returns
+    -------
+    guides : list of tuple
+        (centre line (N, 2) as (x, z), width (N,), reversed) per waveguide, in um; reversed says the path ran toward -z in
+        the GDS and was flipped
+
+    Raises
+    ------
+    ValueError
+        No waveguides found
+    '''
     chains, skipped = [], 0                                   # each chain: [key, centerline, width]
     for s in read_gds_shapes(gds_path):
         if layer is not None and (s["layer"] != (layer[0] if isinstance(layer, tuple) else layer) or
@@ -218,7 +282,20 @@ def gds_waveguides(gds_path, layer=None, swap=False, default_width=3.4):
 
 
 def _simplify(points, tol):
-    """Ramer-Douglas-Peucker: indices of the points that keep the polyline within `tol` of the original."""
+    ''' Ramer-Douglas-Peucker simplification of a polyline.
+
+    Parameters
+    ----------
+    points : ndarray
+        Points (n, 2)
+    tol : float
+        Largest distance between the simplified and the original polyline
+
+    Returns
+    -------
+    keep : ndarray of int
+        Indices of the points kept (always the first and last)
+    '''
     keep = np.zeros(len(points), bool)
     keep[[0, -1]] = True
     stack = [(0, len(points) - 1)]
@@ -238,7 +315,20 @@ def _simplify(points, tol):
 
 
 def _circle_fit(Q):
-    """Least-squares circle through the points Q (n, 2): center and radius."""
+    ''' Least-squares circle through a set of points.
+
+    Parameters
+    ----------
+    Q : ndarray
+        Points (n, 2)
+
+    Returns
+    -------
+    center : ndarray
+        Centre (2,)
+    radius : float
+        Radius
+    '''
     mu = Q.mean(axis=0)
     Q0 = Q - mu
     sol = np.linalg.lstsq(np.column_stack([2 * Q0, np.ones(len(Q0))]), (Q0 ** 2).sum(axis=1), rcond=None)[0]
@@ -246,15 +336,42 @@ def _circle_fit(Q):
 
 
 def _line_fit(Q):
-    """Least-squares line through the points Q (n, 2): a point on it and its unit direction (toward the last point)."""
+    ''' Least-squares line through a set of points.
+
+    Parameters
+    ----------
+    Q : ndarray
+        Points (n, 2)
+
+    Returns
+    -------
+    point : ndarray
+        A point on the line (the mean of Q)
+    direction : ndarray
+        Unit direction, pointing toward the last point
+    '''
     mu = Q.mean(axis=0)
     d = np.linalg.svd(Q - mu, full_matrices=False)[2][0]
     return mu, (d if d @ (Q[-1] - Q[0]) >= 0 else -d)
 
 
 def _ztangent_circle(T, E):
-    """Center and radius of the circle through E that is tangent to the z direction at T (what RSoft draws for an arc segment
-    with arc_iangle = 0 that begins at T and ends at E). None if E lies straight ahead of T."""
+    ''' Circle through E that is tangent to the z direction at T.
+
+    That is what RSoft draws for an arc segment with arc_iangle = 0 from T to E.
+
+    Parameters
+    ----------
+    T : ndarray
+        Point where the arc is tangent to z, (x, z)
+    E : ndarray
+        Other end of the arc, (x, z)
+
+    Returns
+    -------
+    circle : tuple or None
+        (centre, radius); None if E lies straight ahead of T
+    '''
     dx = E[0] - T[0]
     if abs(dx) < 1e-9:
         return None
@@ -263,7 +380,20 @@ def _ztangent_circle(T, E):
 
 
 def _arc_headings(A, B, C):
-    """Headings (rad from +z toward +x) at the start A and at the end B of the arc around C that runs from A to B."""
+    ''' Headings at the start and end of an arc.
+
+    Parameters
+    ----------
+    A, B : ndarray
+        Start and end points of the arc, (x, z)
+    C : ndarray
+        Centre of the arc
+
+    Returns
+    -------
+    headings : list of float
+        [heading at A, heading at B], in rad from +z toward +x, along the direction from A to B
+    '''
     out = []
     for Q in (A, B):
         u = (Q - C) / np.linalg.norm(Q - C)
@@ -275,11 +405,35 @@ def _arc_headings(A, B, C):
 
 
 def _fit_primitives(P, w, tol=1e-3, arcs=True, arc_tol=5e-3, base=20, kappa_straight=2.5e-5):
-    """Split a centerline P (N, 2) of (x, z) into straight lines, circular arcs and, where neither fits, polyline pieces.
+    ''' Split a centre line into straight lines, circular arcs and, where neither fits, polyline pieces.
 
-    An arc is only recognized if it is tangent to the z direction at one end (that is what RSoft's arc_iangle = 0 draws), which
-    is the case for circular S-bends. Junctions between a line and an arc, or between two arcs of opposite curvature, are moved
-    to the exact tangent point so that the path stays smooth. Returns a list of dicts (kind, begin, end, widths, ...)."""
+    The centre line is classified by its local curvature into straight, left- and right-turning runs; short runs are
+    merged. An arc is recognized only if it is tangent to the z direction at one end (what RSoft's arc_iangle = 0 draws), as
+    in circular S-bends. Junctions between a line and an arc, or between two arcs of opposite curvature, are moved to the
+    exact tangent point so that the path stays smooth.
+
+    Parameters
+    ----------
+    P : ndarray
+        Centre line (N, 2) of (x, z), in um
+    w : ndarray
+        Width at every point, in um
+    tol : float
+        Largest distance between a polyline piece and the centre line, in um
+    arcs : bool
+        Look for lines and arcs (False: the whole path is one polyline piece)
+    arc_tol : float
+        Largest distance between the centre line and a fitted line or arc, in um
+    base : int
+        Half-width (in samples) of the window used for the local heading and curvature
+    kappa_straight : float
+        Curvature below which the centre line counts as straight, in 1/um
+
+    Returns
+    -------
+    prims : list of dict
+        kind "line" (begin, end, wb, we), "arc" (begin, end, wb, we, tangent_first, C) or "poly" (begin, end, pts, wd)
+    '''
     N = len(P)
 
     def nearest(point, lo=0, hi=N - 1):
@@ -382,10 +536,27 @@ def _fit_primitives(P, w, tol=1e-3, arcs=True, arc_tol=5e-3, base=20, kappa_stra
 
 
 def _kink_loss_dB(prims, width, wavelength, n_eff=1.45):
-    """Rough estimate (dB) of the loss that comes from the corners where straight chords stand in for a smooth bend.
+    ''' Rough estimate of the loss at the corners where straight chords stand in for a smooth curve.
 
     A corner of angle d turns the guided mode by d; the overlap with the mode of the next chord is
-    exp(-(2 pi n_eff w0 d / wavelength)^2 / 4), with w0 = 0.65 x width the mode radius."""
+    exp(-(2 pi n_eff w0 d / wavelength)^2 / 4), with w0 = 0.65 x width the mode radius.
+
+    Parameters
+    ----------
+    prims : list of dict
+        Primitives of _fit_primitives
+    width : float
+        Waveguide width, in um
+    wavelength : float
+        Wavelength, in um
+    n_eff : float
+        Effective index
+
+    Returns
+    -------
+    loss : float
+        Estimated loss of all the corners, in dB
+    '''
     heads = []                                                   # (heading at the start, heading at the end) of every piece
     corners = []
     for pr in prims:
@@ -407,8 +578,29 @@ def _kink_loss_dB(prims, width, wavelength, n_eff=1.45):
 
 
 def _primitive_segments(prims, width, first_number, all_extended=False):
-    """The text of the RSoft segments for the primitives, and their numbers. Arcs are written with arc_iangle = 0 and begin at
-    their z-tangent end (an arc that is tangent to z at its far end is written backward, as in your other circuits)."""
+    ''' Text and numbers of the RSoft segments for a list of primitives.
+
+    Arcs are written with arc_iangle = 0 and begin at their z-tangent end (an arc tangent to z at its far end is written
+    backward); polyline pieces become one straight segment per chord.
+
+    Parameters
+    ----------
+    prims : list of dict
+        Primitives of _fit_primitives
+    width : float
+        The file's default width, in um
+    first_number : int
+        Number of the first segment
+    all_extended : bool
+        Write every segment as extended; otherwise only a straight first or last segment
+
+    Returns
+    -------
+    texts : list of str
+        Segment blocks
+    numbers : list of int
+        Their segment numbers
+    '''
     pieces = []
     for pr in prims:
         if pr["kind"] == "line":
@@ -434,28 +626,69 @@ def gds_to_ind(gds_path, ind_path, layer=None, swap=False, launch_files=None, mo
                height=3.4, width=None, Padding=20.0, PML_width=5.0, Contrast=1.02, Grid_Size=0.1, Grid_Edge=0.5, Step_z=0.2,
                pade_order=4, wavelength=1.55, tol=1e-3, core_material=None, cladding_material=None, write_materials=True,
                arcs=True, arc_tol=5e-3, max_segments=None, validate=True, orientation="z"):
-    """Write an RSoft .ind file for BeamPROP from the waveguides of a GDS (for example one written by save_gds).
+    ''' Write a BeamPROP .ind file from the waveguides of a GDS (for example one written by save_gds).
 
-    Defaults: height 3.4 um, Padding 20 um (between the extreme x of the circuit and the volume boundary; the y boundary is
-    height/2 + Padding), PML_width 5 um with BC_PML, pade_order 4 (and the 3D warning off), Grid_Size 0.1 um, Step_z 0.2 um,
-    Grid_Edge 0.5, semi-vectorial, amplitude/phase slice output. The core and cladding materials are CORE_MATERIAL and
-    CLADDING_MATERIAL (the global parameters at the top of rsoft_lib.circuit) unless core_material / cladding_material are given;
-    their definitions are written into the file unless write_materials=False, which only sets the two names.
-    `width` is the default waveguide width symbol (None: the median width in the GDS).
+    Each waveguide becomes a pathway with a launch field centred on its start (symbol Launch_filename_k) and a power and a
+    phase monitor (symbol Monitor_filename_k). Lines and circular arcs tangent to z at one end (as in circular S-bends)
+    become exact RSoft segments; anything else becomes straight chords within tol of the centre line, which adds corner
+    loss (estimated, with a warning above 0.005 dB). For curves such as Euler bends, Circuit.add_path (arcs at any heading)
+    is the better route. The numerical settings are those of Circuit.write.
 
-    Each waveguide becomes a pathway with a launch field centered on its start (symbol Launch_filename_<n>) and two monitors,
-    power and phase, on it (symbol Monitor_filename_<n>); both default to `default_file`.
-    launch_files / monitor_files : optional lists of file names, one per pathway, in the order of the pathways.
-    arcs : write straight lines and circular arcs (tangent to z at one end, as in circular S-bends) as RSoft segments, which
-           is exact and needs few segments; anything else becomes straight chords within `tol` (um) of the centerline.
-    arc_tol : how far (um) the centerline may be from a fitted line or arc.
-    max_segments : the most segments RSoft accepts in a pathway (default MAX_PATHWAY_SEGMENTS); a longer pathway raises an error.
-    validate : read the file back with RSoft's own parser (if RSoft's Python tools are installed) and raise if it fails.
-    orientation : "z" (default) writes z-axis segments except the end straights, "extended" writes every segment as RSoft's Extended
-                  type (see rsoft_lib.circuit.Circuit).
-    Returns a dict with the pathways (centerline, widths, segment numbers, start, end, reversed, number of lines/arcs/polyline
-    pieces and chords, estimated corner loss), the x extent and the width.
-    """
+    Parameters
+    ----------
+    gds_path : str or Path
+        GDS file
+    ind_path : str or Path
+        .ind file to write
+    layer : int, tuple or None
+        Layer, or (layer, datatype), to read (None: all)
+    swap : bool
+        Swap the GDS axes (see gds_waveguides)
+    launch_files, monitor_files : list of str or None
+        Mode file of every pathway, in pathway order (None: default_file for all)
+    default_file : str
+        Mode file used when launch_files / monitor_files are not given
+    height : float
+        Waveguide height, in um
+    width : float or None
+        Default waveguide width symbol, in um (None: the median width in the GDS)
+    Padding, PML_width, Contrast, Grid_Size, Grid_Edge, Step_z, pade_order, wavelength
+        Numerical settings (see Circuit.write)
+    tol : float
+        Largest distance between the chords and the centre line, in um
+    core_material, cladding_material : str or None
+        Material names (None: CORE_MATERIAL, CLADDING_MATERIAL of rsoft_lib.circuit)
+    write_materials : bool
+        Include the material blocks (False only sets the two names)
+    arcs : bool
+        Write straight lines and z-tangent circular arcs as RSoft segments (False: chords only)
+    arc_tol : float
+        Largest distance between the centre line and a fitted line or arc, in um
+    max_segments : int or None
+        Most segments allowed in a pathway (None: MAX_PATHWAY_SEGMENTS)
+    validate : bool
+        Read the file back with RSoft's parser and raise if it fails
+    orientation : str
+        "z": z-axis segments except the end straights; "extended": every segment extended (see Circuit)
+
+    Returns
+    -------
+    info : dict
+        pathways (per pathway: segments, points, widths, start, end, reversed, kinds (numbers of lines, arcs and polyline
+        pieces), chords, corner_loss_dB), xmin and xmax (um), n_segments and width
+
+    Raises
+    ------
+    ValueError
+        A pathway needs more than max_segments segments, or launch_files / monitor_files are not one per pathway
+    RuntimeError
+        RSoft's parser could not read the file (validate=True)
+
+    Warns
+    -----
+    UserWarning
+        Chords standing in for curves add more than 0.005 dB of corner loss
+    '''
     core_material, cladding_material = core_material or CORE_MATERIAL, cladding_material or CLADDING_MATERIAL
     guides = gds_waveguides(gds_path, layer, swap, 3.4 if width is None else width)
     if width is None:

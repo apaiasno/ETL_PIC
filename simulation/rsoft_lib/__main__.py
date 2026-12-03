@@ -1,4 +1,13 @@
-"""python -m rsoft_lib <file.fld>: print peak/edge amplitude statistics of a field file."""
+''' Command line: check whether a field file's computational domain is large enough.
+
+Usage
+-----
+    python -m rsoft_lib <file.fld>
+
+Prints the grid size and wavelength of an OUTPUT_AMP_PHASE_3D .fld file, its peak amplitude, the largest amplitude on
+the edge of the grid, and their ratio (also in dB). A small edge-to-peak ratio means the field has decayed before the
+edge, so the domain is large enough. Without an argument, prints this text.
+'''
 import sys
 
 import numpy as np

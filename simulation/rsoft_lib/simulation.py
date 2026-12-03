@@ -1,5 +1,21 @@
-"""Running an RSoft simulation from Python: set symbols, run, record, clean up; and estimating the phase and loss of the
-pathways of a circuit from the n_eff tables, before running anything."""
+''' Running RSoft simulations from Python, and estimating pathway phase and loss from the n_eff tables.
+
+Running: run_sim sets symbols in an .ind file, runs BeamPROP or FemSIM, records the symbols and deletes the output
+files that are not needed. run_scan runs a circuit's .ind (written by Circuit.write) over a grid of parameters, with
+the right mode files when the wavelength is scanned; read_scan and read_pathways read the monitors back.
+
+Estimating: estimate_pathways gives the propagation phase and loss of each pathway of a Circuit from the straight
+and bend n_eff tables, before anything is run.
+
+Contents
+--------
+Running
+    run_sim, run_scan, scan_wavelengths
+Reading
+    read_scan, read_pathways
+Estimating
+    estimate_pathways, PathwayEstimates, PathwayEstimate
+'''
 from __future__ import annotations
 
 import fnmatch
@@ -18,41 +34,47 @@ from .symbols import export_symbols
 
 def run_sim(ind_path, prefix, symbols=None, exe="bsimw32", args=(),
             keep_ext=(".mon", ".json", ".dat"), check=True, timeout=None):
-    """Run one simulation and keep only the output files you need.
+    ''' Run one simulation and keep only the output files you need.
 
-    Steps: (1) set `symbols` in the .ind file and save it, (2) run
-    `exe -min <ind> <args> prefix=<prefix> wait=0` in the .ind file's folder,
-    (3) write the symbol table to `<prefix>.json`, (4) delete every file
-    starting with `prefix` whose extension is not in `keep_ext` (skipped
-    when keep_ext is None, which keeps every output file).
+    Steps: (1) set symbols in the .ind file and save it, (2) run exe -min <ind> <args> prefix=<prefix> wait=0 in the
+    .ind file's folder, (3) write the symbol table to <prefix>.json, (4) delete every file starting with prefix whose
+    ending is not in keep_ext (skipped when keep_ext is None). Symbols that look like unfilled placeholders (e.g.
+    "<value>") are refused before the file is touched.
 
     Parameters
     ----------
     ind_path : str or Path
-        The .ind file. It is modified in place when `symbols` is given.
+        The .ind file; modified in place when symbols is given
     prefix : str
-        Output path prefix (folder + file stem), passed to RSoft as prefix=.
-    symbols : dict, optional
-        {symbol name: value}, e.g. {"free_space_wavelength": 1.55}.
+        Output path prefix (folder + file stem), passed to RSoft as prefix=
+    symbols : dict or None
+        {symbol name: value}, e.g. {"free_space_wavelength": 1.55}
     exe : str
-        "bsimw32" for BeamPROP, "femsim" for FemSIM.
+        "bsimw32" for BeamPROP, "femsim" for FemSIM
     args : sequence of str
-        Extra command-line options, e.g. ["mode_method=1", "mode_set=1"].
+        Extra command-line options, e.g. ["mode_method=1", "mode_set=1"]
     keep_ext : sequence of str or None
-        Endings of the files to keep (case-insensitive). Shell-style wildcards
-        are allowed, e.g. ".m[0-9][0-9]" keeps .m00 to .m99 and
-        "_ex.m[0-9][0-9]" keeps only the Ex mode files. None keeps all files.
+        Endings of the files to keep (case-insensitive; shell-style wildcards allowed, e.g. ".m[0-9][0-9]" keeps .m00
+        to .m99 and "_ex.m[0-9][0-9]" only the Ex mode files); None keeps every file
     check : bool
-        Raise RuntimeError if the run produced no output files at all
-        (a crash or an unanswered dialog), instead of failing later when
-        the analysis looks for the files.
-    timeout : float, optional
-        Seconds before the run is aborted.
+        Raise RuntimeError if the run produced no output files at all (a crash or an unanswered dialog)
+    timeout : float or None
+        Seconds before the run is aborted
 
     Returns
     -------
-    subprocess.CompletedProcess
-    """
+    result : subprocess.CompletedProcess
+        The finished run (return code, stdout, stderr)
+
+    Raises
+    ------
+    ValueError
+        A symbol name or value looks like an unfilled placeholder
+    ImportError
+        symbols given but RSoft's rstools is not available
+    RuntimeError
+        check=True and the run produced no files
+    '''
     ind_path = Path(ind_path)
 
     # Refuse unfilled placeholders such as {"<pade symbol>": "<value>"} before the .ind file is touched
@@ -98,9 +120,21 @@ def run_sim(ind_path, prefix, symbols=None, exe="bsimw32", args=(),
 # --------------------------------------------------------------------------- #
 
 def read_pathways(mon):
-    """Power and phase of every pathway from a BeamPROP .mon file (or MonitorData) with the monitors that Circuit.write puts
-    on each pathway (a FILE_POWER and a FILE_PHASE monitor). Returns {pathway: dict(z, power, phase_deg, phase_unwrapped_deg)}:
-    z (um), the power in the pathway's mode, and the phase in degrees as BeamPROP writes it (wrapped) and unwrapped along z."""
+    ''' Power and phase of every pathway from a BeamPROP monitor file.
+
+    Uses the monitors that Circuit.write puts on each pathway: a FILE_POWER and a FILE_PHASE monitor.
+
+    Parameters
+    ----------
+    mon : str, Path or MonitorData
+        The .mon file, or its MonitorData
+
+    Returns
+    -------
+    pathways : dict
+        {pathway: dict(z, power, phase_deg, phase_unwrapped_deg)}: z (um), the power in the pathway's mode, and the
+        phase in degrees as BeamPROP writes it (wrapped) and unwrapped along z
+    '''
     from .monitors import MonitorData, read_monitor
     m = mon if isinstance(mon, MonitorData) else read_monitor(str(mon))
     out = {}
@@ -123,8 +157,21 @@ _DEFAULT_LABELS = {k: "Wav" for k in _WAVELENGTH_KEYS}
 
 
 def _label_value(value):
-    """A parameter value as it appears in a file name: integers as they are (4 -> 4), other numbers as param_str (1.55 -> 1p550),
-    anything else as text (underscores and other separators become -)."""
+    ''' A parameter value as it appears in a file name.
+
+    Integers as they are (4 -> 4), other numbers as param_str (1.55 -> 1p550), anything else as text (separators become
+    -, dots p).
+
+    Parameters
+    ----------
+    value : int, float or str
+        The value
+
+    Returns
+    -------
+    text : str
+        The value for the file name
+    '''
     from .utils import param_str
     if isinstance(value, (int, np.integer)) and not isinstance(value, bool):
         return str(int(value))
@@ -135,20 +182,58 @@ def _label_value(value):
 
 def run_scan(ind_path, save_dir, name, grid, labels=None, width=3.4, mode_file=None, mode_dir=None, symbols=None,
              exe="bsimw32", keep_ext=(".mon", ".json"), skip_existing=True, timeout=None, check_symbols=True):
-    """Run a circuit's .ind (written by Circuit.write) at every point of a parameter scan.
+    ''' Run a circuit's .ind (written by Circuit.write) at every point of a parameter scan.
 
-    grid: {symbol: values} for every combination of the values (the first symbol varies slowest), e.g.
-          {"wavelength": [1.50, 1.55], "Step_z": [0.1, 0.2]}; or a list of {symbol: value} dicts for chosen points only.
-          "wavelength" (or "Wav") stands for free_space_wavelength; when it is scanned, the launch and monitor mode file of every pathway
-          (Launch_filename_k, Monitor_filename_k) is set to the mode of that wavelength as in scan_wavelengths.
-    labels: {symbol: short name} for the file names (default "Wav" for the wavelength, the symbol name otherwise). Each run's
-          prefix is <save_dir>/<name>_<label><value>_<label><value>..., e.g. ..._Wav1p550_Step_z0p100.
-    width, mode_file, mode_dir: which mode file goes with a wavelength (see scan_wavelengths). symbols: symbols set in every run.
-    skip_existing: do not rerun a point whose .mon file is already there (a long scan can be resumed).
-    check_symbols: before the first run, check that every scanned symbol and every symbol in `symbols` is a symbol of the .ind
-    and raise ValueError naming the others (a misspelled name would otherwise be added to the file and change nothing);
-    check_symbols=False to set a symbol the file does not have yet.
-    Returns a DataFrame with one row per point: one column per scanned symbol, then prefix, mon, seconds (0 if skipped), skipped."""
+    "wavelength" (or "Wav", or "free_space_wavelength") stands for free_space_wavelength; when it is scanned, the launch
+    and monitor mode file of every pathway (Launch_filename_k, Monitor_filename_k) is set to the mode of that wavelength,
+    and the mode files are looked up for all wavelengths before anything runs. Each run's prefix is
+    <save_dir>/<name>_<label><value>_<label><value>..., e.g. ..._Wav1p550_Step_z0p100.
+
+    Parameters
+    ----------
+    ind_path : str or Path
+        The circuit's .ind file
+    save_dir : str or Path
+        Folder of the outputs (created if needed)
+    name : str
+        Start of every prefix
+    grid : dict or list of dict
+        {symbol: values} for every combination (the first symbol varies slowest), e.g. {"wavelength": [1.50, 1.55],
+        "Step_z": [0.1, 0.2]}; or a list of {symbol: value} dicts for chosen points only
+    labels : dict or None
+        {symbol: short name} for the file names (default "Wav" for the wavelength, the symbol name otherwise)
+    width : float
+        Guide width of the mode files, in um
+    mode_file : callable or None
+        Function wavelength -> mode file (None: modes.mode_field(wav, width) in mode_dir)
+    mode_dir : str or None
+        Folder of the mode library (None: modes.MODE_LIB_DIR)
+    symbols : dict or None
+        Symbols set in every run
+    exe : str
+        "bsimw32" for BeamPROP, "femsim" for FemSIM
+    keep_ext : sequence of str or None
+        Endings of the output files to keep (see run_sim)
+    skip_existing : bool
+        Do not rerun a point whose .mon file is already there (a long scan can be resumed)
+    timeout : float or None
+        Seconds before each run is aborted
+    check_symbols : bool
+        Before the first run, check that every scanned symbol and every symbol in symbols exists in the .ind file (a
+        misspelled name would otherwise be added and change nothing); False to set a symbol the file does not have yet
+
+    Returns
+    -------
+    runs : pandas.DataFrame
+        One row per point: one column per scanned symbol, then prefix, mon (the .mon path), seconds (0 if skipped) and
+        skipped
+
+    Raises
+    ------
+    ValueError
+        The grid names the wavelength more than once, or (check_symbols=True) a symbol is not in the .ind file; nothing
+        is run
+    '''
     import difflib
     import itertools
     import time
@@ -206,27 +291,64 @@ def run_scan(ind_path, save_dir, name, grid, labels=None, width=3.4, mode_file=N
 
 def scan_wavelengths(ind_path, save_dir, name, wavelengths, width=3.4, mode_file=None, mode_dir=None, symbols=None,
                      exe="bsimw32", keep_ext=(".mon", ".json"), skip_existing=True, timeout=None):
-    """Run a circuit's .ind (written by Circuit.write) once per wavelength: run_scan with grid {"wavelength": wavelengths}.
+    ''' Run a circuit's .ind (written by Circuit.write) once per wavelength.
 
-    For each wavelength w it sets free_space_wavelength = w and the launch and monitor mode file of every pathway
-    (Launch_filename_k, Monitor_filename_k) to the mode of that wavelength, then runs it with run_sim under the prefix
-    <save_dir>/<name>_Wav<w> (e.g. ..._Wav1p550). The mode files are looked up for all wavelengths before anything runs, so a
-    wavelength missing from the mode library fails at once.
+    run_scan with grid {"wavelength": wavelengths}: each run sets free_space_wavelength and the mode files of every
+    pathway to that wavelength, under the prefix <save_dir>/<name>_Wav<w> (e.g. ..._Wav1p550).
 
-    width: the guide width of the mode (default 3.4 um); mode_file: a function wav -> mode file name instead of the mode library
-    (modes.mode_field(wav, width), in mode_dir); symbols: more symbols for every run (e.g. {"Step_z": 0.1});
-    skip_existing: do not rerun a wavelength whose .mon file is already there (a long scan can be resumed).
-    Returns a DataFrame with one row per wavelength: wavelength, prefix, mon (the .mon path), seconds (0 if skipped), skipped."""
+    Parameters
+    ----------
+    ind_path : str or Path
+        The circuit's .ind file
+    save_dir : str or Path
+        Folder of the outputs
+    name : str
+        Start of every prefix
+    wavelengths : sequence of float
+        Wavelengths, in um
+    width : float
+        Guide width of the mode files, in um
+    mode_file : callable or None
+        Function wavelength -> mode file (None: the mode library)
+    mode_dir : str or None
+        Folder of the mode library
+    symbols : dict or None
+        Symbols set in every run, e.g. {"Step_z": 0.1}
+    exe : str
+        "bsimw32" for BeamPROP
+    keep_ext : sequence of str or None
+        Endings of the output files to keep (see run_sim)
+    skip_existing : bool
+        Do not rerun a wavelength whose .mon file is already there
+    timeout : float or None
+        Seconds before each run is aborted
+
+    Returns
+    -------
+    runs : pandas.DataFrame
+        One row per wavelength: wavelength, prefix, mon, seconds (0 if skipped), skipped
+    '''
     return run_scan(ind_path, save_dir, name, {"wavelength": [float(w) for w in wavelengths]}, width=width, mode_file=mode_file,
                     mode_dir=mode_dir, symbols=symbols, exe=exe, keep_ext=keep_ext, skip_existing=skip_existing, timeout=timeout)
 
 
 def read_scan(scan):
-    """The monitors of a scan: the DataFrame of run_scan or scan_wavelengths, or a dict {wavelength: .mon path}.
-    Returns (table, traces): table, a DataFrame with one row per (scan point, pathway) at the end of the run: the scanned
-    parameters, pathway, z_end, power_end, phase_end_deg, phase_end_unwrapped_deg; traces, {point: read_pathways(...)} with the full
-    z dependence, where point is the value of the scanned parameter if there is one (e.g. the wavelength), else a tuple of the
-    values in the order of the columns."""
+    ''' Monitors of a scan, as a table at the end of the runs and as full z traces.
+
+    Parameters
+    ----------
+    scan : pandas.DataFrame or dict
+        The DataFrame of run_scan or scan_wavelengths, or a dict {wavelength: .mon path}
+
+    Returns
+    -------
+    table : pandas.DataFrame
+        One row per (scan point, pathway): the scanned parameters, pathway, z_end, power_end, phase_end_deg and
+        phase_end_unwrapped_deg
+    traces : dict
+        {point: read_pathways(...)} with the full z dependence; point is the value of the scanned parameter if there is
+        one (e.g. the wavelength), else a tuple of the values in the order of the columns
+    '''
     import pandas as pd
     if not hasattr(scan, "columns"):
         scan = pd.DataFrame([dict(wavelength=w, mon=m) for w, m in sorted(dict(scan).items())])
@@ -252,7 +374,23 @@ _TAPER_NAMES = {"cos", "sin", "exp", "sqrt", "pi", "abs", "z"}
 
 
 def _taper_profile(expression):
-    """The user-taper expression of a circuit (a function of z' from 0 to 1, trig functions in degrees) as a function of u."""
+    ''' User-taper expression of a circuit as a function.
+
+    Parameters
+    ----------
+    expression : str
+        Expression in z (0 to 1) with trig functions in degrees, as written in the .ind file
+
+    Returns
+    -------
+    profile : callable
+        Function of u (0 to 1, scalar or array) giving the taper fraction
+
+    Raises
+    ------
+    ValueError
+        The expression uses names other than cos, sin, exp, sqrt, pi, abs and z
+    '''
     code = compile(expression.replace("^", "**"), "<taper>", "eval")
     unknown = set(code.co_names) - _TAPER_NAMES
     if unknown:
@@ -263,7 +401,20 @@ def _taper_profile(expression):
 
 
 def _segment_geometry(s):
-    """(length, radius) of a segment of a Circuit: radius is None for a line."""
+    ''' Length and radius of a segment of a Circuit.
+
+    Parameters
+    ----------
+    s : Segment
+        The segment
+
+    Returns
+    -------
+    length : float
+        Length along the centre line, in um
+    radius : float or None
+        Arc radius, in um; None for a line (or an arc with no sideways extent)
+    '''
     A, B = np.array(s["A"]), np.array(s["B"])
     if s["kind"] == "line":
         return float(np.hypot(*(B - A))), None
@@ -280,10 +431,31 @@ def _segment_geometry(s):
 
 @dataclass
 class PathwayEstimate:
-    """Estimated propagation phase and loss of one pathway. phase (rad), loss_dB and neff_mean (the phase-weighted mean n_eff) are
-    floats for one wavelength and arrays for several. length, straight_length and bend_length are in um (along the centerline).
-    segments: one dict per segment (segment, kind, length, radius, width, neff, phase, loss_dB). extrapolated_length: bend length
-    (um) whose radius is outside the bend table; clamped_length: length (um) whose width is outside the straight table."""
+    ''' Estimated propagation phase and loss of one pathway (from estimate_pathways).
+
+    phase, neff_mean and the losses are floats for one wavelength and arrays for several.
+
+    Attributes
+    ----------
+    pathway : int
+        Pathway number
+    wavelength : float or ndarray
+        Wavelength(s), in um
+    length, straight_length, bend_length : float
+        Path length along the centre line, in total, in lines and in arcs, in um
+    phase : float or ndarray
+        Propagation phase, in rad
+    neff_mean : float or ndarray
+        Phase-weighted mean n_eff
+    loss_dB, straight_loss_dB, bend_loss_dB : float or ndarray
+        Loss in total, in lines and in arcs, in dB
+    extrapolated_length : float
+        Bend length whose radius is outside the bend table, in um
+    clamped_length : float
+        Length whose width is outside the straight table, in um
+    segments : list of dict
+        One dict per segment: segment, kind, length, radius, width, neff, phase, loss_dB
+    '''
     pathway: int
     wavelength: object
     length: float
@@ -300,10 +472,24 @@ class PathwayEstimate:
 
 
 class PathwayEstimates(dict):
-    """The PathwayEstimate of each pathway, keyed by the pathway number (1, 2, ...). print() shows a table."""
+    ''' PathwayEstimate of each pathway, keyed by the pathway number (1, 2, ...).
+
+    A dict; print() shows a table of the first wavelength.
+    '''
 
     def table(self, index=0):
-        """A DataFrame with one row per pathway (for the wavelength with this index if there are several)."""
+        ''' Table of the pathways at one wavelength.
+
+        Parameters
+        ----------
+        index : int
+            Index of the wavelength, if there are several
+
+        Returns
+        -------
+        table : pandas.DataFrame
+            One row per pathway: length, straight, bend (um), phase_rad, phase_turns, n_eff_mean, loss_dB, bend_loss_dB
+        '''
         import pandas as pd
         pick = lambda v: float(np.atleast_1d(v)[index])
         return pd.DataFrame([dict(pathway=k, length=e.length, straight=e.straight_length, bend=e.bend_length, phase_rad=pick(e.phase),
@@ -311,14 +497,32 @@ class PathwayEstimates(dict):
                                   bend_loss_dB=pick(e.bend_loss_dB)) for k, e in self.items()]).set_index("pathway")
 
     def difference(self, a, b):
-        """Pathway a minus pathway b: dict(phase (rad), phase_wrapped (rad, within +-pi), loss_dB, length (um), optical_length (um,
-        the phase difference as a path in vacuum: phase * wavelength / 2 pi)). Arrays if there are several wavelengths."""
+        ''' Pathway a minus pathway b.
+
+        Parameters
+        ----------
+        a, b : int
+            Pathway numbers
+
+        Returns
+        -------
+        difference : dict
+            phase (rad), phase_wrapped (rad, within +-pi), loss_dB, length (um) and optical_length (um: the phase difference
+            as a path in vacuum, phase * wavelength / 2 pi); arrays if there are several wavelengths
+        '''
         ea, eb = self[a], self[b]
         dphi = np.asarray(ea.phase) - np.asarray(eb.phase)
         return dict(phase=dphi[()], phase_wrapped=((dphi + np.pi) % (2 * np.pi) - np.pi)[()], loss_dB=(np.asarray(ea.loss_dB) - np.asarray(eb.loss_dB))[()],
                     length=ea.length - eb.length, optical_length=(dphi * np.asarray(ea.wavelength) / (2 * np.pi))[()])
 
     def __str__(self):
+        ''' Table of the pathways at the first wavelength, as text.
+
+        Returns
+        -------
+        text : str
+            A header line with the wavelength, then the table
+        '''
         if not self:
             return "no pathways"
         wl = np.atleast_1d(next(iter(self.values())).wavelength)
@@ -328,22 +532,51 @@ class PathwayEstimates(dict):
 
 def estimate_pathways(circuit, wavelength, pathways=None, straight_dir=None, bend_csv=None, bend_dir=None, bend_root=None,
                       bend_table=None, bend_width=3.4, height=3.4, clamp=True, n_taper=32):
-    """Estimate the propagation phase and loss of each pathway of a Circuit (rsoft_lib.circuit) from the n_eff tables.
+    ''' Estimate the propagation phase and loss of each pathway of a Circuit from the n_eff tables.
 
-    Each segment contributes along its centerline: a line, n_eff of the straight guide of its width (tapers are integrated along
-    the width profile) from the straight mode library (modes.StraightModel); an arc, n_eff of the TE bend mode at its radius from
-    the FemSIM bend scan (bend_modes.BendModel; for an arc of another width than bend_width the change of the straight guide's
-    n_eff with width is added). phase = 2 pi / wavelength * sum(n_eff * length); loss = the bend modes' Im n_eff converted to dB
-    (the straight guides' too, which is 0 unless the table has an imaginary part).
+    Each segment contributes along its centre line: a line, n_eff of the straight guide of its width (tapers integrated
+    along their width profile) from the straight mode library (modes.StraightModel); an arc, n_eff of the TE bend mode at
+    its radius from the FemSIM bend scan (bend_modes.BendModel), plus the straight guide's change of n_eff with width for
+    an arc of another width than bend_width. phase = 2 pi / wavelength * sum(n_eff * length); loss = Im n_eff converted
+    to dB (the straight guides' is 0 unless the table has an imaginary part).
 
-    Not included: the mismatch loss and phase at the joints between lines and arcs (offsets), coupling at MMIs (an MMI's slab is
-    wider than the table, so with clamp=True it is counted with the widest guide of the table and flagged in clamped_length), and
-    the phase of whatever the pathway does outside its segments. The bend n_eff is assumed to refer to the guide's center.
+    Not included: mismatch loss and phase at the joints between lines and arcs (offsets), coupling at MMIs (a slab wider
+    than the table is counted with the widest guide when clamp=True, and flagged in clamped_length), and anything outside
+    the pathway's segments. The bend n_eff is assumed to refer to the guide's centre.
 
-    wavelength: one value or an array (um). pathways: the pathway numbers (default all). straight_dir, bend_csv, bend_dir,
-    bend_root: where the tables are (default the library's locations). bend_table: a DataFrame instead of reading the bend table.
-    clamp: use the nearest tabulated width for widths outside the straight table instead of raising an error.
-    Returns a PathwayEstimates (a dict, pathway number -> PathwayEstimate)."""
+    Parameters
+    ----------
+    circuit : Circuit
+        The circuit
+    wavelength : float or ndarray
+        Wavelength(s), in um
+    pathways : list of int or None
+        Pathway numbers to estimate (None: all)
+    straight_dir : str or None
+        Folder of the straight mode library (None: modes.MODE_LIB_DIR)
+    bend_csv, bend_dir, bend_root : str or None
+        Bend n_eff table, bend scan folder and its file root (None: the bend_modes defaults)
+    bend_table : pandas.DataFrame or None
+        Bend n_eff table to use instead of reading it
+    bend_width : float
+        Width of the guide of the bend scan, in um
+    height : float
+        Guide height, in um
+    clamp : bool
+        Use the nearest tabulated width for widths outside the straight table instead of raising
+    n_taper : int
+        Gauss-Legendre points per taper
+
+    Returns
+    -------
+    estimates : PathwayEstimates
+        Pathway number -> PathwayEstimate
+
+    Warns
+    -----
+    UserWarning
+        Bend radii outside the bend table (extrapolated), or widths outside the straight table (clamped)
+    '''
     from . import bend_modes, modes
 
     scalar = np.ndim(wavelength) == 0

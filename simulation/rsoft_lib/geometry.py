@@ -1,18 +1,25 @@
-"""Geometry: paths (circular and Euler bends, waves, delay arms) and widths (raised-cosine tapers).
+''' Geometry: paths (circular and Euler bends, side-steps, waves, delay arms) and widths (raised-cosine tapers).
 
-A path is given by three arrays x, z, phi (um, um, rad): the position across (x) and along (z) the propagation, and the tangent angle
-from z. A width is a number, an array along the path, or a function of the path length s (um). Nothing here knows about RSoft or GDS:
-rsoft_lib.circuit turns paths and widths into an RSoft circuit (exportable to GDS with RSoft's own export), and rsoft_lib.gds has the
-independent GDS reader and writer.
+A path is given by three arrays x, z, phi: the position across (x, um) and along (z, um) the propagation, and the
+tangent angle from +z toward +x (rad). A width is a number, an array along the path, or a function of the path length
+s (um). Nothing here knows about RSoft or GDS: rsoft_lib.circuit turns paths and widths into an RSoft circuit
+(Circuit.add_path, paths_to_circuit), and rsoft_lib.gds writes them to GDS directly (save_gds).
 
-Contents (in this order)
-    Path utilities      bend_curvature, parallel_path, path_list, eval_width
-    Circular S-bends    sbend_lengths, sidestep_offset, sidestep_straight, sidestep_angle, circular_sidestep
-    Euler S-bends       euler_sbend, euler_ramp_length, euler_sbend_from_ramp, euler_sbend_fixed_ramp
-    Structures          delay_arm_parameters, delay_arm, euler_wave
-    Widths              raised_cosine, cosine_tapers
+Contents
+--------
+Path utilities
+    bend_curvature, parallel_path, path_list, eval_width
+Circular bends
+    sbend_lengths, sidestep_offset, sidestep_straight, sidestep_angle, circular_sidestep
+Euler bends
+    euler_sbend, euler_sidestep, euler_ramp_length, euler_sbend_from_ramp, euler_sbend_fixed_ramp
+Structures
+    delay_arm_parameters, delay_arm, euler_wave
+Widths
+    raised_cosine, cosine_tapers
+
 Names starting with an underscore are helpers of the function that follows them.
-"""
+'''
 
 
 import warnings
@@ -27,24 +34,70 @@ from scipy.optimize import brentq
 
 
 def bend_curvature(x, z, phi):
-    """Path length s (um) and signed curvature (1/um) along a path from euler_sbend and similar."""
+    ''' Path length and signed curvature along a path.
+
+    Parameters
+    ----------
+    x, z : ndarray
+        Path points, in um
+    phi : ndarray
+        Tangent angle from +z toward +x, in rad
+
+    Returns
+    -------
+    s : ndarray
+        Path length from the start, in um
+    curvature : ndarray
+        Signed curvature dphi/ds, in 1/um (positive turning toward +x)
+    '''
     s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(z)))])
     return s, np.gradient(phi, s)
 
 
 def parallel_path(x, z, phi, s):
-    """Curve running parallel to (x, z) at a constant perpendicular distance s (um).
+    ''' Curve parallel to a path at a constant perpendicular distance.
 
-    s > 0 is on the +x side where the path heads along +z.
-    """
+    Parameters
+    ----------
+    x, z : ndarray
+        Path points, in um
+    phi : ndarray
+        Tangent angle from +z toward +x, in rad
+    s : float
+        Perpendicular distance, in um; s > 0 is on the +x side where the path heads along +z
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The parallel curve (same tangent angles)
+    '''
     return x + s * np.cos(phi), z - s * np.sin(phi), phi
 
 
 def path_list(x, z, phi, width):
-    """Paths as a list with one (x, z, phi, width) entry per path, every entry an array over the points, from the arguments of
-    save_gds and paths_to_circuit: x, z, phi of one path (1D arrays) or of several (a 2D array with one row per path, NaN-padded at
-    the end if they differ in length, or a list of 1D arrays); phi=None computes the tangent angle; width: one value, one per path,
-    one per point, a function of the path length s (um), or a list with one of these for each path."""
+    ''' Paths as a list with one (x, z, phi, width) entry per path, from the arguments of save_gds and paths_to_circuit.
+
+    Parameters
+    ----------
+    x, z : ndarray or list
+        One path (1D arrays), several (a 2D array with one row per path, NaN-padded at the end if they differ in length),
+        or a list of 1D arrays, in um
+    phi : ndarray, list or None
+        Tangent angles, in rad (None: computed from x and z)
+    width : float, sequence, ndarray or callable
+        One value, one per path, one per point, a function of the path length s (um), or a list with one of these per path
+
+    Returns
+    -------
+    paths : list of tuple
+        (x, z, phi, width) per path, each an array over its points (padding removed)
+
+    Raises
+    ------
+    ValueError
+        Mismatched numbers of paths or points, NaN inside a path, a path with fewer than 2 points, missing phi values,
+        or a width that is not positive or of the wrong length
+    '''
     def rows(a):
         if isinstance(a, (list, tuple)):
             if len(a) and np.ndim(a[0]) == 0:                      # a single path given as a plain list
@@ -99,7 +152,20 @@ def path_list(x, z, phi, width):
 
 
 def eval_width(f, s):
-    """The widths at the path lengths s of a width function f(s); f may be vectorized or take a single number."""
+    ''' Widths of a width function at the given path lengths.
+
+    Parameters
+    ----------
+    f : callable
+        Width as a function of the path length, in um; may be vectorized or take a single number
+    s : ndarray
+        Path lengths, in um
+
+    Returns
+    -------
+    w : ndarray
+        Width at every s, in um
+    '''
     try:
         w = np.asarray(f(s), float)
         if w.shape == s.shape:
@@ -117,18 +183,36 @@ def eval_width(f, s):
 
 
 def sbend_lengths(R, d, junction_offset=0.0, straight_offset=0.0):
-    """Circular S-bend made of two tangent arcs of radius R.
+    ''' Lengths and angle of a circular S-bend made of two tangent arcs of radius R.
 
-    d is the lateral offset between the two straights. The arcs themselves
-    cover d_arc = d + junction_offset - 2*straight_offset, where
-    junction_offset is the step between the two arcs and straight_offset is
-    the bend-to-straight shift at each end. With junction_offset =
-    2*straight_offset, d_arc = d.
+    The arcs cover d_arc = d + junction_offset - 2 straight_offset, where junction_offset is the step between the two
+    arcs and straight_offset the bend-to-straight shift at each end; with junction_offset = 2 straight_offset, d_arc = d.
 
-    Returns (arc_length, z_length, theta): path length 2*R*theta, longitudinal
-    extent 2*R*sin(theta) = sqrt(4*R*d_arc - d_arc**2), and the angle turned
-    by each arc (rad). Accepts scalars or arrays; requires d_arc <= 4R.
-    """
+    Parameters
+    ----------
+    R : float or ndarray
+        Arc radius, in um
+    d : float or ndarray
+        Lateral offset between the two straights, in um
+    junction_offset : float
+        Step between the two arcs, in um
+    straight_offset : float
+        Bend-to-straight shift at each end, in um
+
+    Returns
+    -------
+    arc_length : float or ndarray
+        Path length of the two arcs, 2 R theta, in um
+    z_length : float or ndarray
+        Longitudinal extent, 2 R sin(theta) = sqrt(4 R d_arc - d_arc^2), in um
+    theta : float or ndarray
+        Angle turned by each arc, in rad
+
+    Raises
+    ------
+    ValueError
+        d_arc > 4 R
+    '''
     R = np.asarray(R, dtype=float)
     d_arc = np.asarray(d, dtype=float) + junction_offset - 2 * straight_offset
     if np.any(d_arc > 4 * R):
@@ -138,7 +222,20 @@ def sbend_lengths(R, d, junction_offset=0.0, straight_offset=0.0):
 
 
 def _arc_shift(radius, a0, a1):
-    """(dx, dz) of a circular arc of this radius from heading a0 to heading a1 (radians, from +z toward +x)."""
+    ''' Displacement of a circular arc between two headings.
+
+    Parameters
+    ----------
+    radius : float
+        Arc radius, in um
+    a0, a1 : float
+        Initial and final heading, in rad from +z toward +x
+
+    Returns
+    -------
+    dx, dz : float
+        Displacement from start to end, in um
+    '''
     if abs(a1 - a0) < 1e-15:
         return 0.0, 0.0
     s = 1.0 if a1 > a0 else -1.0
@@ -146,34 +243,109 @@ def _arc_shift(radius, a0, a1):
 
 
 def sidestep_offset(radius, angle_deg, straight, junction_offset=0.0, start_angle=0.0, end_angle=0.0, radius2=None):
-    """Lateral displacement (um) of an arc of `radius` from start_angle to angle_deg, a straight of length `straight` at angle_deg,
-    and an arc of radius2 (default radius) from angle_deg to end_angle (degrees from +z toward the step), plus 2 junction_offset
-    (the offset applied at each end). With the default angles: 2 R (1 - cos a) + L sin a + 2 junction_offset."""
+    ''' Lateral displacement of a circular side-step.
+
+    An arc of radius from start_angle to angle_deg, a straight at angle_deg, and an arc of radius2 from angle_deg to
+    end_angle, plus 2 junction_offset. With the default angles: 2 R (1 - cos a) + L sin a + 2 junction_offset.
+
+    Parameters
+    ----------
+    radius : float
+        Radius of the first arc, in um
+    angle_deg : float
+        Heading of the straight, in degrees from +z toward the step
+    straight : float
+        Length of the straight, in um
+    junction_offset : float
+        Offset applied at each end, in um
+    start_angle, end_angle : float
+        Headings at the start and the end, in degrees
+    radius2 : float or None
+        Radius of the second arc, in um (None: radius)
+
+    Returns
+    -------
+    offset : float
+        Lateral displacement, in um
+    '''
     a, a0, a1 = np.radians(angle_deg), np.radians(start_angle), np.radians(end_angle)
     r2 = radius if radius2 is None else radius2
     return _arc_shift(radius, a0, a)[0] + straight * np.sin(a) + _arc_shift(r2, a, a1)[0] + 2 * junction_offset
 
 
 def sidestep_straight(radius, offset, angle_deg, junction_offset=0.0, start_angle=0.0, end_angle=0.0, radius2=None):
-    """Length of the tilted straight (um) that gives the lateral displacement `offset` for arcs from start_angle to angle_deg and
-    from angle_deg to end_angle (see sidestep_offset)."""
+    ''' Length of the tilted straight that gives a circular side-step a lateral displacement.
+
+    Parameters
+    ----------
+    radius : float
+        Radius of the first arc, in um
+    offset : float
+        Lateral displacement wanted, in um
+    angle_deg : float
+        Heading of the straight, in degrees from +z toward the step
+    junction_offset : float
+        Offset applied at each end, in um
+    start_angle, end_angle : float
+        Headings at the start and the end, in degrees
+    radius2 : float or None
+        Radius of the second arc, in um (None: radius)
+
+    Returns
+    -------
+    straight : float
+        Length of the straight, in um (negative if the arcs alone already pass the offset)
+    '''
     a = np.radians(angle_deg)
     return (offset - sidestep_offset(radius, angle_deg, 0.0, junction_offset, start_angle, end_angle, radius2)) / np.sin(a)
 
 
 def circular_sidestep(R, angle_deg, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
                       start_angle=0.0, end_angle=0.0, R2=None):
-    """Circular side-step: an arc of radius R from start_angle to angle_deg, a straight at angle_deg, and an arc of radius R2
-    (default R) from angle_deg to end_angle; the counterpart of euler_sidestep, with the same arguments and outputs.
+    ''' Circular side-step: an arc, a straight, and an arc, between any start and end headings.
 
-    Angles in degrees from +z toward the direction of the step (toward +x for direction=1, toward -x for direction=-1).
-    Give either offset (the lateral displacement from start to end, um; the straight gets the length that reaches it) or straight
-    (its length, um); an offset the arcs alone already pass raises ValueError.
-    Returns x, z, phi sampled every ds um; with return_params=True also a dict: straight, offset, bend_offset and bend_z (arc 1),
-    bend2_offset and bend2_z (arc 2), z_length, path_length, angle_deg, start_angle, end_angle, bend1_end and bend2_start
-    (indices of the straight's ends), and pieces: the same side-step as exact Circuit.add_route pieces, to be drawn with
-    c.add_route(x, z, heading, params["pieces"], ...) from the start point at heading direction * start_angle (with
-    offset_wavelength there for bend offsets)."""
+    An arc of radius R from start_angle to angle_deg, a straight at angle_deg, and an arc of radius R2 from angle_deg to
+    end_angle; the counterpart of euler_sidestep, with the same arguments and outputs. params["pieces"] gives the same
+    side-step as exact Circuit.add_route pieces, to be drawn from the start point at heading direction * start_angle
+    (with offset_wavelength for bend offsets).
+
+    Parameters
+    ----------
+    R : float
+        Radius of the first arc, in um
+    angle_deg : float
+        Heading of the straight, in degrees from +z toward the step
+    offset : float or None
+        Lateral displacement from start to end, in um (the straight gets the length that reaches it)
+    straight : float or None
+        Length of the straight, in um; give exactly one of offset and straight
+    ds : float
+        Sampling step, in um
+    x0 : float
+        x of the start point, in um
+    direction : int
+        1: step toward +x, -1: toward -x (mirrors x and the angles)
+    return_params : bool
+        Also return the parameters dict
+    start_angle, end_angle : float
+        Headings at the start and the end, in degrees
+    R2 : float or None
+        Radius of the second arc, in um (None: R)
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path, starting at (x0, 0), sampled every ds
+    params : dict
+        Only with return_params=True: straight, offset, bend_offset and bend_z (arc 1), bend2_offset and bend2_z (arc 2),
+        z_length, path_length (um), angle_deg, start_angle, end_angle (degrees), bend1_end and bend2_start (indices of the
+        straight's ends), pieces (add_route pieces)
+
+    Raises
+    ------
+    ValueError
+        Both or neither of offset and straight, angle_deg = 0 with offset, or an offset the arcs alone already pass
+    '''
     if (offset is None) == (straight is None):
         raise ValueError("Give exactly one of offset and straight")
     R2 = R if R2 is None else R2
@@ -223,8 +395,32 @@ def circular_sidestep(R, angle_deg, offset=None, straight=None, ds=1.0, x0=0.0, 
 
 
 def sidestep_angle(radius, offset, straight, junction_offset=0.0):
-    """Arc angle (degrees) that gives the lateral displacement `offset` for a tilted straight of length `straight`
-    (the smallest positive solution of 2 R (1 - cos a) + L sin a = offset - 2 junction_offset)."""
+    ''' Arc angle that gives a circular side-step a lateral displacement, for a given straight.
+
+    The smallest positive solution of 2 R (1 - cos a) + L sin a = offset - 2 junction_offset (arcs starting and ending
+    along z).
+
+    Parameters
+    ----------
+    radius : float
+        Arc radius, in um
+    offset : float
+        Lateral displacement wanted, in um
+    straight : float
+        Length of the straight, in um
+    junction_offset : float
+        Offset applied at each end, in um
+
+    Returns
+    -------
+    angle : float
+        Arc angle, in degrees
+
+    Raises
+    ------
+    ValueError
+        No angle gives this offset
+    '''
     A, d = 2 * radius, offset - 2 * junction_offset
     r = np.hypot(straight, A)
     x = (d - A) / r
@@ -239,10 +435,27 @@ def sidestep_angle(radius, offset, straight, junction_offset=0.0):
 
 
 def _euler_path(R_min, L_c, sa, n):
-    """Centerline of an S-bend whose halves each ramp the curvature from 0 to 1/R_min over a
-    clothoid of length L_c, hold it over a circular plateau of length sa, and ramp it back down
-    over another clothoid of length L_c (the second half mirrors the first).
-    Returns x, z, phi at n + 1 points (z = propagation direction, phi = tangent angle from z)."""
+    ''' Centre line of a partial-Euler S-bend.
+
+    Each half ramps the curvature from 0 to 1/R_min over a clothoid of length L_c, holds it over a circular plateau of
+    length sa, and ramps it back to 0 over another clothoid of length L_c; the second half mirrors the first.
+
+    Parameters
+    ----------
+    R_min : float
+        Minimum radius, in um
+    L_c : float
+        Length of each clothoid ramp, in um
+    sa : float
+        Length of the plateau of each half, in um
+    n : int
+        Number of intervals
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path at n + 1 points (um, um, rad)
+    '''
     Lh = 2 * L_c + sa                          # path length of one half
     theta = (L_c + sa) / R_min                 # turn angle of one half
     s = np.linspace(0, 2 * Lh, n + 1)
@@ -260,17 +473,48 @@ def _euler_path(R_min, L_c, sa, n):
 
 
 def _euler_theta(d, R_min, p):
-    """Turn angle of one half of the partial-Euler S-bend (d, R_min, p)."""
+    ''' Turn angle of one half of a partial-Euler S-bend with a given lateral offset.
+
+    Parameters
+    ----------
+    d : float
+        Lateral offset, in um
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction
+
+    Returns
+    -------
+    theta : float
+        Turn angle of one half, in rad
+    '''
     return brentq(lambda t: _euler_path(R_min, p * t * R_min, (1 - p) * t * R_min, 20000)[0][-1] - abs(d),
                   1e-9, np.pi / 2 - 1e-6)
 
 
 def euler_sbend(d, R_min, p=1.0, ds=1.0):
-    """Partial-Euler S-bend centerline with lateral offset d (um) and minimum radius R_min (um).
+    ''' Partial-Euler S-bend with a given lateral offset and minimum radius.
 
-    p = Euler fraction (0 = circular arcs, 1 = full Euler). Returns x, z, phi
-    (z = propagation direction, phi = tangent angle from z).
-    """
+    Each half ramps the curvature up over a clothoid, holds 1/R_min, and ramps it down; p is the share of the turn made in
+    the ramps.
+
+    Parameters
+    ----------
+    d : float
+        Lateral offset, in um (sign: direction)
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction: 0 circular arcs, 1 full Euler
+    ds : float
+        Sampling step, in um
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path, starting at (0, 0) along z
+    '''
     theta = _euler_theta(d, R_min, p)
     n = max(int(np.ceil(2 * (1 + p) * theta * R_min / ds)), 2)
     x, z, phi = _euler_path(R_min, p * theta * R_min, (1 - p) * theta * R_min, n)
@@ -278,9 +522,27 @@ def euler_sbend(d, R_min, p=1.0, ds=1.0):
 
 
 def _euler_bend(R_min, p, phi0, phi1, ds):
-    """One partial-Euler bend from heading phi0 to heading phi1 (radians, from +z toward +x), starting at (0, 0): curvature ramps
-    from 0 to 1/R_min over a clothoid, holds, and ramps back to 0 (the half of the Euler S-bend that turns by |phi1 - phi0|).
-    Returns x, z, phi; a single point if phi1 == phi0."""
+    ''' One partial-Euler bend from one heading to another, starting at (0, 0).
+
+    The curvature ramps from 0 to 1/R_min over a clothoid, holds, and ramps back to 0: the half of the Euler S-bend that
+    turns by |phi1 - phi0|.
+
+    Parameters
+    ----------
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction
+    phi0, phi1 : float
+        Initial and final heading, in rad from +z toward +x
+    ds : float
+        Sampling step, in um
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The bend; a single point if phi1 == phi0
+    '''
     t = abs(phi1 - phi0)
     if t < 1e-12:
         return np.zeros(1), np.zeros(1), np.full(1, phi0)
@@ -297,20 +559,51 @@ def _euler_bend(R_min, p, phi0, phi1, ds):
 
 def euler_sidestep(R_min, angle_deg, p=0.5, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
                    start_angle=0.0, end_angle=0.0):
-    """Euler side-step: an Euler bend from start_angle to angle_deg, a straight at angle_deg, and an Euler bend from angle_deg to
-    end_angle. Each bend is half of the partial-Euler S-bend of minimum radius R_min and Euler fraction p for its own turn (it ramps
-    the curvature from 0 to 1/R_min over a clothoid, holds it, and ramps it back to 0), so for given angles the bends are the same
-    for every offset, and the curvature is continuous everywhere, including at both ends of the straight. With the default
-    start_angle = end_angle = 0 the guide starts and ends along z and the two bends are mirror images.
+    ''' Euler side-step: an Euler bend, a straight, and an Euler bend, between any start and end headings.
 
-    Angles in degrees from +z toward the direction of the step (toward +x for direction=1, toward -x for direction=-1).
-    Give either offset (the lateral displacement from start to end, um; the straight gets the length that reaches it) or straight
-    (its length, um). The offset is (lateral displacement of bend 1) + straight * sin(angle) + (that of bend 2); an offset the bends
-    alone already pass raises ValueError.
-    Returns x, z, phi (z = propagation direction, phi = tangent angle from z), sampled every ds um; with return_params=True also a
-    dict: straight, offset, bend_offset and bend_z (the displacement of bend 1), bend2_offset and bend2_z (of bend 2), z_length,
-    path_length, angle_deg, start_angle, end_angle, bend1_end and bend2_start (indices: bend 1 is [:bend1_end + 1], bend 2
-    [bend2_start:])."""
+    Bend 1 turns from start_angle to angle_deg, the straight runs at angle_deg, and bend 2 turns from angle_deg to
+    end_angle. Each bend is half of the partial-Euler S-bend of minimum radius R_min and Euler fraction p for its own turn,
+    so for given angles the bends are the same for every offset and the curvature is continuous everywhere, including at
+    both ends of the straight. With the default angles the guide starts and ends along z and the bends are mirror images.
+    At p = 0.5, half of each bend's turn is made at R_min, over (1 - p) theta R_min of path.
+
+    Parameters
+    ----------
+    R_min : float
+        Minimum radius of the bends, in um
+    angle_deg : float
+        Heading of the straight, in degrees from +z toward the step
+    p : float
+        Euler fraction: share of each bend's turn made in the clothoid ramps
+    offset : float or None
+        Lateral displacement from start to end, in um (the straight gets the length that reaches it)
+    straight : float or None
+        Length of the straight, in um; give exactly one of offset and straight
+    ds : float
+        Sampling step, in um
+    x0 : float
+        x of the start point, in um
+    direction : int
+        1: step toward +x, -1: toward -x (mirrors x and the angles)
+    return_params : bool
+        Also return the parameters dict
+    start_angle, end_angle : float
+        Headings at the start and the end, in degrees
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path, starting at (x0, 0), sampled every ds
+    params : dict
+        Only with return_params=True: straight, offset, bend_offset and bend_z (bend 1), bend2_offset and bend2_z (bend 2),
+        z_length, path_length (um), angle_deg, start_angle, end_angle (degrees), bend1_end and bend2_start (indices: bend 1
+        is [:bend1_end + 1], bend 2 [bend2_start:])
+
+    Raises
+    ------
+    ValueError
+        Both or neither of offset and straight, angle_deg = 0 with offset, or an offset the bends alone already pass
+    '''
     if (offset is None) == (straight is None):
         raise ValueError("Give exactly one of offset and straight")
     theta, a0, a1 = np.radians(angle_deg), np.radians(start_angle), np.radians(end_angle)
@@ -345,28 +638,66 @@ def euler_sidestep(R_min, angle_deg, p=0.5, offset=None, straight=None, ds=1.0, 
 
 
 def euler_ramp_length(d_ref, R_min, p=1.0):
-    """Length (um) of each curvature ramp (clothoid) of the reference Euler S-bend (d_ref, R_min, p)."""
+    ''' Length of each curvature ramp (clothoid) of a reference Euler S-bend.
+
+    Parameters
+    ----------
+    d_ref : float
+        Lateral offset of the reference S-bend, in um
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction
+
+    Returns
+    -------
+    L_c : float
+        Ramp length, in um
+    '''
     return p * _euler_theta(d_ref, R_min, p) * R_min
 
 
 def euler_sbend_from_ramp(d, R_min, L_c, ds=1.0, allow_lower_peak=True, return_params=False):
-    """S-bend with offset d (um), peak curvature 1/R_min and curvature ramps of length L_c (um).
+    ''' S-bend with a given offset, peak curvature 1/R_min and curvature ramps of length L_c.
 
-    The curvature ramps up at the rate 1/(L_c*R_min). For offsets that need it, a plateau at
-    1/R_min is added between the ramps and its length is solved to give the offset d.
-    L_c = 0 gives circular arcs.
+    The curvature ramps up at the rate 1/(L_c R_min); for offsets that need it, a plateau at 1/R_min is added between
+    the ramps and its length is solved for the offset. L_c = 0 gives circular arcs. Below the smallest offset reachable
+    with these ramps and no plateau, the bend keeps the ramp rate but turns around earlier, so its peak curvature is lower
+    (its minimum radius larger), with a warning; or raises, with allow_lower_peak=False.
 
-    If d is below the smallest offset reachable with these ramps (no plateau), the same ramp
-    rate cannot reach it at full peak curvature. With allow_lower_peak=True (default) the bend
-    keeps the ramp rate but turns around earlier, so its peak curvature is lower than 1/R_min
-    (its minimum radius is larger), and a warning reports the radius. With False a ValueError
-    is raised instead.
+    Parameters
+    ----------
+    d : float
+        Lateral offset, in um (sign: direction)
+    R_min : float
+        Minimum radius (at full peak curvature), in um
+    L_c : float
+        Ramp length, in um
+    ds : float
+        Sampling step, in um
+    allow_lower_peak : bool
+        Allow a lower peak curvature for small offsets
+    return_params : bool
+        Also return the parameters dict
 
-    Returns x, z, phi like euler_sbend. Raises ValueError if d needs more than a 90 degree
-    turn per half. With return_params=True it returns x, z, phi, params, where params is a dict
-    describing the bend as a partial-Euler bend: R_min (the radius actually reached), p (ramp
-    fraction), L_c (ramp length) and plateau (plateau length per half), all in um where relevant.
-    """
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path, as euler_sbend
+    params : dict
+        Only with return_params=True: the bend as a partial-Euler bend: R_min (radius actually reached), p, L_c, plateau
+        (per half), in um
+
+    Raises
+    ------
+    ValueError
+        The offset needs more than a 90 degree turn per half, or is too small and allow_lower_peak=False
+
+    Warns
+    -----
+    UserWarning
+        The offset is too small for full peak curvature (gives the radius reached)
+    '''
     d_min = _euler_path(R_min, L_c, 0.0, 20000)[0][-1]
     if abs(d) < d_min:
         if not allow_lower_peak:
@@ -395,22 +726,36 @@ def euler_sbend_from_ramp(d, R_min, L_c, ds=1.0, allow_lower_peak=True, return_p
 
 
 def euler_sbend_fixed_ramp(d, d_ref, R_min, p=1.0, ds=1.0, allow_lower_peak=True, return_params=False):
-    """S-bend with offset d (um) and the same curvature profile as a reference Euler S-bend.
+    ''' S-bend with a given offset and the same curvature profile as a reference Euler S-bend.
 
-    The reference is the partial-Euler bend you would get from euler_sbend(d_ref, R_min, p).
-    The new bend has the same peak curvature (1/R_min) and the same curvature ramps (same
-    ramp length, hence same ramp rate); only the constant-curvature plateau between the ramps
-    is lengthened or shortened to reach the new offset d. For d = d_ref it reproduces the
-    reference exactly.
+    The reference is euler_sbend(d_ref, R_min, p). The new bend has the same peak curvature and the same curvature ramps;
+    only the plateau between the ramps changes to reach the offset d, so d = d_ref reproduces the reference. Smaller
+    offsets are handled as in euler_sbend_from_ramp.
 
-    Offsets below the smallest one reachable without a plateau (d_ref itself for p = 1)
-    cannot keep both the ramp rate and the peak curvature. By default the bend then keeps the
-    ramp rate and reaches a lower peak curvature (a warning gives its minimum radius); see
-    euler_sbend_from_ramp. Pass allow_lower_peak=False to raise an error instead.
+    Parameters
+    ----------
+    d : float
+        Lateral offset, in um
+    d_ref : float
+        Lateral offset of the reference S-bend, in um
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction of the reference
+    ds : float
+        Sampling step, in um
+    allow_lower_peak : bool
+        Allow a lower peak curvature for small offsets
+    return_params : bool
+        Also return the parameters dict
 
-    Returns x, z, phi like euler_sbend. With return_params=True it also returns a dict giving the
-    new bend as a partial-Euler bend (R_min, p, L_c, plateau); see euler_sbend_from_ramp.
-    """
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path, as euler_sbend
+    params : dict
+        Only with return_params=True: see euler_sbend_from_ramp
+    '''
     return euler_sbend_from_ramp(d, R_min, euler_ramp_length(d_ref, R_min, p), ds, allow_lower_peak, return_params)
 
 
@@ -420,9 +765,36 @@ def euler_sbend_fixed_ramp(d, d_ref, R_min, p=1.0, ds=1.0, allow_lower_peak=True
 
 
 def delay_arm_parameters(z_length, deltaL, R, end_straight=None):
-    """The numbers that define a delay arm (see delay_arm): the S-bend angle theta (rad; deltaL = 4 R (theta - sin theta)), the
-    lengths L_end of the first and last straight and L_mid of the middle one, and the bump height. Raises an error if the arm does not
-    fit, and warns if the middle straight is short."""
+    ''' Numbers that define a delay arm (see delay_arm).
+
+    The S-bend angle follows from deltaL = 4 R (theta - sin theta).
+
+    Parameters
+    ----------
+    z_length : float
+        z-length of the arm, in um
+    deltaL : float
+        Extra path length, in um
+    R : float
+        Arc radius, in um
+    end_straight : float or None
+        Length of the first and last straight, in um (None: a quarter of what the S-bends leave)
+
+    Returns
+    -------
+    params : dict
+        theta (arc angle, rad), L_end (first and last straight), L_mid (middle straight) and bump_height, in um
+
+    Raises
+    ------
+    ValueError
+        deltaL negative or too large for R, z_length too short, or end_straight too long
+
+    Warns
+    -----
+    UserWarning
+        The middle straight is shorter than 15 % of z_length
+    '''
     if deltaL < 0:
         raise ValueError("deltaL must be >= 0")
     if deltaL / (4 * R) > np.pi / 2 - 1:
@@ -444,22 +816,40 @@ def delay_arm_parameters(z_length, deltaL, R, end_straight=None):
 
 
 def delay_arm(z_length, deltaL, R, end_straight=None, ds=1.0, x0=0.0, direction=1, plot=False, return_params=False):
-    """Waveguide with a bump that makes it longer than a straight one over the same z-length by deltaL.
+    ''' Waveguide with a bump that makes it deltaL longer than a straight over the same z-length.
 
-    The path is: parallel straight, S-bend out (two arcs of radius R), parallel straight, the same S-bend back,
-    parallel straight. Each S-bend turns by an angle theta in each arc, and the extra path length is
-    deltaL = 4 R (theta - sin theta), which gives theta. The bump height is 2 R (1 - cos theta).
+    Straight, S-bend out (two arcs of radius R), straight, the same S-bend back, straight. Each arc turns by theta, with
+    deltaL = 4 R (theta - sin theta); the bump height is 2 R (1 - cos theta).
 
-    z_length      : z-length of the arm (um), from z = 0 to z = z_length
-    deltaL        : path length of the arm minus z_length (um)
-    R             : radius of the circular S-bends (um)
-    end_straight  : length (um) of the first and of the last straight; the default is a quarter of the z-length that the
-                    S-bends leave, so the middle straight gets half of it
-    x0            : lateral position (um) of the straight parts
-    direction     : +1 bumps toward +x, -1 toward -x
-    Returns x, z, phi (z = propagation direction, phi = tangent angle from z, as in euler_sbend; they go to save_gds),
-    and with return_params=True also a dict with theta_deg, bump_height, L_end, L_mid and path_length.
-    """
+    Parameters
+    ----------
+    z_length : float
+        z-length of the arm, from z = 0, in um
+    deltaL : float
+        Path length minus z_length, in um
+    R : float
+        Arc radius, in um
+    end_straight : float or None
+        Length of the first and last straight, in um (None: a quarter of what the S-bends leave, so the middle straight
+        gets half)
+    ds : float
+        Sampling step, in um
+    x0 : float
+        x of the straight parts, in um
+    direction : int
+        1: bump toward +x, -1: toward -x
+    plot : bool
+        Draw the path
+    return_params : bool
+        Also return the parameters dict
+
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path
+    params : dict
+        Only with return_params=True: theta_deg, bump_height, L_end, L_mid and path_length (um)
+    '''
     p = delay_arm_parameters(z_length, deltaL, R, end_straight)
     theta, L_end, L_mid = p["theta"], p["L_end"], p["L_mid"]
     sign = 1.0 if direction >= 0 else -1.0
@@ -501,24 +891,49 @@ def delay_arm(z_length, deltaL, R, end_straight=None, ds=1.0, x0=0.0, direction=
 
 def euler_wave(n_periods, step, R_min, p=0.5, z_length=None, straight=0.0, ds=1.0, x0=0.0, direction=1, plot=False,
                return_params=False):
-    """Serpentine path of alternating Euler S-bends between an initial and a final straight.
+    ''' Serpentine path of alternating Euler S-bends between an initial and a final straight.
 
-    Each period is an S-bend out by `step` and one back, so the wave steps away on one side of the straights (between x0 and
-    x0 + direction*step) and is not centered on them. S-bends start and end straight with zero curvature, so everything joins
-    with continuous curvature.
+    Straight | n_periods x (S-bend out, S-bend back) | straight. The wave steps away on one side of the straights (between
+    x0 and x0 + direction * step), and everything joins with continuous curvature.
 
-    Path: straight | n_periods x (S-bend out, S-bend back) | straight
+    Parameters
+    ----------
+    n_periods : int
+        Number of periods (two S-bends each)
+    step : float
+        Lateral offset of each S-bend (the amplitude of the wave), in um
+    R_min : float
+        Minimum radius, in um
+    p : float
+        Euler fraction of each S-bend
+    z_length : float or None
+        Total z-length, in um; the two straights are equal and fill what the S-bends leave (None: each is `straight`)
+    straight : float
+        Length of each straight when z_length is None, in um
+    ds : float
+        Sampling step, in um
+    x0 : float
+        x of the straights, in um
+    direction : int
+        1: step away toward +x, -1: toward -x
+    plot : bool
+        Draw the path
+    return_params : bool
+        Also return the parameters dict
 
-    n_periods : number of periods (each is two S-bends)
-    step      : lateral offset (um) of each S-bend = the amplitude of the wave
-    R_min     : minimum radius of curvature (um)
-    p         : Euler fraction of each S-bend (0 = circular arcs, 1 = full Euler), as in euler_sbend
-    z_length  : total z-length (um); the initial and final straights are made equal and fill what the S-bends leave.
-                If None, each straight is `straight` (um).
-    direction : +1 steps away toward +x, -1 toward -x
-    Returns x, z, phi (as euler_sbend; they go to save_gds), and with return_params=True also a dict with z_length,
-    path_length, deltaL (path_length - z_length), straight (each), sbend_z (z-length of one S-bend) and min_radius.
-    """
+    Returns
+    -------
+    x, z, phi : ndarray
+        The path
+    params : dict
+        Only with return_params=True: z_length, path_length, deltaL (path_length - z_length), straight (each), sbend_z
+        (z-length of one S-bend) and min_radius, in um
+
+    Raises
+    ------
+    ValueError
+        z_length too short for the S-bends
+    '''
     sign = 1.0 if direction >= 0 else -1.0
     away, back = euler_sbend(sign * step, R_min, p, ds), euler_sbend(-sign * step, R_min, p, ds)
     sbend_z = float(away[1][-1])
@@ -570,17 +985,53 @@ def euler_wave(n_periods, step, R_min, p=0.5, z_length=None, straight=0.0, ds=1.
 
 
 def raised_cosine(s, s0, s1, w0, w1):
-    """Width at the path length(s) s of a raised-cosine taper that goes from w0 at s0 to w1 at s1 (w0 before s0, w1 after s1)."""
+    ''' Width of a raised-cosine taper at given path lengths.
+
+    w0 + (w1 - w0) (0.5 - 0.5 cos(pi u)), u = (s - s0) / (s1 - s0) clipped to [0, 1]: w0 before s0, w1 after s1.
+
+    Parameters
+    ----------
+    s : float or ndarray
+        Path length(s), in um
+    s0, s1 : float
+        Start and end of the taper, in um
+    w0, w1 : float
+        Widths before and after the taper, in um
+
+    Returns
+    -------
+    w : float or ndarray
+        Width at s, in um
+    '''
     u = np.clip((np.asarray(s, float) - s0) / (s1 - s0), 0.0, 1.0)
     return w0 + (w1 - w0) * (0.5 - 0.5 * np.cos(np.pi * u))
 
 
 def cosine_tapers(*tapers, width=3.4):
-    """A width function of the path length s (um) made of raised-cosine tapers: each taper is (s0, s1, w1), from the width reached
-    so far (`width` at the start) to w1 between s0 and s1, constant in between. For example
-    cosine_tapers((1000, 1500, 5.0), (3000, 3500, 3.4)) widens from 3.4 to 5 um over s = 1000 to 1500 and narrows back
-    over 3000 to 3500. Use it as the width of save_gds or paths_to_circuit; a taper that lies on one straight piece of the path
-    becomes one segment with a user taper in the RSoft file."""
+    ''' Width function made of raised-cosine tapers.
+
+    Each taper (s0, s1, w1) goes from the width reached so far (width at the start) to w1 between s0 and s1, constant in
+    between. Example: cosine_tapers((1000, 1500, 5.0), (3000, 3500, 3.4)) widens from 3.4 to 5 um over s = 1000 to 1500
+    and narrows back over 3000 to 3500. Use it as the width of Circuit.add_path, paths_to_circuit or save_gds; a taper on
+    one straight piece becomes one segment with a user taper in the RSoft file.
+
+    Parameters
+    ----------
+    *tapers : tuple of float
+        (s0, s1, w1) per taper: start and end path length and the width reached, in um
+    width : float
+        Width before the first taper, in um
+
+    Returns
+    -------
+    f : callable
+        Width as a function of the path length s (um), vectorized
+
+    Raises
+    ------
+    ValueError
+        Overlapping tapers, or a taper with s1 <= s0
+    '''
     tapers = sorted(tapers)
     for a, b in zip(tapers[:-1], tapers[1:]):
         if a[1] > b[0]:

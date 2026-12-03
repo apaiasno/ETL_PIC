@@ -1,29 +1,54 @@
-"""rsoft_lib: helpers for RSoft simulations.
+''' rsoft_lib: RSoft BeamPROP and FemSIM simulations and RSoft CAD circuits from Python.
+
+Import it as
 
     import rsoft_lib as rlib
 
-    _env        RSoft install paths, RSoftCircuit
-    utils       param_str
-    symbols     read_all_symbols, read_symbol, export_symbols      (.ind symbol table)
-    monitors    MonitorData, read_monitor                          (BeamPROP .mon files)
-    fields      FieldData, read_fld, read_mode, write_fld, add_fields, regrid, edge_to_peak_ratio
-    modes       mode_field, ex_mode_index, classify_modes, MODE_LIB_DIR   (mode library)
-                straight_neff, StraightModel                         (n_eff of straight guides vs wavelength and width)
-    bend_modes  te_mode_index, read_te_mode, read_straight_mode, best_offset, straight_offset, junction_offset
-                                                                (bend-to-straight offset)
-                get_loss, sbend_loss, build_bend_loss_table, ...  (bend loss from Im(n_eff), loss table lookup)
-                bend_neff, build_bend_neff_table, BendModel          (n_eff of the bend mode vs radius and wavelength)
-    materials   n_clad, material_nk, read_nk, find_material_file  (index from RSoft material files)
-    simulation  run_sim                                         (set symbols, run, clean up)
-                run_scan, scan_wavelengths, read_pathways, read_scan (run a circuit over a parameter grid or wavelengths, read its pathway monitors)
-                estimate_pathways                                    (phase and loss of the pathways of a circuit from the n_eff tables)
-    transfer    ideal transfer matrices (y_splitter, mmi_2x2, thermo_optic_phase_shifter, pathway, chain, parallel, mzi_response, power):
-                use as rlib.transfer.<name>; combine with estimate_pathways to get an interference spectrum
-    device_setup  settings and paths shared by the device scripts (BASE_DIR, WIDTH, WAVELENGTHS, SIM, device_paths, export_device)
-    geometry    paths and widths: sbend_lengths, euler_sbend, delay_arm, euler_wave, raised_cosine, cosine_tapers, ...
-    circuit     the structures as RSoft CAD: Circuit, paths_to_circuit, mzi, radiation_witness, ind2gds (RSoft's GDS export), pathway_file_symbols
-    gds         independent GDS tools: save_gds, read_gds_shapes, gds_waveguides, gds_to_ind
-"""
+The names below are available as rlib.<name> unless noted; transfer and device_setup are used as modules (rlib.transfer.power,
+from rsoft_lib.device_setup import SIM, ...). Each module's own docstring describes it in full.
+
+Modules
+-------
+_env
+    RSoftCircuit (RSoft's circuit class; None without RSoft's Python tools); the install path is
+    rlib._env.RSOFT_ROOT
+utils
+    param_str (scan parameters in file names); interp_pchip is rlib.utils.interp_pchip
+symbols
+    read_all_symbols, read_symbol, export_symbols: the .ind symbol table
+monitors
+    MonitorData, read_monitor: BeamPROP .mon files
+fields
+    FieldData, read_fld, read_mode, write_fld, add_fields, regrid, edge_to_peak_ratio: field and mode files
+modes
+    mode_field, ex_mode_index, classify_modes, MODE_LIB_DIR: the straight-guide mode library;
+    straight_neff, StraightModel: n_eff of straight guides vs wavelength and width
+bend_modes
+    straight_offset, junction_offset, bend_offsets (and te_mode_index, read_te_mode, read_straight_mode,
+    best_offset, mirror_x): bend-to-straight and bend-to-bend offsets;
+    get_loss, sbend_loss, build_bend_loss_table, load_loss_table, loss_dB_per_cm_from_neff_imag: bend loss;
+    bend_neff, BendModel, build_bend_neff_table, load_bend_neff_table: bend n_eff vs radius and wavelength
+materials
+    n_clad, material_nk, read_nk, find_material_file: refractive index from RSoft's material files
+simulation
+    run_sim: set symbols, run, clean up; run_scan, scan_wavelengths, read_scan, read_pathways: run a circuit over a
+    parameter grid and read its pathway monitors; estimate_pathways, PathwayEstimates, PathwayEstimate: phase and
+    loss of the pathways of a circuit from the n_eff tables
+transfer
+    Ideal transfer matrices (y_splitter, mmi_2x2, thermo_optic_phase_shifter, pathway, chain, parallel,
+    mzi_response, power, fsr), as rlib.transfer.<name>; with estimate_pathways, an interference spectrum
+device_setup
+    Settings and paths shared by the device scripts (BASE_DIR, WIDTH, DESIGN_WAVELENGTH, WAVELENGTHS, SIM,
+    device_paths, export_device, scan_dir)
+geometry
+    Paths and widths: circular and Euler side-steps (circular_sidestep, euler_sidestep, sidestep_straight, ...),
+    S-bends (sbend_lengths, euler_sbend, ...), delay_arm, euler_wave, parallel_path, raised_cosine, cosine_tapers
+circuit
+    Circuit (add_route, add_path, add_apd, write, export, plot, ...), paths_to_circuit, read_apd_tables,
+    apd_pieces, mzi, radiation_witness, fit_path, arc_end_point, pathway_file_symbols, ind2gds (RSoft's GDS export)
+gds
+    Independent GDS tools: save_gds, read_gds_shapes, gds_waveguides, gds_to_ind
+'''
 from ._env import RSoftCircuit
 from .utils import param_str
 from .symbols import read_all_symbols, read_symbol, export_symbols
