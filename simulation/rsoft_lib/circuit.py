@@ -1703,6 +1703,229 @@ def paths_to_circuit(x, z, phi=None, width=3.4, tol=5e-3, width_tol=5e-3, launch
 
 
 # --------------------------------------------------------------------------- #
+# Reading an .ind file
+# --------------------------------------------------------------------------- #
+
+
+_IND_FUNCS = {"sin": lambda a: np.sin(np.radians(a)), "cos": lambda a: np.cos(np.radians(a)), "tan": lambda a: np.tan(np.radians(a)),
+              "asin": lambda v: np.degrees(np.arcsin(v)), "acos": lambda v: np.degrees(np.arccos(v)),
+              "atan": lambda v: np.degrees(np.arctan(v)), "sqrt": np.sqrt, "exp": np.exp, "log": np.log, "abs": abs,
+              "min": min, "max": max, "pi": np.pi}
+
+
+class _IndSymbols(dict):
+    ''' Symbols of an .ind file, evaluated as numbers when first needed (expressions may use other symbols).
+    '''
+
+    def __init__(self, raw):
+        super().__init__()
+        self.raw, self.busy = raw, set()
+
+    def __missing__(self, name):
+        if name in _IND_FUNCS:
+            return _IND_FUNCS[name]
+        if name not in self.raw:
+            raise NameError(f"Unknown symbol {name!r}")
+        if name in self.busy:
+            raise ValueError(f"The symbol {name!r} refers to itself")
+        self.busy.add(name)
+        try:
+            value = _ind_eval(self.raw[name], self)
+        finally:
+            self.busy.discard(name)
+        self[name] = value
+        return value
+
+
+def _ind_eval(text, symbols):
+    ''' Value of an .ind expression: numbers, symbols, + - * / ^ and parentheses, and sin, cos, tan (degrees), sqrt, exp, ...
+    '''
+    expression = str(text).strip().replace("^", "**")
+    try:
+        return float(expression)
+    except ValueError:
+        pass
+    try:
+        return float(eval(compile(expression, "<ind>", "eval"), {"__builtins__": {}}, symbols))
+    except NameError as err:
+        raise ValueError(f"Cannot evaluate {text!r}: {err}") from None
+    except SyntaxError:
+        raise ValueError(f"Cannot evaluate {text!r}: not an arithmetic expression") from None
+
+
+def _arc_through(A, B, heading):
+    ''' Free arc from A with the given heading (degrees) that ends at B: (radius, final heading), or None if B lies straight
+    ahead of A.
+    '''
+    h = np.radians(heading)
+    d = np.asarray(B, float) - np.asarray(A, float)
+    n = np.array([np.cos(h), -np.sin(h)])                         # normal on the +x side of the heading
+    across = float(n @ d)
+    if abs(across) < 1e-9:
+        return None
+    s = np.sign(across)                                           # +1 turns toward +x
+    radius = float(d @ d) / (2 * abs(across))
+    C = np.asarray(A, float) + s * radius * n
+    u, v = np.asarray(A, float) - C, np.asarray(B, float) - C
+    sweep = float(np.degrees(np.arctan2(abs(u[0] * v[1] - u[1] * v[0]), u @ v)))
+    return radius, heading + s * sweep
+
+
+def read_ind(ind_path, width=None, height=None):
+    ''' Read the segments and pathways of an RSoft .ind file into a Circuit, for example to estimate its pathways.
+
+    Reads files written by Circuit.write and files drawn in RSoft CAD: positions and widths may be expressions in the file's
+    symbols, and relative to another segment ("... rel begin segment 3", "... rel end segment 3"). Supported segments: straights,
+    with a linear or user width taper (UF_EXPRESSION); arcs of type ARC_IANGLE (any initial angle), ARC_FREE and ARC_SBEND (an
+    S-bend of two arcs between two points, both ends along z; it becomes two arcs, so the circuit's segment numbers can differ
+    from the file's). Each pathway's segments are put in route order (by z), whatever order the file lists them in; pathways
+    with a launch field get launch=True. The y coordinates are ignored. Circuit references (imported GDS or .ind layouts) are
+    not read: their guides are missing, a pathway left without segments stays empty, and both are reported with a warning.
+
+    Parameters
+    ----------
+    ind_path : str or Path
+        The .ind file
+    width : float or None
+        Default waveguide width, in um (None: the file's width symbol)
+    height : float or None
+        Waveguide height, in um (None: the file's height symbol, else width)
+
+    Returns
+    -------
+    circuit : Circuit
+        The segments and pathways; circuit.source_segments maps each segment number of the file to the circuit's
+        segment numbers
+
+    Raises
+    ------
+    ValueError
+        An expression that cannot be evaluated, a relative position that refers to itself in a loop, or a segment type that
+        is not supported
+
+    Warns
+    -----
+    UserWarning
+        Circuit references that were not read, and pathways without segments
+    '''
+    text = Path(ind_path).read_text(errors="replace").replace("\r\n", "\n")
+    lines = text.split("\n")
+    raw, i = {}, 0
+    block = re.compile(r"^(segment|pathway|user_taper|launch_field|material|monitor|circuit_reference)\s+(\d+)\s*$")
+    while i < len(lines) and not block.match(lines[i]):
+        m = re.match(r"^\s*([A-Za-z_$][\w$]*)\s*=\s*(.*?)\s*$", lines[i].split("#")[0])
+        if m:
+            raw[m.group(1)] = m.group(2)
+        i += 1
+    symbols = _IndSymbols(raw)
+    segments, pathways, tapers, launched, references = {}, {}, {}, set(), []
+    while i < len(lines):
+        m = block.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        kind, number = m.group(1), int(m.group(2))
+        body = []
+        i += 1
+        while i < len(lines) and not lines[i].startswith("end " + kind):
+            body.append(lines[i].strip())
+            i += 1
+        props = dict(re.match(r"^(\S+)\s*=\s*(.*?)\s*$", b).groups() for b in body if re.match(r"^\S+\s*=", b))
+        if kind == "segment":
+            segments[number] = props
+        elif kind == "pathway":
+            pathways[number] = [int(b) for b in body if b.isdigit()]
+        elif kind == "user_taper":
+            tapers[number] = props.get("expression")
+        elif kind == "launch_field" and "launch_pathway" in props:
+            launched.add(int(_ind_eval(props["launch_pathway"], symbols)))
+        elif kind == "circuit_reference":
+            references.append((number, props.get("indfile", "?")))
+    w0 = float(width if width is not None else _ind_eval(raw.get("width", 3.4), symbols))
+    h0 = float(height if height is not None else _ind_eval(raw["height"], symbols) if "height" in raw else w0)
+
+    positions, busy = {}, set()
+
+    def coord(n, end, axis):                                      # begin/end x/z of segment n, resolving "rel" references
+        key = (n, end, axis)
+        if key in positions:
+            return positions[key]
+        if key in busy:
+            raise ValueError(f"Segment {n}: its {'end' if end else 'begin'}.{axis} refers back to itself")
+        busy.add(key)
+        value = segments[n].get(f"{'end' if end else 'begin'}.{axis}", "0")
+        rel = re.match(r"^(.*?)\s+rel\s+(begin|end)\s+segment\s+(\d+)\s*$", value)
+        if rel:
+            other = int(rel.group(3))
+            if other not in segments:
+                raise ValueError(f"Segment {n} is positioned relative to segment {other}, which the file does not have")
+            result = _ind_eval(rel.group(1), symbols) + coord(other, rel.group(2) == "end", axis)
+        else:
+            result = _ind_eval(value, symbols)
+        busy.discard(key)
+        positions[key] = result
+        return result
+
+    c = Circuit(w0, h0, "z")
+    mapping = {}
+    for n in sorted(segments):
+        p = segments[n]
+        A = (coord(n, False, "x"), coord(n, False, "z"))
+        B = (coord(n, True, "x"), coord(n, True, "z"))
+        wa = _ind_eval(p["begin.width"], symbols) if "begin.width" in p else w0
+        wb = _ind_eval(p["end.width"], symbols) if "end.width" in p else wa
+        extended = p.get("extended", "0").strip() == "1"
+        if p.get("position_taper", "").upper() == "TAPER_ARC":
+            arc_type = p.get("arc_type", "ARC_IANGLE").upper()
+            if arc_type == "ARC_FREE":
+                number, _ = c.free_arc(A, _ind_eval(p["arc_radius"], symbols), _ind_eval(p.get("arc_iangle", "0"), symbols),
+                                       _ind_eval(p["arc_fangle"], symbols), width=(wa, wb), extended=extended)
+                mapping[n] = [number]
+            elif arc_type == "ARC_IANGLE":
+                iangle = _ind_eval(p.get("arc_iangle", "0"), symbols)
+                if abs(iangle) < 1e-12:
+                    mapping[n] = [c.arc(A, B, width=wa, extended=extended)]
+                else:
+                    arc = _arc_through(A, B, iangle)
+                    mapping[n] = [c.line(A, B, width=(wa, wb), extended=extended)] if arc is None else \
+                        [c.free_arc(A, arc[0], iangle, arc[1], width=(wa, wb), extended=extended)[0]]
+            elif arc_type == "ARC_SBEND":
+                M = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+                if abs(B[0] - A[0]) < 1e-12:
+                    mapping[n] = [c.line(A, B, width=wa, extended=extended)]
+                else:
+                    mapping[n] = [c.arc(A, M, width=wa, extended=extended), c.arc(B, M, width=wb, extended=extended)]
+            else:
+                raise ValueError(f"Segment {n}: arc type {arc_type} is not supported (ARC_IANGLE, ARC_FREE, ARC_SBEND)")
+        else:
+            taper = p.get("width_taper", "TAPER_LINEAR").upper()
+            profile = None
+            if taper.startswith("TAPER_USER_"):
+                k = int(taper.rsplit("_", 1)[1])
+                if tapers.get(k) is None:
+                    raise ValueError(f"Segment {n}: user taper {k} has no expression in the file")
+                profile = tapers[k]
+            elif taper not in ("TAPER_LINEAR", "TAPER_NONE"):
+                raise ValueError(f"Segment {n}: width taper {taper} is not supported")
+            mapping[n] = [c.line(A, B, width=(wa, wb), profile=profile, extended=extended)]
+    if references:
+        warnings.warn(f"{Path(ind_path).name}: circuit references (imported layouts) are not read: "
+                      + ", ".join(f"object {n} ({f})" for n, f in references) + "; the guides they draw are missing from the circuit")
+    for k in range(1, max(pathways, default=0) + 1):
+        numbers = [m for n in pathways.get(k, []) if n in mapping for m in mapping[n]]
+        # route order: by where each segment starts and ends in z (a file may list a pathway's segments in any order)
+        numbers.sort(key=lambda m: (min(c.segment(m).A[1], c.segment(m).B[1]), max(c.segment(m).A[1], c.segment(m).B[1])))
+        if numbers:
+            c.add_pathway(numbers, launch=k in launched)
+        else:                                                     # keep the file's pathway numbers: an empty pathway
+            c.pathways.append(Pathway(number=k, segments=[], launch=k in launched, start=None, end=None))
+            warnings.warn(f"{Path(ind_path).name}: pathway {k} has no segments"
+                          + (" (its guide may be drawn by a circuit reference)" if references else ""))
+    c.source_segments = mapping
+    return c
+
+
+# --------------------------------------------------------------------------- #
 # mzi
 # --------------------------------------------------------------------------- #
 
