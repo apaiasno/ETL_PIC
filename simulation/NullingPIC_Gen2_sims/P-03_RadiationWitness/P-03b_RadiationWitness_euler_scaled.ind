@@ -1,0 +1,4140 @@
+
+Circuit_xmax = 3551.993221
+Circuit_xmin = -52.050000
+Contrast = 1.02
+Grid_Edge = 0.5
+Grid_Size = 0.1
+Launch_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Launch_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Launch_filename_3 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Launch_filename_4 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Launch_filename_5 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_3 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_4 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_5 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+PML_width = 5.0
+Padding = 20.0
+Step_z = 0.1
+alpha = 0
+background_alpha = nimag($background_material)
+background_index = nreal($background_material)
+background_material = SiO2
+bc_type = BC_PML
+boundary_max = Circuit_xmax+Padding
+boundary_max_y = (height/2+Padding)
+boundary_min = Circuit_xmin-Padding
+boundary_min_y = -(height/2+Padding)
+cad_aspectratio_y = 1
+default_material = DopedSiO2
+delta = 0.1
+dimension = 3
+eim = 0
+free_space_wavelength = 1.55
+grid_edge_factor_x = Grid_Edge
+grid_edge_factor_y = Grid_Edge
+grid_nonuniform = 1
+grid_size = Grid_Size
+grid_size_y = Grid_Size
+height = 3.4
+k0 = (2*pi)/free_space_wavelength
+launch_align_file = 1
+launch_file = $Launch_filename_1
+launch_file_explicit = 1
+launch_normalization = 2
+launch_position = 0
+launch_position_y = 0
+launch_tilt = 1
+launch_type = LAUNCH_FILE
+monitor_file_explicit = 1
+pade_order = 2
+pade_order_warning_3d = 0
+pml_width_x = PML_width
+pml_width_y = PML_width
+sim_tool = ST_BEAMPROP
+slice_display_mode = DISPLAY_CONTOURMAPXZ
+slice_output_format = OUTPUT_AMP_PHASE
+step_size = Step_z
+structure = STRUCT_CHANNEL
+vector = 1
+width = 4.1
+
+
+material 1
+	name = DopedSiO2
+	origin = Path=/RSoft/Dielectrics/SiO2 Date=03/25/2022 Time=10:00
+	comment = Lambda_Min=0.2, Lambda_Max=3.37, Src=J.Opt.Soc.Am/Vol-55/pp-1205
+	optical
+		ni = Contrast*userimag("<rsoftmat>\\SiO2_nk.dat",free_space_wavelength)
+		nr = Contrast*userreal("<rsoftmat>\\SiO2_nk.dat",free_space_wavelength)
+	end optical
+	epsinf = 1
+	num_dsp = 3
+	delta_1 = 5873.621094
+	a_1 = 1
+	b_1 = 0
+	c_1 = 8437.094835
+	delta_2 = 1191.892625
+	a_2 = 1
+	b_2 = 0
+	c_2 = 2921.716498
+	delta_3 = 0.3622641
+	a_3 = 1
+	b_3 = 0
+	c_3 = 0.4036462
+	electro_optic
+		eps_xx = 3.8
+		eps_yy = 3.8
+		eps_zz = 3.8
+	end electro_optic
+	thermo_optic
+		kappa_xx = 1.38*1e-6
+		kappa_yy = 1.38*1e-6
+		kappa_zz = 1.38*1e-6
+		r = 1e-05
+	end thermo_optic
+	stress_optic
+		E = 76.7
+		alpha = 5.4e-07
+		nu = 0.186
+		p1 = 0.16
+		p2 = 0.27
+	end stress_optic
+	semiconductor
+		elem_matfile = Oxide.mat
+		reg_regtype = oxide
+	end semiconductor
+end material
+
+material 2
+	name = SiO2
+	origin = Path=/RSoft/Dielectrics/SiO2 Date=03/25/2022 Time=10:00
+	comment = Lambda_Min=0.2, Lambda_Max=3.37, Src=J.Opt.Soc.Am/Vol-55/pp-1205
+	optical
+		ni = userimag("<rsoftmat>\\SiO2_nk.dat",free_space_wavelength)
+		nr = userreal("<rsoftmat>\\SiO2_nk.dat",free_space_wavelength)
+	end optical
+	epsinf = 1
+	num_dsp = 3
+	delta_1 = 5873.621094
+	a_1 = 1
+	b_1 = 0
+	c_1 = 8437.094835
+	delta_2 = 1191.892625
+	a_2 = 1
+	b_2 = 0
+	c_2 = 2921.716498
+	delta_3 = 0.3622641
+	a_3 = 1
+	b_3 = 0
+	c_3 = 0.4036462
+	electro_optic
+		eps_xx = 3.8
+		eps_yy = 3.8
+		eps_zz = 3.8
+	end electro_optic
+	thermo_optic
+		kappa_xx = 1.38*1e-6
+		kappa_yy = 1.38*1e-6
+		kappa_zz = 1.38*1e-6
+		r = 1e-05
+	end thermo_optic
+	stress_optic
+		E = 76.7
+		alpha = 5.4e-07
+		nu = 0.186
+		p1 = 0.16
+		p2 = 0.27
+	end stress_optic
+	semiconductor
+		elem_matfile = Oxide.mat
+		reg_regtype = oxide
+	end semiconductor
+end material
+
+
+segment 1
+	extended = 1
+	begin.x = 0.000000
+	begin.z = 0.000000
+	end.x = 0.000000
+	end.z = 100.000000
+end segment
+
+segment 2
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 62492.22796
+	arc_iangle = 0
+	arc_fangle = 0.0176945903
+	begin.x = 0.000000
+	begin.z = 100.000000
+	end.x = 0.002980
+	end.z = 119.299403
+end segment
+
+segment 3
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 20830.74265
+	arc_iangle = 0.0176945903
+	arc_fangle = 0.07077836121
+	begin.x = 0.001987
+	begin.z = 119.299403
+	end.x = 0.016887
+	end.z = 138.598800
+end segment
+
+segment 4
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 12498.44559
+	arc_iangle = 0.07077836121
+	arc_fangle = 0.1592513127
+	begin.x = 0.015894
+	begin.z = 138.598801
+	end.x = 0.054635
+	end.z = 157.898164
+end segment
+
+segment 5
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8927.461137
+	arc_iangle = 0.1592513127
+	arc_fangle = 0.2831134448
+	begin.x = 0.053642
+	begin.z = 157.898166
+	end.x = 0.128144
+	end.z = 177.197422
+end segment
+
+segment 6
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6943.580885
+	arc_iangle = 0.2831134448
+	arc_fangle = 0.4423647575
+	begin.x = 0.127151
+	begin.z = 177.197426
+	end.x = 0.249335
+	end.z = 196.496436
+end segment
+
+segment 7
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5681.111633
+	arc_iangle = 0.4423647575
+	arc_fangle = 0.6370052509
+	begin.x = 0.248341
+	begin.z = 196.496443
+	end.x = 0.430125
+	end.z = 215.794981
+end segment
+
+segment 8
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4807.094458
+	arc_iangle = 0.6370052509
+	arc_fangle = 0.8670349248
+	begin.x = 0.429132
+	begin.z = 215.794990
+	end.x = 0.682433
+	end.z = 235.092718
+end segment
+
+segment 9
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4166.148531
+	arc_iangle = 0.8670349248
+	arc_fangle = 1.132453779
+	begin.x = 0.681440
+	begin.z = 235.092731
+	end.x = 1.018175
+	end.z = 254.389180
+end segment
+
+segment 10
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3676.013409
+	arc_iangle = 1.132453779
+	arc_fangle = 1.433261814
+	begin.x = 1.017181
+	begin.z = 254.389197
+	end.x = 1.449260
+	end.z = 273.683741
+end segment
+
+segment 11
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3289.064629
+	arc_iangle = 1.433261814
+	arc_fangle = 1.76945903
+	begin.x = 1.448267
+	begin.z = 273.683763
+	end.x = 1.987595
+	end.z = 292.975602
+end segment
+
+segment 12
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2975.820379
+	arc_iangle = 1.76945903
+	arc_fangle = 2.141045427
+	begin.x = 1.986603
+	begin.z = 292.975630
+	end.x = 2.645077
+	end.z = 312.263763
+end segment
+
+segment 13
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2717.053389
+	arc_iangle = 2.141045427
+	arc_fangle = 2.548021003
+	begin.x = 2.644084
+	begin.z = 312.263797
+	end.x = 3.433590
+	end.z = 331.547004
+end segment
+
+segment 14
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2499.689118
+	arc_iangle = 2.548021003
+	arc_fangle = 2.990385761
+	begin.x = 3.432598
+	begin.z = 331.547045
+	end.x = 4.365006
+	end.z = 350.823864
+end segment
+
+segment 15
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2314.526961
+	arc_iangle = 2.990385761
+	arc_fangle = 3.468139699
+	begin.x = 4.364014
+	begin.z = 350.823912
+	end.x = 5.451174
+	end.z = 370.092614
+end segment
+
+segment 16
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2154.904412
+	arc_iangle = 3.468139699
+	arc_fangle = 3.981282818
+	begin.x = 5.450182
+	begin.z = 370.092670
+	end.x = 6.703919
+	end.z = 389.351243
+end segment
+
+segment 17
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2015.878321
+	arc_iangle = 3.981282818
+	arc_fangle = 4.529815117
+	begin.x = 6.702928
+	begin.z = 389.351308
+	end.x = 8.135036
+	end.z = 408.597429
+end segment
+
+segment 18
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1893.703877
+	arc_iangle = 4.529815117
+	arc_fangle = 5.113736597
+	begin.x = 8.134045
+	begin.z = 408.597503
+	end.x = 9.756280
+	end.z = 427.828522
+end segment
+
+segment 19
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1785.492227
+	arc_iangle = 5.113736597
+	arc_fangle = 5.733047258
+	begin.x = 9.755290
+	begin.z = 427.828606
+	end.x = 11.579360
+	end.z = 447.041521
+end segment
+
+segment 20
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1688.979134
+	arc_iangle = 5.733047258
+	arc_fangle = 6.387747099
+	begin.x = 11.578371
+	begin.z = 447.041615
+	end.x = 13.615928
+	end.z = 466.233053
+end segment
+
+segment 21
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1602.364819
+	arc_iangle = 6.387747099
+	arc_fangle = 7.077836121
+	begin.x = 13.614940
+	begin.z = 466.233158
+	end.x = 15.877572
+	end.z = 485.399351
+end segment
+
+segment 22
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1524.200681
+	arc_iangle = 7.077836121
+	arc_fangle = 7.803314323
+	begin.x = 15.876585
+	begin.z = 485.399468
+	end.x = 18.375800
+	end.z = 504.536237
+end segment
+
+segment 23
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1453.307626
+	arc_iangle = 7.803314323
+	arc_fangle = 8.564181706
+	begin.x = 18.374815
+	begin.z = 504.536365
+	end.x = 21.122029
+	end.z = 523.639096
+end segment
+
+segment 24
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1409.984297
+	arc_iangle = 8.564181706
+	arc_fangle = 8.816115614
+	begin.x = 21.121046
+	begin.z = 523.639237
+	end.x = 22.057780
+	end.z = 529.767866
+end segment
+
+segment 25
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1399.999999
+	arc_iangle = 8.816115614
+	arc_fangle = 79.32457838
+	begin.x = 22.057747
+	begin.z = 529.767871
+	end.x = 1146.174067
+	end.z = 1690.967858
+end segment
+
+segment 26
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1431.912839
+	arc_iangle = 79.32457838
+	arc_fangle = 80.09681419
+	begin.x = 1146.174067
+	begin.z = 1690.967858
+	end.x = 1165.162962
+	end.z = 1694.415063
+end segment
+
+segment 27
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1500.684334
+	arc_iangle = 80.09681419
+	arc_fangle = 80.83366094
+	begin.x = 1165.163139
+	begin.z = 1694.414086
+	end.x = 1184.195796
+	end.z = 1697.610932
+end segment
+
+segment 28
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1576.395242
+	arc_iangle = 80.83366094
+	arc_fangle = 81.53511851
+	begin.x = 1184.195960
+	begin.z = 1697.609953
+	end.x = 1203.267254
+	end.z = 1700.567666
+end segment
+
+segment 29
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1660.15141
+	arc_iangle = 81.53511851
+	arc_fangle = 82.20118689
+	begin.x = 1203.267406
+	begin.z = 1700.566684
+	end.x = 1222.372650
+	end.z = 1703.296598
+end segment
+
+segment 30
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1753.307166
+	arc_iangle = 82.20118689
+	arc_fangle = 82.8318661
+	begin.x = 1222.372791
+	begin.z = 1703.295615
+	end.x = 1241.507715
+	end.z = 1705.809161
+end segment
+
+segment 31
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1857.538887
+	arc_iangle = 82.8318661
+	arc_fangle = 83.42715612
+	begin.x = 1241.507844
+	begin.z = 1705.808176
+	end.x = 1260.668574
+	end.z = 1708.116866
+end segment
+
+segment 32
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1974.946781
+	arc_iangle = 83.42715612
+	arc_fangle = 83.98705697
+	begin.x = 1260.668693
+	begin.z = 1708.115880
+	end.x = 1279.851733
+	end.z = 1710.231299
+end segment
+
+segment 33
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2108.197867
+	arc_iangle = 83.98705697
+	arc_fangle = 84.51156863
+	begin.x = 1279.851841
+	begin.z = 1710.230312
+	end.x = 1299.054050
+	end.z = 1712.164105
+end segment
+
+segment 34
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2260.731021
+	arc_iangle = 84.51156863
+	arc_fangle = 85.00069112
+	begin.x = 1299.054150
+	begin.z = 1712.163117
+	end.x = 1318.272721
+	end.z = 1713.926982
+end segment
+
+segment 35
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2437.057991
+	arc_iangle = 85.00069112
+	arc_fangle = 85.45442442
+	begin.x = 1318.272812
+	begin.z = 1713.925993
+	end.x = 1337.505254
+	end.z = 1715.531671
+end segment
+
+segment 36
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2643.217181
+	arc_iangle = 85.45442442
+	arc_fangle = 85.87276854
+	begin.x = 1337.505337
+	begin.z = 1715.530681
+	end.x = 1356.749449
+	end.z = 1716.989950
+end segment
+
+segment 37
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2887.479051
+	arc_iangle = 85.87276854
+	arc_fangle = 86.25572348
+	begin.x = 1356.749524
+	begin.z = 1716.988959
+	end.x = 1376.003377
+	end.z = 1718.313626
+end segment
+
+segment 38
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3181.482457
+	arc_iangle = 86.25572348
+	arc_fangle = 86.60328924
+	begin.x = 1376.003445
+	begin.z = 1718.312635
+	end.x = 1395.265358
+	end.z = 1719.514534
+end segment
+
+segment 39
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3542.143905
+	arc_iangle = 86.60328924
+	arc_fangle = 86.91546582
+	begin.x = 1395.265419
+	begin.z = 1719.513542
+	end.x = 1414.533938
+	end.z = 1720.604524
+end segment
+
+segment 40
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3995.031466
+	arc_iangle = 86.91546582
+	arc_fangle = 87.19225322
+	begin.x = 1414.533994
+	begin.z = 1720.603532
+	end.x = 1433.807871
+	end.z = 1721.595467
+end segment
+
+segment 41
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4580.706417
+	arc_iangle = 87.19225322
+	arc_fangle = 87.43365144
+	begin.x = 1433.807922
+	begin.z = 1721.594475
+	end.x = 1453.086092
+	end.z = 1722.499242
+end segment
+
+segment 42
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5367.601245
+	arc_iangle = 87.43365144
+	arc_fangle = 87.63966048
+	begin.x = 1453.086138
+	begin.z = 1722.498250
+	end.x = 1472.367697
+	end.z = 1723.327742
+end segment
+
+segment 43
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6480.924232
+	arc_iangle = 87.63966048
+	arc_fangle = 87.81028034
+	begin.x = 1472.367740
+	begin.z = 1723.326750
+	end.x = 1491.651924
+	end.z = 1724.092865
+end segment
+
+segment 44
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8176.94915
+	arc_iangle = 87.81028034
+	arc_fangle = 87.94551101
+	begin.x = 1491.651964
+	begin.z = 1724.091872
+	end.x = 1510.938127
+	end.z = 1724.806515
+end segment
+
+segment 45
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 11075.29844
+	arc_iangle = 87.94551101
+	arc_fangle = 88.04535251
+	begin.x = 1510.938164
+	begin.z = 1724.805522
+	end.x = 1530.225754
+	end.z = 1725.480599
+end segment
+
+segment 46
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 17156.47226
+	arc_iangle = 88.04535251
+	arc_fangle = 88.10980483
+	begin.x = 1530.225789
+	begin.z = 1725.479606
+	end.x = 1549.514329
+	end.z = 1726.127030
+end segment
+
+segment 47
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 38047.3186
+	arc_iangle = 88.10980483
+	arc_fangle = 88.13886796
+	begin.x = 1549.514362
+	begin.z = 1726.126037
+	end.x = 1568.803425
+	end.z = 1726.757719
+end segment
+
+segment 48
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 174797.1014
+	arc_iangle = 88.13886796
+	arc_fangle = 88.13254192
+	begin.x = 1568.803458
+	begin.z = 1726.756726
+	end.x = 1588.092646
+	end.z = 1727.384581
+end segment
+
+segment 49
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 26507.6923
+	arc_iangle = 88.13254192
+	arc_fangle = 88.09082669
+	begin.x = 1588.092678
+	begin.z = 1727.383588
+	end.x = 1607.381601
+	end.z = 1728.019530
+end segment
+
+segment 50
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 14341.2604
+	arc_iangle = 88.09082669
+	arc_fangle = 88.01372229
+	begin.x = 1607.381634
+	begin.z = 1728.018537
+	end.x = 1626.669886
+	end.z = 1728.674479
+end segment
+
+segment 51
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 9829.665849
+	arc_iangle = 88.01372229
+	arc_fangle = 87.9012287
+	begin.x = 1626.669919
+	begin.z = 1728.673486
+	end.x = 1645.957058
+	end.z = 1729.361340
+end segment
+
+segment 52
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 7477.371356
+	arc_iangle = 87.9012287
+	arc_fangle = 87.75334593
+	begin.x = 1645.957093
+	begin.z = 1729.360348
+	end.x = 1665.242617
+	end.z = 1730.092025
+end segment
+
+segment 53
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6033.516757
+	arc_iangle = 87.75334593
+	arc_fangle = 87.57007398
+	begin.x = 1665.242654
+	begin.z = 1730.091032
+	end.x = 1684.525980
+	end.z = 1730.878438
+end segment
+
+segment 54
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5057.023059
+	arc_iangle = 87.57007398
+	arc_fangle = 87.35141285
+	begin.x = 1684.526021
+	begin.z = 1730.877446
+	end.x = 1703.806462
+	end.z = 1731.732484
+end segment
+
+segment 55
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4352.580295
+	arc_iangle = 87.35141285
+	arc_fangle = 87.09736254
+	begin.x = 1703.806506
+	begin.z = 1731.731491
+	end.x = 1723.083253
+	end.z = 1732.666057
+end segment
+
+segment 56
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3820.399112
+	arc_iangle = 87.09736254
+	arc_fangle = 86.80792305
+	begin.x = 1723.083301
+	begin.z = 1732.665065
+	end.x = 1742.355393
+	end.z = 1733.691046
+end segment
+
+segment 57
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3404.17725
+	arc_iangle = 86.80792305
+	arc_fangle = 86.48309438
+	begin.x = 1742.355446
+	begin.z = 1733.690054
+	end.x = 1761.621757
+	end.z = 1734.819328
+end segment
+
+segment 58
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3069.737846
+	arc_iangle = 86.48309438
+	arc_fangle = 86.12287653
+	begin.x = 1761.621815
+	begin.z = 1734.818336
+	end.x = 1780.881024
+	end.z = 1736.062766
+end segment
+
+segment 59
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2795.133255
+	arc_iangle = 86.12287653
+	arc_fangle = 85.7272695
+	begin.x = 1780.881088
+	begin.z = 1736.061774
+	end.x = 1800.131664
+	end.z = 1737.433206
+end segment
+
+segment 60
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2565.624334
+	arc_iangle = 85.7272695
+	arc_fangle = 85.29627329
+	begin.x = 1800.131735
+	begin.z = 1737.432215
+	end.x = 1819.371910
+	end.z = 1738.942472
+end segment
+
+segment 61
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2370.945546
+	arc_iangle = 85.29627329
+	arc_fangle = 84.82988789
+	begin.x = 1819.371988
+	begin.z = 1738.941482
+	end.x = 1838.599738
+	end.z = 1740.602363
+end segment
+
+segment 62
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2203.727388
+	arc_iangle = 84.82988789
+	arc_fangle = 84.32811332
+	begin.x = 1838.599824
+	begin.z = 1740.601373
+	end.x = 1857.812848
+	end.z = 1742.424644
+end segment
+
+segment 63
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2058.542412
+	arc_iangle = 84.32811332
+	arc_fangle = 83.79094957
+	begin.x = 1857.812941
+	begin.z = 1742.423655
+	end.x = 1877.008636
+	end.z = 1744.421041
+end segment
+
+segment 64
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1931.305043
+	arc_iangle = 83.79094957
+	arc_fangle = 83.21839663
+	begin.x = 1877.008739
+	begin.z = 1744.420053
+	end.x = 1896.184182
+	end.z = 1746.603234
+end segment
+
+segment 65
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1818.881012
+	arc_iangle = 83.21839663
+	arc_fangle = 82.61045452
+	begin.x = 1896.184294
+	begin.z = 1746.602247
+	end.x = 1915.336219
+	end.z = 1748.982849
+end segment
+
+segment 66
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1718.825708
+	arc_iangle = 82.61045452
+	arc_fangle = 81.96712322
+	begin.x = 1915.336341
+	begin.z = 1748.981863
+	end.x = 1934.461119
+	end.z = 1751.571445
+end segment
+
+segment 67
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1629.204376
+	arc_iangle = 81.96712322
+	arc_fangle = 81.28840274
+	begin.x = 1934.461252
+	begin.z = 1751.570461
+	end.x = 1953.554870
+	end.z = 1754.380508
+end segment
+
+segment 68
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1548.465784
+	arc_iangle = 81.28840274
+	arc_fangle = 80.57429309
+	begin.x = 1953.555015
+	begin.z = 1754.379525
+	end.x = 1972.613056
+	end.z = 1757.421435
+end segment
+
+segment 69
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1475.351681
+	arc_iangle = 80.57429309
+	arc_fangle = 79.82479425
+	begin.x = 1972.613213
+	begin.z = 1757.420454
+	end.x = 1991.630836
+	end.z = 1760.705524
+end segment
+
+segment 70
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1420.278245
+	arc_iangle = 79.82479425
+	arc_fangle = 79.32457838
+	begin.x = 1991.631005
+	begin.z = 1760.704545
+	end.x = 2003.825885
+	end.z = 1762.948295
+end segment
+
+segment 71
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1399.999999
+	arc_iangle = 79.32457838
+	arc_fangle = 8.816115614
+	begin.x = 2003.825933
+	begin.z = 1762.948035
+	end.x = 3127.942253
+	end.z = 2924.148022
+end segment
+
+segment 72
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1431.912839
+	arc_iangle = 8.816115614
+	arc_fangle = 8.043879805
+	begin.x = 3127.942253
+	begin.z = 2924.148022
+	end.x = 3130.771542
+	end.z = 2943.238765
+end segment
+
+segment 73
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1500.684334
+	arc_iangle = 8.043879805
+	arc_fangle = 7.307033058
+	begin.x = 3130.770560
+	begin.z = 2943.238911
+	end.x = 3133.348202
+	end.z = 2962.365270
+end segment
+
+segment 74
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1576.395242
+	arc_iangle = 7.307033058
+	arc_fangle = 6.605575491
+	begin.x = 3133.347218
+	begin.z = 2962.365402
+	end.x = 3135.684600
+	end.z = 2981.522620
+end segment
+
+segment 75
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1660.15141
+	arc_iangle = 6.605575491
+	arc_fangle = 5.939507105
+	begin.x = 3135.683614
+	begin.z = 2981.522740
+	end.x = 3137.792215
+	end.z = 3000.706498
+end segment
+
+segment 76
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1753.307166
+	arc_iangle = 5.939507105
+	arc_fangle = 5.308827899
+	begin.x = 3137.791228
+	begin.z = 3000.706607
+	end.x = 3139.682611
+	end.z = 3019.913009
+end segment
+
+segment 77
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1857.538887
+	arc_iangle = 5.308827899
+	arc_fangle = 4.713537874
+	begin.x = 3139.681623
+	begin.z = 3019.913106
+	end.x = 3141.367421
+	end.z = 3039.138654
+end segment
+
+segment 78
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1974.946781
+	arc_iangle = 4.713537874
+	arc_fangle = 4.15363703
+	begin.x = 3141.366432
+	begin.z = 3039.138741
+	end.x = 3142.858337
+	end.z = 3058.380317
+end segment
+
+segment 79
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2108.197867
+	arc_iangle = 4.15363703
+	arc_fangle = 3.629125366
+	begin.x = 3142.857347
+	begin.z = 3058.380394
+	end.x = 3144.167101
+	end.z = 3077.635235
+end segment
+
+segment 80
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2260.731021
+	arc_iangle = 3.629125366
+	arc_fangle = 3.140002883
+	begin.x = 3144.166110
+	begin.z = 3077.635302
+	end.x = 3145.305493
+	end.z = 3096.900985
+end segment
+
+segment 81
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2437.057991
+	arc_iangle = 3.140002883
+	arc_fangle = 2.68626958
+	begin.x = 3145.304502
+	begin.z = 3096.901044
+	end.x = 3146.285332
+	end.z = 3116.175457
+end segment
+
+segment 82
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2643.217181
+	arc_iangle = 2.68626958
+	arc_fangle = 2.267925458
+	begin.x = 3146.284340
+	begin.z = 3116.175507
+	end.x = 3147.118459
+	end.z = 3135.456834
+end segment
+
+segment 83
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2887.479051
+	arc_iangle = 2.267925458
+	arc_fangle = 1.884970517
+	begin.x = 3147.117467
+	begin.z = 3135.456877
+	end.x = 3147.816739
+	end.z = 3154.743572
+end segment
+
+segment 84
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3181.482457
+	arc_iangle = 1.884970517
+	arc_fangle = 1.537404756
+	begin.x = 3147.815746
+	begin.z = 3154.743608
+	end.x = 3148.392053
+	end.z = 3174.034375
+end segment
+
+segment 85
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3542.143905
+	arc_iangle = 1.537404756
+	arc_fangle = 1.225228176
+	begin.x = 3148.391060
+	begin.z = 3174.034405
+	end.x = 3148.856295
+	end.z = 3193.328176
+end segment
+
+segment 86
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3995.031466
+	arc_iangle = 1.225228176
+	arc_fangle = 0.948440776
+	begin.x = 3148.855302
+	begin.z = 3193.328200
+	end.x = 3149.221367
+	end.z = 3212.624113
+end segment
+
+segment 87
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4580.706417
+	arc_iangle = 0.948440776
+	arc_fangle = 0.707042557
+	begin.x = 3149.220373
+	begin.z = 3212.624132
+	end.x = 3149.499178
+	end.z = 3231.921507
+end segment
+
+segment 88
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5367.601245
+	arc_iangle = 0.707042557
+	arc_fangle = 0.5010335186
+	begin.x = 3149.498185
+	begin.z = 3231.921522
+	end.x = 3149.701644
+	end.z = 3251.219842
+end segment
+
+segment 89
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6480.924232
+	arc_iangle = 0.5010335186
+	arc_fangle = 0.3304136608
+	begin.x = 3149.700651
+	begin.z = 3251.219853
+	end.x = 3149.840681
+	end.z = 3270.518741
+end segment
+
+segment 90
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8176.94915
+	arc_iangle = 0.3304136608
+	arc_fangle = 0.1951829836
+	begin.x = 3149.839688
+	begin.z = 3270.518748
+	end.x = 3149.928208
+	end.z = 3289.817944
+end segment
+
+segment 91
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 11075.29844
+	arc_iangle = 0.1951829836
+	arc_fangle = 0.09534148707
+	begin.x = 3149.927215
+	begin.z = 3289.817949
+	end.x = 3149.976145
+	end.z = 3309.117288
+end segment
+
+segment 92
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 17156.47226
+	arc_iangle = 0.09534148707
+	arc_fangle = 0.0308891711
+	begin.x = 3149.975151
+	begin.z = 3309.117291
+	end.x = 3149.996411
+	end.z = 3328.416681
+end segment
+
+segment 93
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 38047.3186
+	arc_iangle = 0.0308891711
+	arc_fangle = 0.001826035736
+	begin.x = 3149.995418
+	begin.z = 3328.416682
+	end.x = 3150.000927
+	end.z = 3347.716085
+end segment
+
+segment 94
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 194532.2581
+	arc_iangle = 0.001826035736
+	arc_fangle = 0
+	begin.x = 3149.999934
+	begin.z = 3347.716085
+	end.x = 3150.000033
+	end.z = 3353.915894
+end segment
+
+segment 95
+	extended = 1
+	begin.x = 3150.000000
+	begin.z = 3353.915894
+	end.x = 3150.000000
+	end.z = 6353.915894
+end segment
+
+segment 96
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 64056.16981
+	arc_iangle = 0
+	arc_fangle = 0.0174413995
+	begin.x = -50.000000
+	begin.z = 100.000000
+	end.x = -49.997032
+	end.z = 119.499329
+end segment
+
+segment 97
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 21352.0566
+	arc_iangle = 0.0174413995
+	arc_fangle = 0.06976559799
+	begin.x = -49.998021
+	begin.z = 119.499329
+	end.x = -49.983182
+	end.z = 138.998651
+end segment
+
+segment 98
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 12811.23396
+	arc_iangle = 0.06976559799
+	arc_fangle = 0.1569725955
+	begin.x = -49.984171
+	begin.z = 138.998652
+	end.x = -49.945589
+	end.z = 158.497941
+end segment
+
+segment 99
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 9150.881402
+	arc_iangle = 0.1569725955
+	arc_fangle = 0.279062392
+	begin.x = -49.946578
+	begin.z = 158.497943
+	end.x = -49.872381
+	end.z = 177.997127
+end segment
+
+segment 100
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 7117.352201
+	arc_iangle = 0.279062392
+	arc_fangle = 0.4360349875
+	begin.x = -49.873370
+	begin.z = 177.997131
+	end.x = -49.751687
+	end.z = 197.496074
+end segment
+
+segment 101
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5823.288165
+	arc_iangle = 0.4360349875
+	arc_fangle = 0.6278903819
+	begin.x = -49.752676
+	begin.z = 197.496080
+	end.x = -49.571638
+	end.z = 216.994559
+end segment
+
+segment 102
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4927.397678
+	arc_iangle = 0.6278903819
+	arc_fangle = 0.8546285754
+	begin.x = -49.572627
+	begin.z = 216.994568
+	end.x = -49.320363
+	end.z = 236.492253
+end segment
+
+segment 103
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4270.411321
+	arc_iangle = 0.8546285754
+	arc_fangle = 1.116249568
+	begin.x = -49.321352
+	begin.z = 236.492265
+	end.x = -48.985997
+	end.z = 255.988693
+end segment
+
+segment 104
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3768.009989
+	arc_iangle = 1.116249568
+	arc_fangle = 1.412753359
+	begin.x = -48.986986
+	begin.z = 255.988710
+	end.x = -48.556677
+	end.z = 275.483269
+end segment
+
+segment 105
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3371.377358
+	arc_iangle = 1.412753359
+	arc_fangle = 1.74413995
+	begin.x = -48.557666
+	begin.z = 275.483291
+	end.x = -48.020546
+	end.z = 294.975193
+end segment
+
+segment 106
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3050.2938
+	arc_iangle = 1.74413995
+	arc_fangle = 2.110409339
+	begin.x = -48.021535
+	begin.z = 294.975220
+	end.x = -47.365755
+	end.z = 314.463486
+end segment
+
+segment 107
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2785.050861
+	arc_iangle = 2.110409339
+	arc_fangle = 2.511561528
+	begin.x = -47.366744
+	begin.z = 314.463519
+	end.x = -46.580467
+	end.z = 333.946949
+end segment
+
+segment 108
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2562.246792
+	arc_iangle = 2.511561528
+	arc_fangle = 2.947596515
+	begin.x = -46.581455
+	begin.z = 333.946989
+	end.x = -45.652858
+	end.z = 353.424147
+end segment
+
+segment 109
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2372.450733
+	arc_iangle = 2.947596515
+	arc_fangle = 3.418514302
+	begin.x = -45.653846
+	begin.z = 353.424194
+	end.x = -44.571125
+	end.z = 372.893385
+end segment
+
+segment 110
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2208.833441
+	arc_iangle = 3.418514302
+	arc_fangle = 3.924314887
+	begin.x = -44.572113
+	begin.z = 372.893440
+	end.x = -43.323488
+	end.z = 392.352687
+end segment
+
+segment 111
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2066.328058
+	arc_iangle = 3.924314887
+	arc_fangle = 4.464998272
+	begin.x = -43.324476
+	begin.z = 392.352751
+	end.x = -41.898199
+	end.z = 411.799775
+end segment
+
+segment 112
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1941.096054
+	arc_iangle = 4.464998272
+	arc_fangle = 5.040564455
+	begin.x = -41.899186
+	begin.z = 411.799847
+	end.x = -40.283545
+	end.z = 431.232045
+end segment
+
+segment 113
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1830.17628
+	arc_iangle = 5.040564455
+	arc_fangle = 5.651013437
+	begin.x = -40.284530
+	begin.z = 431.232127
+	end.x = -38.467859
+	end.z = 450.646553
+end segment
+
+segment 114
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1731.247832
+	arc_iangle = 5.651013437
+	arc_fangle = 6.296345219
+	begin.x = -38.468843
+	begin.z = 450.646645
+	end.x = -36.439528
+	end.z = 470.039986
+end segment
+
+segment 115
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1642.465892
+	arc_iangle = 6.296345219
+	arc_fangle = 6.976559799
+	begin.x = -36.440512
+	begin.z = 470.040089
+	end.x = -34.187005
+	end.z = 489.408648
+end segment
+
+segment 116
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1562.345605
+	arc_iangle = 6.976559799
+	arc_fangle = 7.691657179
+	begin.x = -34.187987
+	begin.z = 489.408762
+	end.x = -31.698816
+	end.z = 508.748434
+end segment
+
+segment 117
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1489.678367
+	arc_iangle = 7.691657179
+	arc_fangle = 8.441637357
+	begin.x = -31.699797
+	begin.z = 508.748561
+	end.x = -28.963575
+	end.z = 528.054816
+end segment
+
+segment 118
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1452.943249
+	arc_iangle = 8.441637357
+	arc_fangle = 8.508673336
+	begin.x = -28.964554
+	begin.z = 528.054955
+	end.x = -28.714016
+	end.z = 529.736332
+end segment
+
+segment 119
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1450
+	arc_iangle = 8.508673336
+	arc_fangle = 79.63202066
+	begin.x = -28.714017
+	begin.z = 529.736333
+	end.x = 1144.370848
+	end.z = 1741.520296
+end segment
+
+segment 120
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1483.662324
+	arc_iangle = 79.63202066
+	arc_fangle = 80.38504191
+	begin.x = 1144.370848
+	begin.z = 1741.520296
+	end.x = 1163.574304
+	end.z = 1744.903435
+end segment
+
+segment 121
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1555.729619
+	arc_iangle = 80.38504191
+	arc_fangle = 81.10318035
+	begin.x = 1163.574476
+	begin.z = 1744.902461
+	end.x = 1182.819794
+	end.z = 1748.038791
+end segment
+
+segment 122
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1635.155532
+	arc_iangle = 81.10318035
+	arc_fangle = 81.78643599
+	begin.x = 1182.819953
+	begin.z = 1748.037814
+	end.x = 1202.102199
+	end.z = 1750.938557
+end segment
+
+segment 123
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1723.127757
+	arc_iangle = 81.78643599
+	arc_fangle = 82.43480884
+	begin.x = 1202.102346
+	begin.z = 1750.937579
+	end.x = 1221.417010
+	end.z = 1753.614060
+end segment
+
+segment 124
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1821.104113
+	arc_iangle = 82.43480884
+	arc_fangle = 83.04829889
+	begin.x = 1221.417145
+	begin.z = 1753.613080
+	end.x = 1240.760121
+	end.z = 1756.076715
+end segment
+
+segment 125
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1930.893973
+	arc_iangle = 83.04829889
+	arc_fangle = 83.62690614
+	begin.x = 1240.760246
+	begin.z = 1756.075734
+	end.x = 1260.127813
+	end.z = 1758.338015
+end segment
+
+segment 126
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2054.771033
+	arc_iangle = 83.62690614
+	arc_fangle = 84.17063058
+	begin.x = 1260.127928
+	begin.z = 1758.337033
+	end.x = 1279.516733
+	end.z = 1760.409520
+end segment
+
+segment 127
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2195.632468
+	arc_iangle = 84.17063058
+	arc_fangle = 84.67947223
+	begin.x = 1279.516839
+	begin.z = 1760.408536
+	end.x = 1298.923871
+	end.z = 1762.302846
+end segment
+
+segment 128
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2357.228366
+	arc_iangle = 84.67947223
+	arc_fangle = 85.15343109
+	begin.x = 1298.923967
+	begin.z = 1762.301861
+	end.x = 1318.346541
+	end.z = 1764.029658
+end segment
+
+segment 129
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2544.500532
+	arc_iangle = 85.15343109
+	arc_fangle = 85.59250714
+	begin.x = 1318.346629
+	begin.z = 1764.028673
+	end.x = 1337.782361
+	end.z = 1765.601664
+end segment
+
+segment 130
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2764.096728
+	arc_iangle = 85.59250714
+	arc_fangle = 85.99670039
+	begin.x = 1337.782440
+	begin.z = 1765.600678
+	end.x = 1357.229228
+	end.z = 1767.030602
+end segment
+
+segment 131
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3025.176341
+	arc_iangle = 85.99670039
+	arc_fangle = 86.36601084
+	begin.x = 1357.229301
+	begin.z = 1767.029615
+	end.x = 1376.685305
+	end.z = 1768.328241
+end segment
+
+segment 132
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3340.720276
+	arc_iangle = 86.36601084
+	arc_fangle = 86.7004385
+	begin.x = 1376.685371
+	begin.z = 1768.327254
+	end.x = 1396.148989
+	end.z = 1769.506371
+end segment
+
+segment 133
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3729.75608
+	arc_iangle = 86.7004385
+	arc_fangle = 86.99998336
+	begin.x = 1396.149048
+	begin.z = 1769.505384
+	end.x = 1415.618897
+	end.z = 1770.576803
+end segment
+
+segment 134
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4221.342721
+	arc_iangle = 86.99998336
+	arc_fangle = 87.26464541
+	begin.x = 1415.618952
+	begin.z = 1770.575815
+	end.x = 1435.093845
+	end.z = 1771.551359
+end segment
+
+segment 135
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4862.184941
+	arc_iangle = 87.26464541
+	arc_fangle = 87.49442467
+	begin.x = 1435.093894
+	begin.z = 1771.550371
+	end.x = 1454.572820
+	end.z = 1772.441876
+end segment
+
+segment 136
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5732.424559
+	arc_iangle = 87.49442467
+	arc_fangle = 87.68932113
+	begin.x = 1454.572865
+	begin.z = 1772.440887
+	end.x = 1474.054964
+	end.z = 1773.260198
+end segment
+
+segment 137
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6982.086704
+	arc_iangle = 87.68932113
+	arc_fangle = 87.84933479
+	begin.x = 1474.055006
+	begin.z = 1773.259209
+	end.x = 1493.539552
+	end.z = 1774.018176
+end segment
+
+segment 138
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8928.486857
+	arc_iangle = 87.84933479
+	arc_fangle = 87.97446565
+	begin.x = 1493.539591
+	begin.z = 1774.017188
+	end.x = 1513.025968
+	end.z = 1774.727668
+end segment
+
+segment 139
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 12379.53728
+	arc_iangle = 87.97446565
+	arc_fangle = 88.06471371
+	begin.x = 1513.026004
+	begin.z = 1774.726679
+	end.x = 1532.513684
+	end.z = 1775.400533
+end segment
+
+segment 140
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 20179.24574
+	arc_iangle = 88.06471371
+	arc_fangle = 88.12007898
+	begin.x = 1532.513718
+	begin.z = 1775.399544
+	end.x = 1552.002240
+	end.z = 1776.048634
+end segment
+
+segment 141
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 54545.64678
+	arc_iangle = 88.12007898
+	arc_fangle = 88.14056144
+	begin.x = 1552.002273
+	begin.z = 1776.047646
+	end.x = 1571.491220
+	end.z = 1776.683836
+end segment
+
+segment 142
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 53494.16021
+	arc_iangle = 88.14056144
+	arc_fangle = 88.12342512
+	begin.x = 1571.491253
+	begin.z = 1776.682848
+	end.x = 1587.482065
+	end.z = 1777.204379
+end segment
+
+segment 143
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 15245.84269
+	arc_iangle = 88.12342512
+	arc_fangle = 88.06367355
+	begin.x = 1587.482098
+	begin.z = 1777.203388
+	end.x = 1603.372600
+	end.z = 1777.732321
+end segment
+
+segment 144
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8891.743116
+	arc_iangle = 88.06367355
+	arc_fangle = 87.96122311
+	begin.x = 1603.372633
+	begin.z = 1777.731334
+	end.x = 1619.262369
+	end.z = 1778.282759
+end segment
+
+segment 145
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6276.0407
+	arc_iangle = 87.96122311
+	arc_fangle = 87.8160738
+	begin.x = 1619.262403
+	begin.z = 1778.281773
+	end.x = 1635.150908
+	end.z = 1778.867530
+end segment
+
+segment 146
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4849.463901
+	arc_iangle = 87.8160738
+	arc_fangle = 87.62822561
+	begin.x = 1635.150945
+	begin.z = 1778.866543
+	end.x = 1651.037678
+	end.z = 1779.498469
+end segment
+
+segment 147
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3951.310423
+	arc_iangle = 87.62822561
+	arc_fangle = 87.39767855
+	begin.x = 1651.037717
+	begin.z = 1779.497482
+	end.x = 1666.922034
+	end.z = 1780.187409
+end segment
+
+segment 148
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3333.857492
+	arc_iangle = 87.39767855
+	arc_fangle = 87.12443262
+	begin.x = 1666.922077
+	begin.z = 1780.186422
+	end.x = 1682.803202
+	end.z = 1780.946176
+end segment
+
+segment 149
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2883.297916
+	arc_iangle = 87.12443262
+	arc_fangle = 86.80848782
+	begin.x = 1682.803250
+	begin.z = 1780.945190
+	end.x = 1698.680254
+	end.z = 1781.786588
+end segment
+
+segment 150
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2540.022462
+	arc_iangle = 86.80848782
+	arc_fangle = 86.44984415
+	begin.x = 1698.680306
+	begin.z = 1781.785602
+	end.x = 1714.552076
+	end.z = 1782.720452
+end segment
+
+segment 151
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2269.789226
+	arc_iangle = 86.44984415
+	arc_fangle = 86.0485016
+	begin.x = 1714.552134
+	begin.z = 1782.719466
+	end.x = 1730.417349
+	end.z = 1783.759557
+end segment
+
+segment 152
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2051.527063
+	arc_iangle = 86.0485016
+	arc_fangle = 85.60446018
+	begin.x = 1730.417413
+	begin.z = 1783.758572
+	end.x = 1746.274516
+	end.z = 1784.915677
+end segment
+
+segment 153
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1871.55862
+	arc_iangle = 85.60446018
+	arc_fangle = 85.11771988
+	begin.x = 1746.274587
+	begin.z = 1784.914692
+	end.x = 1762.121760
+	end.z = 1786.200557
+end segment
+
+segment 154
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1720.618817
+	arc_iangle = 85.11771988
+	arc_fangle = 84.58828072
+	begin.x = 1762.121840
+	begin.z = 1786.199573
+	end.x = 1777.956978
+	end.z = 1787.625916
+end segment
+
+segment 155
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1592.208401
+	arc_iangle = 84.58828072
+	arc_fangle = 84.01614268
+	begin.x = 1777.957067
+	begin.z = 1787.624932
+	end.x = 1793.777752
+	end.z = 1789.203430
+end segment
+
+segment 156
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1481.633543
+	arc_iangle = 84.01614268
+	arc_fangle = 83.40130577
+	begin.x = 1793.777850
+	begin.z = 1789.202447
+	end.x = 1809.581327
+	end.z = 1790.944732
+end segment
+
+segment 157
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1385.419644
+	arc_iangle = 83.40130577
+	arc_fangle = 82.74376998
+	begin.x = 1809.581435
+	begin.z = 1790.943750
+	end.x = 1825.364582
+	end.z = 1792.861397
+end segment
+
+segment 158
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1300.939596
+	arc_iangle = 82.74376998
+	arc_fangle = 82.04353533
+	begin.x = 1825.364701
+	begin.z = 1792.860417
+	end.x = 1841.124006
+	end.z = 1794.964934
+end segment
+
+segment 159
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1226.17025
+	arc_iangle = 82.04353533
+	arc_fangle = 81.3006018
+	begin.x = 1841.124137
+	begin.z = 1794.963956
+	end.x = 1856.855677
+	end.z = 1797.266772
+end segment
+
+segment 160
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1159.528285
+	arc_iangle = 81.3006018
+	arc_fangle = 80.5149694
+	begin.x = 1856.855820
+	begin.z = 1797.265795
+	end.x = 1872.555230
+	end.z = 1799.778245
+end segment
+
+segment 161
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1099.756848
+	arc_iangle = 80.5149694
+	arc_fangle = 79.68663812
+	begin.x = 1872.555386
+	begin.z = 1799.777270
+	end.x = 1888.217840
+	end.z = 1802.510580
+end segment
+
+segment 162
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1060.891596
+	arc_iangle = 79.68663812
+	arc_fangle = 79.32480576
+	begin.x = 1888.218010
+	begin.z = 1802.509607
+	end.x = 1894.805640
+	end.z = 1803.729872
+end segment
+
+segment 163
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1049.999999
+	arc_iangle = 79.32480576
+	arc_fangle = 8.815888234
+	begin.x = 1894.805654
+	begin.z = 1803.729799
+	end.x = 2737.897627
+	end.z = 2674.634679
+end segment
+
+segment 164
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1076.376447
+	arc_iangle = 8.815888234
+	arc_fangle = 7.969564447
+	begin.x = 2737.897627
+	begin.z = 2674.634679
+	end.x = 2740.218227
+	end.z = 2690.363571
+end segment
+
+segment 165
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1133.56725
+	arc_iangle = 7.969564447
+	arc_fangle = 7.165939438
+	begin.x = 2740.217251
+	begin.z = 2690.363715
+	end.x = 2742.311148
+	end.z = 2706.124404
+end segment
+
+segment 166
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1197.176636
+	arc_iangle = 7.165939438
+	arc_fangle = 6.405013303
+	begin.x = 2742.310169
+	begin.z = 2706.124534
+	end.x = 2744.188694
+	end.z = 2721.912355
+end segment
+
+segment 167
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1268.349223
+	arc_iangle = 6.405013303
+	arc_fangle = 5.686786039
+	begin.x = 2744.187713
+	begin.z = 2721.912471
+	end.x = 2745.862299
+	end.z = 2737.723237
+end segment
+
+segment 168
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1348.51918
+	arc_iangle = 5.686786039
+	arc_fangle = 5.011257649
+	begin.x = 2745.861317
+	begin.z = 2737.723341
+	end.x = 2747.343481
+	end.z = 2753.553316
+end segment
+
+segment 169
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1439.507743
+	arc_iangle = 5.011257649
+	arc_fangle = 4.378428131
+	begin.x = 2747.342498
+	begin.z = 2753.553408
+	end.x = 2748.643830
+	end.z = 2769.399285
+end segment
+
+segment 170
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1543.663253
+	arc_iangle = 4.378428131
+	arc_fangle = 3.788297486
+	begin.x = 2748.642846
+	begin.z = 2769.399366
+	end.x = 2749.774996
+	end.z = 2785.258239
+end segment
+
+segment 171
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1664.066715
+	arc_iangle = 3.788297486
+	arc_fangle = 3.240865713
+	begin.x = 2749.774011
+	begin.z = 2785.258309
+	end.x = 2750.748675
+	end.z = 2801.127650
+end segment
+
+segment 172
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1804.841712
+	arc_iangle = 3.240865713
+	arc_fangle = 2.736132813
+	begin.x = 2750.747690
+	begin.z = 2801.127710
+	end.x = 2751.576605
+	end.z = 2817.005340
+end segment
+
+segment 173
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1971.636151
+	arc_iangle = 2.736132813
+	arc_fangle = 2.274098786
+	begin.x = 2751.575619
+	begin.z = 2817.005391
+	end.x = 2752.270553
+	end.z = 2832.889457
+end segment
+
+segment 174
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2172.398334
+	arc_iangle = 2.274098786
+	arc_fangle = 1.854763631
+	begin.x = 2752.269567
+	begin.z = 2832.889500
+	end.x = 2752.842312
+	end.z = 2848.778449
+end segment
+
+segment 175
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2418.680926
+	arc_iangle = 1.854763631
+	arc_fangle = 1.478127349
+	begin.x = 2752.841325
+	begin.z = 2848.778484
+	end.x = 2753.303689
+	end.z = 2864.671035
+end segment
+
+segment 176
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2727.945314
+	arc_iangle = 1.478127349
+	arc_fangle = 1.14418994
+	begin.x = 2753.302703
+	begin.z = 2864.671063
+	end.x = 2753.666510
+	end.z = 2880.566182
+end segment
+
+segment 177
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3127.893037
+	arc_iangle = 1.14418994
+	arc_fangle = 0.8529514027
+	begin.x = 2753.665523
+	begin.z = 2880.566204
+	end.x = 2753.942608
+	end.z = 2896.463076
+end segment
+
+segment 178
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3665.262019
+	arc_iangle = 0.8529514027
+	arc_fangle = 0.6044117384
+	begin.x = 2753.941620
+	begin.z = 2896.463093
+	end.x = 2754.143820
+	end.z = 2912.361098
+end segment
+
+segment 179
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4425.570774
+	arc_iangle = 0.6044117384
+	arc_fangle = 0.3985709468
+	begin.x = 2754.142833
+	begin.z = 2912.361111
+	end.x = 2754.281993
+	end.z = 2928.259797
+end segment
+
+segment 180
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5583.86831
+	arc_iangle = 0.3985709468
+	arc_fangle = 0.2354290278
+	begin.x = 2754.281005
+	begin.z = 2928.259806
+	end.x = 2754.368971
+	end.z = 2944.158860
+end segment
+
+segment 181
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 7563.433665
+	arc_iangle = 0.2354290278
+	arc_fangle = 0.1149859815
+	begin.x = 2754.367984
+	begin.z = 2944.158866
+	end.x = 2754.416603
+	end.z = 2960.058092
+end segment
+
+segment 182
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 11717.44386
+	arc_iangle = 0.1149859815
+	arc_fangle = 0.03724180774
+	begin.x = 2754.415615
+	begin.z = 2960.058095
+	end.x = 2754.436737
+	end.z = 2975.957383
+end segment
+
+segment 183
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 25993.86972
+	arc_iangle = 0.03724180774
+	arc_fangle = 0.00219650662
+	begin.x = 2754.435749
+	begin.z = 2975.957385
+	end.x = 2754.441221
+	end.z = 2991.856687
+end segment
+
+segment 184
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 133027.451
+	arc_iangle = 0.00219650662
+	arc_fangle = -1.272221873e-14
+	begin.x = 2754.440234
+	begin.z = 2991.856687
+	end.x = 2754.440332
+	end.z = 2996.956464
+end segment
+
+segment 185
+	extended = 1
+	begin.x = 2754.440299
+	begin.z = 2996.956464
+	end.x = 2754.440299
+	end.z = 6353.915894
+end segment
+
+segment 186
+	extended = 1
+	begin.x = 3100.000000
+	begin.z = 5353.915894
+	end.x = 3100.000000
+	end.z = 6353.915894
+end segment
+
+segment 187
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 62833.27376
+	arc_iangle = 88.140694
+	arc_fangle = 88.12300381
+	begin.x = 1575.486680
+	begin.z = 1711.965844
+	end.x = 1594.876266
+	end.z = 1712.598273
+end segment
+
+segment 188
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 20944.42459
+	arc_iangle = 88.12300381
+	arc_fangle = 88.06993326
+	begin.x = 1594.876298
+	begin.z = 1712.597275
+	end.x = 1614.265490
+	end.z = 1713.241678
+end segment
+
+segment 189
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 12566.65475
+	arc_iangle = 88.06993326
+	arc_fangle = 87.98148233
+	begin.x = 1614.265523
+	begin.z = 1713.240680
+	end.x = 1633.653902
+	end.z = 1713.909027
+end segment
+
+segment 190
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8976.181966
+	arc_iangle = 87.98148233
+	arc_fangle = 87.85765104
+	begin.x = 1633.653936
+	begin.z = 1713.908030
+	end.x = 1653.041043
+	end.z = 1714.612293
+end segment
+
+segment 191
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6981.474863
+	arc_iangle = 87.85765104
+	arc_fangle = 87.69843937
+	begin.x = 1653.041079
+	begin.z = 1714.611295
+	end.x = 1672.426384
+	end.z = 1715.363443
+end segment
+
+segment 192
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5712.115797
+	arc_iangle = 87.69843937
+	arc_fangle = 87.50384734
+	begin.x = 1672.426422
+	begin.z = 1715.362445
+	end.x = 1691.809310
+	end.z = 1716.174441
+end segment
+
+segment 193
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4833.328751
+	arc_iangle = 87.50384734
+	arc_fangle = 87.27387493
+	begin.x = 1691.809351
+	begin.z = 1716.173444
+	end.x = 1711.189093
+	end.z = 1717.057248
+end segment
+
+segment 194
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4188.884917
+	arc_iangle = 87.27387493
+	arc_fangle = 87.00852215
+	begin.x = 1711.189139
+	begin.z = 1717.056251
+	end.x = 1730.564875
+	end.z = 1718.023816
+end segment
+
+segment 195
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3696.074927
+	arc_iangle = 87.00852215
+	arc_fangle = 86.70778901
+	begin.x = 1730.564925
+	begin.z = 1718.022819
+	end.x = 1749.935640
+	end.z = 1719.086089
+end segment
+
+segment 196
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3307.014408
+	arc_iangle = 86.70778901
+	arc_fangle = 86.37167549
+	begin.x = 1749.935695
+	begin.z = 1719.085092
+	end.x = 1769.300197
+	end.z = 1720.255997
+end segment
+
+segment 197
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2992.060655
+	arc_iangle = 86.37167549
+	arc_fangle = 86.0001816
+	begin.x = 1769.300257
+	begin.z = 1720.255001
+	end.x = 1788.657153
+	end.z = 1721.545460
+end segment
+
+segment 198
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2731.881468
+	arc_iangle = 86.0001816
+	arc_fangle = 85.59330735
+	begin.x = 1788.657219
+	begin.z = 1721.544463
+	end.x = 1808.004896
+	end.z = 1722.966373
+end segment
+
+segment 199
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2513.33095
+	arc_iangle = 85.59330735
+	arc_fangle = 85.15105272
+	begin.x = 1808.004969
+	begin.z = 1722.965378
+	end.x = 1827.341571
+	end.z = 1724.530614
+end segment
+
+segment 200
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2327.158287
+	arc_iangle = 85.15105272
+	arc_fangle = 84.67341772
+	begin.x = 1827.341652
+	begin.z = 1724.529619
+	end.x = 1846.665058
+	end.z = 1726.250028
+end segment
+
+segment 201
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2166.664612
+	arc_iangle = 84.67341772
+	arc_fangle = 84.16040236
+	begin.x = 1846.665147
+	begin.z = 1726.249033
+	end.x = 1865.972950
+	end.z = 1728.136427
+end segment
+
+segment 202
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2026.879798
+	arc_iangle = 84.16040236
+	arc_fangle = 83.61200662
+	begin.x = 1865.973047
+	begin.z = 1728.135433
+	end.x = 1885.262530
+	end.z = 1730.201582
+end segment
+
+segment 203
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1904.038598
+	arc_iangle = 83.61200662
+	arc_fangle = 83.02823051
+	begin.x = 1885.262636
+	begin.z = 1730.200590
+	end.x = 1904.530755
+	end.z = 1732.457215
+end segment
+
+segment 204
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1795.236393
+	arc_iangle = 83.02823051
+	arc_fangle = 82.40907403
+	begin.x = 1904.530871
+	begin.z = 1732.456223
+	end.x = 1923.774230
+	end.z = 1734.914987
+end segment
+
+segment 205
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1698.196588
+	arc_iangle = 82.40907403
+	arc_fangle = 81.75453719
+	begin.x = 1923.774356
+	begin.z = 1734.913997
+	end.x = 1942.989186
+	end.z = 1737.586494
+end segment
+
+segment 206
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1611.109583
+	arc_iangle = 81.75453719
+	arc_fangle = 81.06461997
+	begin.x = 1942.989323
+	begin.z = 1737.585505
+	end.x = 1962.171465
+	end.z = 1740.483251
+end segment
+
+segment 207
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1532.518872
+	arc_iangle = 81.06461997
+	arc_fangle = 80.33932238
+	begin.x = 1962.171614
+	begin.z = 1740.482264
+	end.x = 1981.316493
+	end.z = 1743.616682
+end segment
+
+segment 208
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1461.238924
+	arc_iangle = 80.33932238
+	arc_fangle = 79.57864442
+	begin.x = 1981.316654
+	begin.z = 1743.615697
+	end.x = 2000.419267
+	end.z = 1746.998105
+end segment
+
+segment 209
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1421.534123
+	arc_iangle = 79.57864442
+	arc_fangle = 79.42145343
+	begin.x = 2000.419441
+	begin.z = 1746.997122
+	end.x = 2004.254114
+	end.z = 1747.707834
+end segment
+
+segment 210
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1415.000001
+	arc_iangle = 79.42145343
+	arc_fangle = 8.719240567
+	begin.x = 2004.254116
+	begin.z = 1747.707826
+	end.x = 3143.130651
+	end.z = 2924.154955
+end segment
+
+segment 211
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1447.702507
+	arc_iangle = 8.719240567
+	arc_fangle = 7.95145006
+	begin.x = 3143.130651
+	begin.z = 2924.154955
+	end.x = 3145.942967
+	end.z = 2943.349779
+end segment
+
+segment 212
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1517.636343
+	arc_iangle = 7.95145006
+	arc_fangle = 7.219039923
+	begin.x = 3145.941979
+	begin.z = 2943.349924
+	end.x = 3148.502770
+	end.z = 2962.579933
+end segment
+
+segment 213
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1594.669689
+	arc_iangle = 7.219039923
+	arc_fangle = 6.522010157
+	begin.x = 3148.501781
+	begin.z = 2962.580065
+	end.x = 3150.822501
+	end.z = 2981.840533
+end segment
+
+segment 214
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1679.941442
+	arc_iangle = 6.522010157
+	arc_fangle = 5.86036076
+	begin.x = 3150.821510
+	begin.z = 2981.840652
+	end.x = 3152.913707
+	end.z = 3001.127294
+end segment
+
+segment 215
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1774.847861
+	arc_iangle = 5.86036076
+	arc_fangle = 5.234091734
+	begin.x = 3152.912715
+	begin.z = 3001.127401
+	end.x = 3154.788020
+	end.z = 3020.436350
+end segment
+
+segment 216
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1881.119615
+	arc_iangle = 5.234091734
+	arc_fangle = 4.643203078
+	begin.x = 3154.787026
+	begin.z = 3020.436447
+	end.x = 3156.457136
+	end.z = 3039.764235
+end segment
+
+segment 217
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2000.928284
+	arc_iangle = 4.643203078
+	arc_fangle = 4.087694792
+	begin.x = 3156.456141
+	begin.z = 3039.764321
+	end.x = 3157.932812
+	end.z = 3059.107860
+end segment
+
+segment 218
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2137.036309
+	arc_iangle = 4.087694792
+	arc_fangle = 3.567566876
+	begin.x = 3157.931817
+	begin.z = 3059.107936
+	end.x = 3159.226854
+	end.z = 3078.464494
+end segment
+
+segment 219
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2293.012624
+	arc_iangle = 3.567566876
+	arc_fangle = 3.082819331
+	begin.x = 3159.225858
+	begin.z = 3078.464560
+	end.x = 3160.351107
+	end.z = 3097.831738
+end segment
+
+segment 220
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2473.550144
+	arc_iangle = 3.082819331
+	arc_fangle = 2.633452155
+	begin.x = 3160.350110
+	begin.z = 3097.831796
+	end.x = 3161.317448
+	end.z = 3117.207512
+end segment
+
+segment 221
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2684.946059
+	arc_iangle = 2.633452155
+	arc_fangle = 2.21946535
+	begin.x = 3161.316451
+	begin.z = 3117.207561
+	end.x = 3162.137784
+	end.z = 3136.590022
+end segment
+
+segment 222
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2935.851423
+	arc_iangle = 2.21946535
+	arc_fangle = 1.840858915
+	begin.x = 3162.136786
+	begin.z = 3136.590065
+	end.x = 3162.824038
+	end.z = 3155.977750
+end segment
+
+segment 223
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3238.484354
+	arc_iangle = 1.840858915
+	arc_fangle = 1.49763285
+	begin.x = 3162.823041
+	begin.z = 3155.977785
+	end.x = 3163.388153
+	end.z = 3175.369421
+end segment
+
+segment 224
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3610.679831
+	arc_iangle = 1.49763285
+	arc_fangle = 1.189787155
+	begin.x = 3163.387155
+	begin.z = 3175.369450
+	end.x = 3163.842083
+	end.z = 3194.763989
+end segment
+
+segment 225
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4079.536516
+	arc_iangle = 1.189787155
+	arc_fangle = 0.9173218302
+	begin.x = 3163.841085
+	begin.z = 3194.764013
+	end.x = 3164.197789
+	end.z = 3214.160612
+end segment
+
+segment 226
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4688.328888
+	arc_iangle = 0.9173218302
+	arc_fangle = 0.6802368756
+	begin.x = 3164.196791
+	begin.z = 3214.160630
+	end.x = 3164.467243
+	end.z = 3233.558629
+end segment
+
+segment 227
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5510.693992
+	arc_iangle = 0.6802368756
+	arc_fangle = 0.4785322911
+	begin.x = 3164.466245
+	begin.z = 3233.558642
+	end.x = 3164.662416
+	end.z = 3252.957538
+end segment
+
+segment 228
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6682.924951
+	arc_iangle = 0.4785322911
+	arc_fangle = 0.3122080769
+	begin.x = 3164.661418
+	begin.z = 3252.957548
+	end.x = 3164.795286
+	end.z = 3272.356977
+end segment
+
+segment 229
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 8488.617765
+	arc_iangle = 0.3122080769
+	arc_fangle = 0.1812642327
+	begin.x = 3164.794288
+	begin.z = 3272.356984
+	end.x = 3164.877830
+	end.z = 3291.756697
+end segment
+
+segment 230
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 11631.3503
+	arc_iangle = 0.1812642327
+	arc_fangle = 0.0857007587
+	begin.x = 3164.876832
+	begin.z = 3291.756701
+	end.x = 3164.922028
+	end.z = 3311.156544
+end segment
+
+segment 231
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 18469.17441
+	arc_iangle = 0.0857007587
+	arc_fangle = 0.02551765484
+	begin.x = 3164.921030
+	begin.z = 3311.156546
+	end.x = 3164.939859
+	end.z = 3330.556433
+end segment
+
+segment 232
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 44814.90849
+	arc_iangle = 0.02551765484
+	arc_fangle = 0.000714921126
+	begin.x = 3164.938861
+	begin.z = 3330.556434
+	end.x = 3164.943302
+	end.z = 3349.956331
+end segment
+
+segment 233
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 56161.59855
+	arc_iangle = 0.000714921126
+	arc_fangle = 0.01479296884
+	begin.x = 3164.942303
+	begin.z = 3349.956331
+	end.x = 3164.944171
+	end.z = 3363.755701
+end segment
+
+segment 234
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 11537.58865
+	arc_iangle = 0.01479296884
+	arc_fangle = 0.07984369467
+	begin.x = 3164.943172
+	begin.z = 3363.755701
+	end.x = 3164.953990
+	end.z = 3376.854890
+end segment
+
+segment 235
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6422.786234
+	arc_iangle = 0.07984369467
+	arc_fangle = 0.1966977341
+	begin.x = 3164.953003
+	begin.z = 3376.854890
+	end.x = 3164.984615
+	end.z = 3389.954044
+end segment
+
+segment 236
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4450.019536
+	arc_iangle = 0.1966977341
+	arc_fangle = 0.3653550871
+	begin.x = 3164.983628
+	begin.z = 3389.954046
+	end.x = 3165.047877
+	end.z = 3403.053077
+end segment
+
+segment 237
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3404.364721
+	arc_iangle = 0.3653550871
+	arc_fangle = 0.5858157536
+	begin.x = 3165.046890
+	begin.z = 3403.053082
+	end.x = 3165.155619
+	end.z = 3416.151817
+end segment
+
+segment 238
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2756.620671
+	arc_iangle = 0.5858157536
+	arc_fangle = 0.8580797338
+	begin.x = 3165.154632
+	begin.z = 3416.151825
+	end.x = 3165.319682
+	end.z = 3429.249966
+end segment
+
+segment 239
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2315.965018
+	arc_iangle = 0.8580797338
+	arc_fangle = 1.182147028
+	begin.x = 3165.318695
+	begin.z = 3429.249979
+	end.x = 3165.551905
+	end.z = 3442.347079
+end segment
+
+segment 240
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1996.773626
+	arc_iangle = 1.182147028
+	arc_fangle = 1.558017635
+	begin.x = 3165.550919
+	begin.z = 3442.347096
+	end.x = 3165.864122
+	end.z = 3455.442522
+end segment
+
+segment 241
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1754.908305
+	arc_iangle = 1.558017635
+	arc_fangle = 1.985691556
+	begin.x = 3165.863135
+	begin.z = 3455.442545
+	end.x = 3166.268158
+	end.z = 3468.535446
+end segment
+
+segment 242
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1565.305841
+	arc_iangle = 1.985691556
+	arc_fangle = 2.46516879
+	begin.x = 3166.267172
+	begin.z = 3468.535476
+	end.x = 3166.775829
+	end.z = 3481.624752
+end segment
+
+segment 243
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1441.104297
+	arc_iangle = 2.46516879
+	arc_fangle = 2.775264024
+	begin.x = 3166.774843
+	begin.z = 3481.624790
+	end.x = 3167.131402
+	end.z = 3489.416146
+end segment
+
+segment 244
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1399.999999
+	arc_iangle = 2.775264024
+	arc_fangle = 24.96373521
+	begin.x = 3167.131193
+	begin.z = 3489.416156
+	end.x = 3296.284044
+	end.z = 4012.492530
+end segment
+
+segment 245
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1470.696595
+	arc_iangle = 24.96373521
+	arc_fangle = 25.47405699
+	begin.x = 3296.284044
+	begin.z = 4012.492530
+	end.x = 3301.865300
+	end.z = 4024.343156
+end segment
+
+segment 246
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1636.854965
+	arc_iangle = 25.47405699
+	arc_fangle = 25.93257564
+	begin.x = 3301.866193
+	begin.z = 4024.342736
+	end.x = 3307.547445
+	end.z = 4036.145758
+end segment
+
+segment 247
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1845.34111
+	arc_iangle = 25.93257564
+	arc_fangle = 26.33929096
+	begin.x = 3307.548334
+	begin.z = 4036.145330
+	end.x = 3313.318547
+	end.z = 4047.905126
+end segment
+
+segment 248
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2114.688949
+	arc_iangle = 26.33929096
+	arc_fangle = 26.69420298
+	begin.x = 3313.319433
+	begin.z = 4047.904691
+	end.x = 3319.167682
+	end.z = 4059.625882
+end segment
+
+segment 249
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2476.103499
+	arc_iangle = 26.69420298
+	arc_fangle = 26.99731168
+	begin.x = 3319.168565
+	begin.z = 4059.625441
+	end.x = 3325.084026
+	end.z = 4071.312862
+end segment
+
+segment 250
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2986.519799
+	arc_iangle = 26.99731168
+	arc_fangle = 27.24861707
+	begin.x = 3325.084906
+	begin.z = 4071.312416
+	end.x = 3331.056846
+	end.z = 4082.971084
+end segment
+
+segment 251
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3762.008587
+	arc_iangle = 27.24861707
+	arc_fangle = 27.44811914
+	begin.x = 3331.057724
+	begin.z = 4082.970634
+	end.x = 3337.075485
+	end.z = 4094.605721
+end segment
+
+segment 252
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5081.481478
+	arc_iangle = 27.44811914
+	arc_fangle = 27.5958179
+	begin.x = 3337.076361
+	begin.z = 4094.605268
+	end.x = 3343.129349
+	end.z = 4106.222072
+end segment
+
+segment 253
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 7826.529205
+	arc_iangle = 27.5958179
+	arc_fangle = 27.69171335
+	begin.x = 3343.130224
+	begin.z = 4106.221616
+	end.x = 3349.207893
+	end.z = 4117.825527
+end segment
+
+segment 254
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 17021.82361
+	arc_iangle = 27.69171335
+	arc_fangle = 27.73580548
+	begin.x = 3349.208767
+	begin.z = 4117.825070
+	end.x = 3355.300608
+	end.z = 4129.421549
+end segment
+
+segment 255
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 97329.91447
+	arc_iangle = 27.73580548
+	arc_fangle = 27.7280943
+	begin.x = 3355.301482
+	begin.z = 4129.421090
+	end.x = 3361.397004
+	end.z = 4141.015636
+end segment
+
+segment 256
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 12610.85271
+	arc_iangle = 27.7280943
+	arc_fangle = 27.66857981
+	begin.x = 3361.397878
+	begin.z = 4141.015176
+	end.x = 3367.486597
+	end.z = 4152.613295
+end segment
+
+segment 257
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 6742.214324
+	arc_iangle = 27.66857981
+	arc_fangle = 27.557262
+	begin.x = 3367.487471
+	begin.z = 4152.612836
+	end.x = 3373.558892
+	end.z = 4164.220018
+end segment
+
+segment 258
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 4601.050502
+	arc_iangle = 27.557262
+	arc_fangle = 27.39414088
+	begin.x = 3373.559767
+	begin.z = 4164.219561
+	end.x = 3379.603371
+	end.z = 4175.841248
+end segment
+
+segment 259
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3492.057649
+	arc_iangle = 27.39414088
+	arc_fangle = 27.17921645
+	begin.x = 3379.604246
+	begin.z = 4175.840792
+	end.x = 3385.609476
+	end.z = 4187.482351
+end segment
+
+segment 260
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2813.837409
+	arc_iangle = 27.17921645
+	arc_fangle = 26.9124887
+	begin.x = 3385.610353
+	begin.z = 4187.481899
+	end.x = 3391.566596
+	end.z = 4199.148592
+end segment
+
+segment 261
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2356.217668
+	arc_iangle = 26.9124887
+	arc_fangle = 26.59395764
+	begin.x = 3391.567474
+	begin.z = 4199.148144
+	end.x = 3397.464052
+	end.z = 4210.845101
+end segment
+
+segment 262
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2026.623953
+	arc_iangle = 26.59395764
+	arc_fangle = 26.22362326
+	begin.x = 3397.464933
+	begin.z = 4210.844657
+	end.x = 3403.291085
+	end.z = 4222.576844
+end segment
+
+segment 263
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1777.923496
+	arc_iangle = 26.22362326
+	arc_fangle = 25.80148557
+	begin.x = 3403.291969
+	begin.z = 4222.576405
+	end.x = 3409.036844
+	end.z = 4234.348598
+end segment
+
+segment 264
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1583.590598
+	arc_iangle = 25.80148557
+	arc_fangle = 25.32754457
+	begin.x = 3409.037731
+	begin.z = 4234.348165
+	end.x = 3414.690373
+	end.z = 4246.164913
+end segment
+
+segment 265
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1448.804738
+	arc_iangle = 25.32754457
+	arc_fangle = 24.96373521
+	begin.x = 3414.691263
+	begin.z = 4246.164487
+	end.x = 3418.600285
+	end.z = 4254.492082
+end segment
+
+segment 266
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1399.999999
+	arc_iangle = 24.96373521
+	arc_fangle = 2.775264024
+	begin.x = 3418.600595
+	begin.z = 4254.491937
+	end.x = 3547.753446
+	end.z = 4777.568312
+end segment
+
+segment 267
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1470.696595
+	arc_iangle = 2.775264024
+	arc_fangle = 2.264942236
+	begin.x = 3547.753446
+	begin.z = 4777.568312
+	end.x = 3548.329414
+	end.z = 4790.654794
+end segment
+
+segment 268
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1636.854965
+	arc_iangle = 2.264942236
+	arc_fangle = 1.806423595
+	begin.x = 3548.328428
+	begin.z = 4790.654837
+	end.x = 3548.793735
+	end.z = 4803.745729
+end segment
+
+segment 269
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 1845.34111
+	arc_iangle = 1.806423595
+	arc_fangle = 1.399708266
+	begin.x = 3548.792749
+	begin.z = 4803.745764
+	end.x = 3549.159200
+	end.z = 4816.839803
+end segment
+
+segment 270
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2114.688949
+	arc_iangle = 1.399708266
+	arc_fangle = 1.044796251
+	begin.x = 3549.158213
+	begin.z = 4816.839831
+	end.x = 3549.437628
+	end.z = 4829.936023
+end segment
+
+segment 271
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2476.103499
+	arc_iangle = 1.044796251
+	arc_fangle = 0.7416875501
+	begin.x = 3549.436641
+	begin.z = 4829.936044
+	end.x = 3549.640849
+	end.z = 4843.033631
+end segment
+
+segment 272
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 2986.519799
+	arc_iangle = 0.7416875501
+	arc_fangle = 0.4903821625
+	begin.x = 3549.639863
+	begin.z = 4843.033646
+	end.x = 3549.780700
+	end.z = 4856.132072
+end segment
+
+segment 273
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 3762.008587
+	arc_iangle = 0.4903821625
+	arc_fangle = 0.2908800885
+	begin.x = 3549.779713
+	begin.z = 4856.132083
+	end.x = 3549.869020
+	end.z = 4869.230965
+end segment
+
+segment 274
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 5081.481478
+	arc_iangle = 0.2908800885
+	arc_fangle = 0.143181328
+	begin.x = 3549.868033
+	begin.z = 4869.230972
+	end.x = 3549.917652
+	end.z = 4882.330068
+end segment
+
+segment 275
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 7826.529205
+	arc_iangle = 0.143181328
+	arc_fangle = 0.0472858811
+	begin.x = 3549.916665
+	begin.z = 4882.330072
+	end.x = 3549.938437
+	end.z = 4895.429246
+end segment
+
+segment 276
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 17021.82361
+	arc_iangle = 0.0472858811
+	arc_fangle = 0.003193747787
+	begin.x = 3549.937451
+	begin.z = 4895.429248
+	end.x = 3549.943221
+	end.z = 4908.528440
+end segment
+
+segment 277
+	extended = 1
+	position_taper = TAPER_ARC
+	arc_type = ARC_FREE
+	arc_radius = 82518.84058
+	arc_iangle = 0.003193747787
+	arc_fangle = -3.180554681e-15
+	begin.x = 3549.942234
+	begin.z = 4908.528440
+	end.x = 3549.942362
+	end.z = 4913.128157
+end segment
+
+segment 278
+	extended = 1
+	begin.x = 3549.942320
+	begin.z = 4913.128157
+	end.x = 3549.942320
+	end.z = 6353.915894
+end segment
+
+segment 279
+	extended = 1
+	begin.x = 3165.000000
+	begin.z = 5353.915894
+	end.x = 3165.000000
+	end.z = 6353.915894
+end segment
+
+pathway 1
+	1
+	2
+	3
+	4
+	5
+	6
+	7
+	8
+	9
+	10
+	11
+	12
+	13
+	14
+	15
+	16
+	17
+	18
+	19
+	20
+	21
+	22
+	23
+	24
+	25
+	26
+	27
+	28
+	29
+	30
+	31
+	32
+	33
+	34
+	35
+	36
+	37
+	38
+	39
+	40
+	41
+	42
+	43
+	44
+	45
+	46
+	47
+	48
+	49
+	50
+	51
+	52
+	53
+	54
+	55
+	56
+	57
+	58
+	59
+	60
+	61
+	62
+	63
+	64
+	65
+	66
+	67
+	68
+	69
+	70
+	71
+	72
+	73
+	74
+	75
+	76
+	77
+	78
+	79
+	80
+	81
+	82
+	83
+	84
+	85
+	86
+	87
+	88
+	89
+	90
+	91
+	92
+	93
+	94
+	95
+end pathway
+
+pathway 2
+	96
+	97
+	98
+	99
+	100
+	101
+	102
+	103
+	104
+	105
+	106
+	107
+	108
+	109
+	110
+	111
+	112
+	113
+	114
+	115
+	116
+	117
+	118
+	119
+	120
+	121
+	122
+	123
+	124
+	125
+	126
+	127
+	128
+	129
+	130
+	131
+	132
+	133
+	134
+	135
+	136
+	137
+	138
+	139
+	140
+	141
+	142
+	143
+	144
+	145
+	146
+	147
+	148
+	149
+	150
+	151
+	152
+	153
+	154
+	155
+	156
+	157
+	158
+	159
+	160
+	161
+	162
+	163
+	164
+	165
+	166
+	167
+	168
+	169
+	170
+	171
+	172
+	173
+	174
+	175
+	176
+	177
+	178
+	179
+	180
+	181
+	182
+	183
+	184
+	185
+end pathway
+
+pathway 3
+	186
+end pathway
+
+pathway 4
+	187
+	188
+	189
+	190
+	191
+	192
+	193
+	194
+	195
+	196
+	197
+	198
+	199
+	200
+	201
+	202
+	203
+	204
+	205
+	206
+	207
+	208
+	209
+	210
+	211
+	212
+	213
+	214
+	215
+	216
+	217
+	218
+	219
+	220
+	221
+	222
+	223
+	224
+	225
+	226
+	227
+	228
+	229
+	230
+	231
+	232
+	233
+	234
+	235
+	236
+	237
+	238
+	239
+	240
+	241
+	242
+	243
+	244
+	245
+	246
+	247
+	248
+	249
+	250
+	251
+	252
+	253
+	254
+	255
+	256
+	257
+	258
+	259
+	260
+	261
+	262
+	263
+	264
+	265
+	266
+	267
+	268
+	269
+	270
+	271
+	272
+	273
+	274
+	275
+	276
+	277
+	278
+end pathway
+
+pathway 5
+	279
+end pathway
+
+
+monitor 1
+	pathway = 1
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_1
+end monitor
+
+monitor 2
+	pathway = 1
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_1
+end monitor
+
+monitor 3
+	pathway = 2
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_2
+end monitor
+
+monitor 4
+	pathway = 2
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_2
+end monitor
+
+monitor 5
+	pathway = 3
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_3
+end monitor
+
+monitor 6
+	pathway = 3
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_3
+end monitor
+
+monitor 7
+	pathway = 4
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_4
+end monitor
+
+monitor 8
+	pathway = 4
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_4
+end monitor
+
+monitor 9
+	pathway = 5
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_5
+end monitor
+
+monitor 10
+	pathway = 5
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_5
+end monitor
+
+
+launch_field 1
+	launch_pathway = 1
+	launch_type = LAUNCH_FILE
+	launch_tilt = 1
+	launch_normalization = 2
+	launch_align_file = 1
+	launch_position = 0.000000
+	launch_position_y = 0
+	launch_file = $Launch_filename_1
+end launch_field
+

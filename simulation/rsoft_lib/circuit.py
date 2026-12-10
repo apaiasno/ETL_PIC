@@ -786,7 +786,7 @@ class Circuit:
         return dict(segments=numbers, n_lines=sum(p["kind"] == "line" for p in prims), n_arcs=sum(p["kind"] == "arc" for p in prims),
                     n_tapers=n_tapers, max_gap=gap, max_deviation=float(max(p["deviation"] for p in prims)), max_width_error=float(werr))
 
-    def add_pathway(self, numbers, launch=False):
+    def add_pathway(self, numbers, launch=False, allow_long=False):
         ''' Add a pathway through the given segments, in order.
 
         Parameters
@@ -795,6 +795,8 @@ class Circuit:
             Segment numbers, in route order
         launch : bool
             Put a launch field at its start
+        allow_long : bool
+            Accept more than MAX_PATHWAY_SEGMENTS segments, with a warning (RSoft may then reject the file)
 
         Returns
         -------
@@ -804,9 +806,17 @@ class Circuit:
         Raises
         ------
         ValueError
-            More than MAX_PATHWAY_SEGMENTS segments (RSoft's limit: "Maximum pathway length exceeded")
+            More than MAX_PATHWAY_SEGMENTS segments and allow_long=False (RSoft's limit: "Maximum pathway length exceeded")
+
+        Warns
+        -----
+        UserWarning
+            More than MAX_PATHWAY_SEGMENTS segments and allow_long=True
         '''
-        if len(numbers) > MAX_PATHWAY_SEGMENTS:
+        if len(numbers) > MAX_PATHWAY_SEGMENTS and allow_long:
+            warnings.warn(f"The pathway has {len(numbers)} segments; RSoft has accepted at most {MAX_PATHWAY_SEGMENTS} in a pathway, "
+                          f"so it may reject the file")
+        elif len(numbers) > MAX_PATHWAY_SEGMENTS:
             raise ValueError(f"The pathway has {len(numbers)} segments, but RSoft accepts at most {MAX_PATHWAY_SEGMENTS} in a pathway "
                              f"('Maximum pathway length exceeded'). A larger tol in add_path gives fewer arcs.")
         seg = [self.segments[n - 1] for n in numbers]
@@ -994,7 +1004,10 @@ class Circuit:
     def export(self, ind_path, gds_path=None, layer=1, resolution=0.001, **write_options):
         ''' Write the .ind file and export it to GDS with RSoft's ind2gds.
 
-        RSoft converts every object to polygons; by default it clips the export to the simulation domain.
+        RSoft converts every object to polygons; by default it clips the export to the simulation domain. If RSoft's parser
+        rejects the .ind file and a pathway has more than MAX_PATHWAY_SEGMENTS segments (RSoft's limit), the .ind file is
+        deleted and the GDS is written with write_gds instead (the library's own writer, from the circuit's geometry), since
+        ind2gds would read the same rejected file; a warning says so. Any other rejection is raised.
 
         Parameters
         ----------
@@ -1003,23 +1016,145 @@ class Circuit:
         gds_path : str, Path or None
             GDS file (None: next to the .ind file, same name)
         layer : int
-            GDS layer that RSoft's layer 0 is mapped to
+            GDS layer (that RSoft's layer 0 is mapped to)
         resolution : float or None
-            Largest distance between a polygon edge and the true curve, in um (None: the CAD preference)
+            Largest distance between a polygon edge and the true curve, in um (None: the CAD preference; 1 nm for write_gds)
         **write_options
             Passed to write
 
         Returns
         -------
         info : dict
-            The info of write, plus gds (the GDS path)
+            The info of write, plus gds (the GDS path) and ind (the .ind path); if the .ind file was rejected for its
+            pathway length: ind None, gds, gds_writer "rsoft_lib" and long_pathways (the pathway numbers over the limit)
+
+        Raises
+        ------
+        RuntimeError
+            RSoft rejected the .ind file for another reason, or ind2gds produced no file
+
+        Warns
+        -----
+        UserWarning
+            The .ind file was rejected for its pathway length and only the GDS was written
         '''
-        info = self.write(ind_path, **write_options)
+        gds_path = Path(gds_path) if gds_path else Path(ind_path).with_suffix(".gds")
+        try:
+            info = self.write(ind_path, **write_options)
+        except RuntimeError:
+            long = [p.number for p in self.pathways if len(p.segments) > MAX_PATHWAY_SEGMENTS]
+            if not long:
+                raise
+            Path(ind_path).unlink(missing_ok=True)
+            self.write_gds(gds_path, layer=layer, resolution=resolution or 0.001)
+            warnings.warn(f"RSoft rejected {Path(ind_path).name}: pathway(s) {long} have more than {MAX_PATHWAY_SEGMENTS} segments. "
+                          f"The .ind file was deleted and only the GDS was written, with rsoft_lib's own GDS writer.")
+            return dict(ind=None, gds=str(gds_path), gds_writer="rsoft_lib", long_pathways=long)
+        info["ind"] = str(ind_path)
         info["gds"] = str(ind2gds(ind_path, gds_path, layer=layer, resolution=resolution))
         return info
 
+    def write_gds(self, gds_path, layer=1, resolution=0.001, cell_name="CIRCUIT", max_chord_turn=None):
+        ''' Write the circuit's waveguides to GDS with rsoft_lib's own writer (save_gds), without RSoft.
+
+        Segments that join end to end (along each pathway first, then any left over) are written as one waveguide outline,
+        so that a run of short arc segments becomes one smooth polygon edge; a step between segments (a bend offset) starts
+        a new outline. Every segment is written once. Arcs are sampled so that the polygon stays within `resolution` of the
+        true curve and no chord turns by more than max_chord_turn, with at least one point at every segment boundary; user
+        tapers with 64 points.
+
+        Parameters
+        ----------
+        gds_path : str or Path
+            GDS file to write
+        layer : int
+            GDS layer
+        resolution : float
+            Largest distance between a polygon edge and the true arc, in um
+        cell_name : str
+            Name of the GDS cell
+        max_chord_turn : float or None
+            Largest turn covered by one chord of an arc, in degrees (None: set by resolution alone)
+
+        Returns
+        -------
+        info : dict
+            n_outlines (waveguide outlines written); max_chord_turn_deg (the largest turn covered by one chord of an arc, in
+            degrees; 0 without arcs); max_chord_sagitta (the largest gap between an exact chord and its arc edge, in um);
+            max_grid_rounding (the largest distance by which the 1 nm GDS grid moved a vertex, in um); max_chord_deviation
+            (their sum: an upper bound on the distance between the written outline of an arc and the true arc edge, in um)
+        '''
+        from .gds import save_gds
+        tol = 1e-4
+        order = [n for p in self.pathways for n in p.segments] + [s.number for s in self.segments]
+        done, chains = set(), []
+        for n in order:
+            if n in done:
+                continue
+            done.add(n)
+            s = self.segment(n)
+            ends = (np.array(s.A), np.array(s.B))
+            chain = chains[-1] if chains else None
+            if chain is not None and chain["open"]:
+                last = chain["end"]
+                d = [np.hypot(*(e - last)) for e in ends]
+                if min(d) < tol:
+                    chain["segs"].append((n, d[1] < d[0]))                  # reversed if its B end joins the chain
+                    chain["end"] = ends[0] if d[1] < d[0] else ends[1]
+                    continue
+                if len(chain["segs"]) == 1:                                  # the chain's first segment may run the other way
+                    first = self.segment(chain["segs"][0][0])
+                    other = np.array(first.A)
+                    d = [np.hypot(*(e - other)) for e in ends]
+                    if min(d) < tol:
+                        chain["segs"][0] = (chain["segs"][0][0], True)
+                        chain["segs"].append((n, d[1] < d[0]))
+                        chain["end"] = ends[0] if d[1] < d[0] else ends[1]
+                        continue
+            chains.append(dict(segs=[(n, False)], end=ends[1], open=True))
+        xs, zs, ps, ws = [], [], [], []
+        stats = dict(turn=0.0, sagitta=0.0)
+        for chain in chains:
+            X, Z, P, W = [], [], [], []
+            for n, rev in chain["segs"]:
+                s = self.segment(n)
+                if s.kind == "arc":
+                    if s.get("free"):
+                        radius, turn = s.free[0], np.radians(abs(s.free[2] - s.free[1]))
+                    else:
+                        A, B = np.array(s.A), np.array(s.B)
+                        radius = abs(((B - A) ** 2).sum() / (2 * (B[0] - A[0])))
+                        turn = self.path_length([n]) / radius
+                    step = np.sqrt(8 * resolution / radius)                    # angle per chord within the resolution
+                    if max_chord_turn:
+                        step = min(step, np.radians(max_chord_turn))
+                    m = max(int(np.ceil(turn / step)), 1) + 1
+                    chord_turn = turn / (m - 1)
+                    outer = radius + max(s.wa, s.wb) / 2                       # the outer edge has the largest chord gap
+                    stats["turn"] = max(stats["turn"], np.degrees(chord_turn))
+                    stats["sagitta"] = max(stats["sagitta"], outer * (1 - np.cos(chord_turn / 2)))
+                else:
+                    m = 64 if s.taper is not None else 2
+                pts, w, _ = self._outline(s, m)
+                if rev:
+                    pts, w = pts[::-1], w[::-1]
+                tangent = np.diff(pts, axis=0)
+                heading = np.arctan2(tangent[:, 0], tangent[:, 1])
+                phi = np.r_[heading[0], (heading[:-1] + heading[1:]) / 2, heading[-1]] if m > 2 else np.r_[heading, heading]
+                if s.kind == "arc":                                          # exact tangents of the arc
+                    if s.get("free"):
+                        h = np.radians(np.linspace(s.free[1], s.free[2], m))
+                        phi = h[::-1] if rev else h
+                start = 1 if X else 0                                       # the joint point is shared with the previous segment
+                X += list(pts[start:, 0]); Z += list(pts[start:, 1]); P += list(phi[start:]); W += list(w[start:])
+            xs.append(np.array(X)); zs.append(np.array(Z)); ps.append(np.array(P)); ws.append(np.array(W))
+        written = save_gds(gds_path, xs, zs, ps, ws, layer=layer, cell_name=cell_name)
+        rounding = written["max_rounding"]
+        return dict(n_outlines=len(chains), max_chord_turn_deg=float(stats["turn"]), max_chord_sagitta=float(stats["sagitta"]),
+                    max_grid_rounding=float(rounding), max_chord_deviation=float(stats["sagitta"] + rounding) if stats["turn"] else 0.0)
+
     def plot(self, equal=False, xlim=None, ylim=None, labels=None, legend=True, domain=True, padding=None, pml_width=None,
-             figsize=None):
+             figsize=None, notes=None):
         ''' Draw the circuit (x across, z up).
 
         Each pathway in its own colour; segments shared by pathways, or in none, gray.
@@ -1041,6 +1176,9 @@ class Circuit:
             Domain padding and PML width, in um (None: the values of the last write / export of this circuit, else 20 and 5)
         figsize : tuple of float or None
             Figure size in inches (None: (7, 8), or (5, 9) with equal=True)
+        notes : list or None
+            Annotations: (x, z, text) or (x, z, text, (dx, dy)). Each point (x, z), in um, is marked with its number, and
+            the numbered texts are listed beside the plot; a negative dx puts the number on the left of its point
         '''
         import matplotlib.pyplot as plt
         from matplotlib.colors import to_rgb
@@ -1097,6 +1235,27 @@ class Circuit:
             ax.set_ylim(*ylim)
         ax.set_xlabel("x (um)")
         ax.set_ylabel("z (um)")
+        if notes:                                                        # numbered points, and their descriptions beside the plot
+            lines = []
+            for k, note in enumerate(notes, start=1):
+                x_note, z_note, text = note[:3]
+                side = -1 if len(note) > 3 and note[3][0] < 0 else 1
+                ax.plot([x_note], [z_note], "o", color="0.15", ms=3, zorder=6)
+                ax.annotate(str(k), xy=(x_note, z_note), xytext=(5 * side, 4), textcoords="offset points", fontsize=8,
+                            ha="left" if side > 0 else "right", va="bottom", zorder=6,
+                            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="0.5", lw=0.5))
+                lines.append(f"{k:>2}  " + str(text).replace("\n", "\n     "))
+            fig.subplots_adjust(right=0.62)
+            block = ax.text(1.03, 1.0, "\n".join(lines), transform=ax.transAxes, va="top", ha="left", fontsize=8, family="monospace",
+                            bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="0.7"))
+            fig.canvas.draw()                                            # widen the figure if the list does not fit, keeping the plot's size
+            overflow = block.get_window_extent(fig.canvas.get_renderer()).x1 - fig.bbox.width + 10
+            if overflow > 0:
+                w, h = fig.get_size_inches()
+                extra = overflow / fig.dpi
+                left_in, right_in = fig.subplotpars.left * w, fig.subplotpars.right * w
+                fig.set_size_inches(w + extra, h)
+                fig.subplots_adjust(left=left_in / (w + extra), right=right_in / (w + extra))
         ax.set_title(f"{len(self.segments)} segments, {len(self.pathways)} pathways")
         plt.show()
 
@@ -1286,7 +1445,7 @@ class Circuit:
         return dict(segments=numbers, z_end=float(z + z_length), x_end=float(x + s * offset), z_length=float(z_length),
                     theta_deg=float(np.degrees(theta)), path_length=float(arc_length))
 
-    def add_route(self, x, z, heading, pieces, offset_wavelength=None, width=None):
+    def add_route(self, x, z, heading, pieces, offset_wavelength=None, width=None, max_turn=None, offset_style="concentric"):
         ''' Guide built piece by piece from a start point and heading.
 
         Pieces join smoothly along a continuous nominal path. Straights and tapers lie on that path; arcs are free arcs.
@@ -1311,8 +1470,17 @@ class Circuit:
             ("arc", radius, turn) an arc at the current width, turn in degrees (positive toward +x)
         offset_wavelength : float or None
             Wavelength of the bend-to-straight offsets, in um (None: no offsets)
+        offset_style : str
+            How the offsets are drawn (the steps at the joints are the same either way). "concentric": every arc is drawn on the
+            circle concentric with its nominal arc, its offset closer to the centre (drawn radius R - offset), and the guide
+            follows the nominal path elsewhere. "shift": every arc keeps its radius R; it starts its offset to the side of where
+            the guide before it ends (toward its centre), and the guide after it starts its offset to the side again (away from
+            the centre), so each arc moves the rest of the route by up to two offsets from the nominal path
         width : float or None
             Width at the start, in um (None: the circuit's width)
+        max_turn : float or None
+            Split every arc into equal arc segments that each turn by at most this many degrees (None: one segment per
+            arc); the curve is the same, only the number of segments changes
 
         Returns
         -------
@@ -1356,11 +1524,25 @@ class Circuit:
                 t1 = np.radians(phi1)
                 if offset_wavelength is not None and R not in offsets:
                     offsets[R] = abs(straight_offset(R, offset_wavelength))
-                r = R - offsets.get(R, 0.0)                                              # the guide's radius: closer to the center
-                begin = (center[0] - sign * r * np.cos(t), center[1] + sign * r * np.sin(t))
-                n, _ = self.free_arc(begin, r, phi, phi1, width=w, extended=True)
-                numbers.append(n)
+                delta = offsets.get(R, 0.0)
+                if offset_style == "shift":                                              # radius R, the start moved toward the center
+                    inward = (sign * np.cos(t), -sign * np.sin(t))
+                    begin = (px + delta * inward[0], pz + delta * inward[1])
+                    center = (begin[0] + sign * R * np.cos(t), begin[1] - sign * R * np.sin(t))
+                    r = R
+                elif offset_style == "concentric":
+                    r = R - delta                                                        # the guide's radius: closer to the center
+                    begin = (center[0] - sign * r * np.cos(t), center[1] + sign * r * np.sin(t))
+                else:
+                    raise ValueError('offset_style is "concentric" or "shift"')
+                parts = 1 if not max_turn else max(int(np.ceil(abs(turn) / max_turn - 1e-9)), 1)
+                for j in range(parts):                                                   # equal sub-arcs of the same circle
+                    h0, h1 = phi + turn * j / parts, phi + turn * (j + 1) / parts
+                    n, begin = self.free_arc(begin, r, h0, h1, width=w, extended=True)
+                    numbers.append(n)
                 px, pz, phi = center[0] - sign * R * np.cos(t1), center[1] + sign * R * np.sin(t1), phi1
+                if offset_style == "shift":                                              # the next piece starts away from the center
+                    px, pz = px - delta * sign * np.cos(t1), pz + delta * sign * np.sin(t1)
                 path_length += R * abs(np.radians(turn))
                 arc_length += R * abs(np.radians(turn))
             else:
@@ -1795,7 +1977,8 @@ def read_ind(ind_path, width=None, height=None):
     -------
     circuit : Circuit
         The segments and pathways; circuit.source_segments maps each segment number of the file to the circuit's
-        segment numbers
+        segment numbers, and circuit.circuit_references lists the circuit references that were not read, as
+        (object number, file)
 
     Raises
     ------
@@ -1922,6 +2105,7 @@ def read_ind(ind_path, width=None, height=None):
             warnings.warn(f"{Path(ind_path).name}: pathway {k} has no segments"
                           + (" (its guide may be drawn by a circuit reference)" if references else ""))
     c.source_segments = mapping
+    c.circuit_references = references
     return c
 
 
