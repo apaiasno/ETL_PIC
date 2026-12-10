@@ -58,6 +58,11 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
     plot : bool or str
         True: draw one outline per path (however many polygons it takes), x across and z up, with the pathways numbered as
         gds_to_ind numbers them; "equal": the same with equal axes (to scale)
+
+    Returns
+    -------
+    info : dict
+        max_rounding: the largest distance by which the 1 nm GDS grid moved a vertex from its exact position, in um
     '''
     def rec(rtype, dtype, data=b""):
         data += b"\x00" * (len(data) % 2)
@@ -78,6 +83,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
            rec(0x02, 0x06, b"LIB"), rec(0x03, 0x05, real8(1e-3) + real8(1e-9)),
            rec(0x05, 0x02, bytes(24)), rec(0x06, 0x06, cell_name.encode())]
     step = 4000                                     # keep each polygon under GDSII's 8191-point limit
+    rounding = 0.0
     for k, (px, pz, pphi, w) in enumerate(paths):
         nx_, nz_ = np.cos(pphi), -np.sin(pphi)      # normal to the path
         left = np.column_stack([px + w / 2 * nx_, pz + w / 2 * nz_])
@@ -86,6 +92,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
             j = min(i + step, len(px) - 1)
             poly = np.vstack([left[i:j + 1], right[i:j + 1][::-1], left[i:i + 1]])
             pts = np.round(poly * 1000).astype(">i4")   # um -> nm
+            rounding = max(rounding, float(np.hypot(*(pts / 1000 - poly).T).max()))     # how far the 1 nm grid moved a vertex
             out += [rec(0x08, 0x00), rec(0x0D, 0x02, struct.pack(">h", layer)),
                     rec(0x0E, 0x02, struct.pack(">h", 0)), rec(0x10, 0x03, pts.tobytes()),
                     rec(0x2B, 0x02, struct.pack(">h", 1)), rec(0x2C, 0x06, str(k).encode()),
@@ -93,6 +100,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
     out += [rec(0x07, 0x00), rec(0x04, 0x00)]
     with open(filename, "wb") as f:
         f.write(b"".join(out))
+    result = dict(max_rounding=rounding)
     if plot:
         import matplotlib.pyplot as plt
         colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
@@ -119,6 +127,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
 # --------------------------------------------------------------------------- #
 # GDS input
 # --------------------------------------------------------------------------- #
+    return result
 
 
 def read_gds_shapes(gds_path):

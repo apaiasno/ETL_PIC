@@ -300,7 +300,40 @@ def sidestep_straight(radius, offset, angle_deg, junction_offset=0.0, start_angl
     return (offset - sidestep_offset(radius, angle_deg, 0.0, junction_offset, start_angle, end_angle, radius2)) / np.sin(a)
 
 
-def circular_sidestep(R, angle_deg, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
+def _solve_sidestep_angle(displacement, offset, start_angle, end_angle):
+    ''' Heading of a side-step's straight (degrees) that gives a lateral displacement, searched up to 90 degrees.
+
+    Parameters
+    ----------
+    displacement : callable
+        Lateral displacement (um) as a function of the straight's heading (degrees)
+    offset : float
+        Lateral displacement wanted, in um
+    start_angle, end_angle : float
+        Headings at the start and the end, in degrees (the search starts above both)
+
+    Returns
+    -------
+    angle_deg : float
+        The heading, in degrees
+
+    Raises
+    ------
+    ValueError
+        The offset needs a heading of more than 90 degrees
+    '''
+    lo, hi = max(start_angle, end_angle, 0.0) + 1e-6, 90.0
+    f = lambda a: displacement(a) - offset
+    if f(hi) < 0:
+        raise ValueError(f"An offset of {offset:g} um needs a straight heading more than 90 degrees from z "
+                         f"(at 90 degrees the side-step reaches {displacement(hi):.3f} um); give angle_deg instead")
+    if f(lo) > 0:
+        raise ValueError(f"An offset of {offset:g} um is below what the side-step reaches at its smallest heading "
+                         f"({displacement(lo):.3f} um)")
+    return float(brentq(f, lo, hi, xtol=1e-10))
+
+
+def circular_sidestep(R, angle_deg=None, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
                       start_angle=0.0, end_angle=0.0, R2=None):
     ''' Circular side-step: an arc, a straight, and an arc, between any start and end headings.
 
@@ -313,12 +346,14 @@ def circular_sidestep(R, angle_deg, offset=None, straight=None, ds=1.0, x0=0.0, 
     ----------
     R : float
         Radius of the first arc, in um
-    angle_deg : float
-        Heading of the straight, in degrees from +z toward the step
+    angle_deg : float or None
+        Heading of the straight, in degrees from +z toward the step; None: solved so that the side-step reaches offset
+        with the given straight (a pure S-bend if straight is 0 or None)
     offset : float or None
-        Lateral displacement from start to end, in um (the straight gets the length that reaches it)
+        Lateral displacement from start to end, in um
     straight : float or None
-        Length of the straight, in um; give exactly one of offset and straight
+        Length of the straight, in um. With angle_deg given, give exactly one of offset (the straight is then solved)
+        and straight; without angle_deg, the straight to use (None: 0)
     ds : float
         Sampling step, in um
     x0 : float
@@ -344,11 +379,21 @@ def circular_sidestep(R, angle_deg, offset=None, straight=None, ds=1.0, x0=0.0, 
     Raises
     ------
     ValueError
-        Both or neither of offset and straight, angle_deg = 0 with offset, or an offset the arcs alone already pass
+        No angle_deg and no offset; with angle_deg, both or neither of offset and straight, angle_deg = 0 with offset,
+        or an offset the arcs alone already pass; without angle_deg, an offset that needs a heading beyond 90 degrees
     '''
-    if (offset is None) == (straight is None):
-        raise ValueError("Give exactly one of offset and straight")
     R2 = R if R2 is None else R2
+    if angle_deg is None:                                             # solve the heading for the offset, with the given straight
+        if offset is None:
+            raise ValueError("Give angle_deg, or offset to solve for angle_deg")
+        L = 0.0 if straight is None else float(straight)
+        b0, b1 = np.radians(start_angle), np.radians(end_angle)
+        angle_deg = _solve_sidestep_angle(
+            lambda a: _arc_shift(R, b0, np.radians(a))[0] + L * np.sin(np.radians(a)) + _arc_shift(R2, np.radians(a), b1)[0],
+            abs(offset), start_angle, end_angle)
+        offset, straight = None, L
+    if (offset is None) == (straight is None):
+        raise ValueError("With angle_deg, give exactly one of offset and straight")
     theta, a0, a1 = np.radians(angle_deg), np.radians(start_angle), np.radians(end_angle)
     (d1x, d1z), (d2x, d2z) = _arc_shift(R, a0, theta), _arc_shift(R2, theta, a1)
     if straight is None:
@@ -557,7 +602,7 @@ def _euler_bend(R_min, p, phi0, phi1, ds):
     return hx * c + hz * s, -hx * s + hz * c, hp + phi0
 
 
-def euler_sidestep(R_min, angle_deg, p=0.5, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
+def euler_sidestep(R_min, angle_deg=None, p=0.5, offset=None, straight=None, ds=1.0, x0=0.0, direction=1, return_params=False,
                    start_angle=0.0, end_angle=0.0):
     ''' Euler side-step: an Euler bend, a straight, and an Euler bend, between any start and end headings.
 
@@ -571,14 +616,16 @@ def euler_sidestep(R_min, angle_deg, p=0.5, offset=None, straight=None, ds=1.0, 
     ----------
     R_min : float
         Minimum radius of the bends, in um
-    angle_deg : float
-        Heading of the straight, in degrees from +z toward the step
+    angle_deg : float or None
+        Heading of the straight, in degrees from +z toward the step; None: solved so that the side-step reaches offset
+        with the given straight (a pure Euler S-bend if straight is 0 or None)
     p : float
         Euler fraction: share of each bend's turn made in the clothoid ramps
     offset : float or None
-        Lateral displacement from start to end, in um (the straight gets the length that reaches it)
+        Lateral displacement from start to end, in um
     straight : float or None
-        Length of the straight, in um; give exactly one of offset and straight
+        Length of the straight, in um. With angle_deg given, give exactly one of offset (the straight is then solved)
+        and straight; without angle_deg, the straight to use (None: 0)
     ds : float
         Sampling step, in um
     x0 : float
@@ -602,10 +649,20 @@ def euler_sidestep(R_min, angle_deg, p=0.5, offset=None, straight=None, ds=1.0, 
     Raises
     ------
     ValueError
-        Both or neither of offset and straight, angle_deg = 0 with offset, or an offset the bends alone already pass
+        No angle_deg and no offset; with angle_deg, both or neither of offset and straight, angle_deg = 0 with offset,
+        or an offset the bends alone already pass; without angle_deg, an offset that needs a heading beyond 90 degrees
     '''
+    if angle_deg is None:                                             # solve the heading for the offset, with the given straight
+        if offset is None:
+            raise ValueError("Give angle_deg, or offset to solve for angle_deg")
+        L = 0.0 if straight is None else float(straight)
+        b0, b1 = np.radians(start_angle), np.radians(end_angle)
+        shift = lambda a: (_euler_bend(R_min, p, b0, np.radians(a), ds)[0][-1] + L * np.sin(np.radians(a))
+                           + _euler_bend(R_min, p, np.radians(a), b1, ds)[0][-1])
+        angle_deg = _solve_sidestep_angle(shift, abs(offset), start_angle, end_angle)
+        offset, straight = None, L
     if (offset is None) == (straight is None):
-        raise ValueError("Give exactly one of offset and straight")
+        raise ValueError("With angle_deg, give exactly one of offset and straight")
     theta, a0, a1 = np.radians(angle_deg), np.radians(start_angle), np.radians(end_angle)
     b1x, b1z, b1p = _euler_bend(R_min, p, a0, theta, ds)
     b2x, b2z, b2p = _euler_bend(R_min, p, theta, a1, ds)
