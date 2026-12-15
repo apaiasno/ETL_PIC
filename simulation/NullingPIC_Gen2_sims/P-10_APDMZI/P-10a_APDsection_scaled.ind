@@ -1,6 +1,6 @@
 
 Circuit_xmax = 52.875000
-Circuit_xmin = -53.575000
+Circuit_xmin = -53.700000
 Contrast = 1.02
 Grid_Edge = 0.5
 Grid_Size = 0.1
@@ -176,7 +176,7 @@ segment 2
 	begin.x = -50.000000
 	begin.z = 80.000000
 	end.x = -50.000000
-	end.z = 457.674000
+	end.z = 630.400000
 	begin.width = 3.900000
 	end.width = 3.900000
 end segment
@@ -184,9 +184,9 @@ end segment
 segment 3
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 457.674000
+	begin.z = 630.400000
 	end.x = -50.000000
-	end.z = 617.674000
+	end.z = 790.400000
 	width_taper = TAPER_USER_2
 	begin.width = 3.900000
 	end.width = 6.900000
@@ -195,9 +195,9 @@ end segment
 segment 4
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 617.674000
+	begin.z = 790.400000
 	end.x = -50.000000
-	end.z = 970.403000
+	end.z = 1156.513000
 	begin.width = 6.900000
 	end.width = 6.900000
 end segment
@@ -205,41 +205,41 @@ end segment
 segment 5
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 970.403000
+	begin.z = 1156.513000
 	end.x = -50.000000
-	end.z = 1050.403000
+	end.z = 1236.513000
 	width_taper = TAPER_USER_1
 	begin.width = 6.900000
-	end.width = 7.150000
+	end.width = 7.400000
 end segment
 
 segment 6
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 1050.403000
+	begin.z = 1236.513000
 	end.x = -50.000000
-	end.z = 1282.413000
-	begin.width = 7.150000
-	end.width = 7.150000
+	end.z = 1434.119000
+	begin.width = 7.400000
+	end.width = 7.400000
 end segment
 
 segment 7
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 1282.413000
+	begin.z = 1434.119000
 	end.x = -50.000000
-	end.z = 1362.413000
+	end.z = 1514.119000
 	width_taper = TAPER_USER_1
-	begin.width = 7.150000
+	begin.width = 7.400000
 	end.width = 6.800000
 end segment
 
 segment 8
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 1362.413000
+	begin.z = 1514.119000
 	end.x = -50.000000
-	end.z = 1938.703000
+	end.z = 2037.040000
 	begin.width = 6.800000
 	end.width = 6.800000
 end segment
@@ -247,9 +247,9 @@ end segment
 segment 9
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 1938.703000
+	begin.z = 2037.040000
 	end.x = -50.000000
-	end.z = 2098.703000
+	end.z = 2197.040000
 	width_taper = TAPER_USER_2
 	begin.width = 6.800000
 	end.width = 3.650000
@@ -258,9 +258,9 @@ end segment
 segment 10
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2098.703000
+	begin.z = 2197.040000
 	end.x = -50.000000
-	end.z = 2392.776000
+	end.z = 2351.601000
 	begin.width = 3.650000
 	end.width = 3.650000
 end segment
@@ -268,10 +268,10 @@ end segment
 segment 11
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2392.776000
+	begin.z = 2351.601000
 	end.x = -50.000000
-	end.z = 2552.776000
-	width_taper = TAPER_USER_2
+	end.z = 2431.601000
+	width_taper = TAPER_USER_1
 	begin.width = 3.650000
 	end.width = 3.800000
 end segment
@@ -279,9 +279,9 @@ end segment
 segment 12
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2552.776000
+	begin.z = 2431.601000
 	end.x = -50.000000
-	end.z = 2683.017000
+	end.z = 2604.980000
 	begin.width = 3.800000
 	end.width = 3.800000
 end segment
@@ -289,10 +289,10 @@ end segment
 segment 13
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2683.017000
+	begin.z = 2604.980000
 	end.x = -50.000000
-	end.z = 2843.017000
-	width_taper = TAPER_USER_2
+	end.z = 2684.980000
+	width_taper = TAPER_USER_1
 	begin.width = 3.800000
 	end.width = 3.600000
 end segment
@@ -300,9 +300,9 @@ end segment
 segment 14
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2843.017000
+	begin.z = 2684.980000
 	end.x = -50.000000
-	end.z = 2971.724000
+	end.z = 3026.481000
 	begin.width = 3.600000
 	end.width = 3.600000
 end segment
@@ -310,10 +310,10 @@ end segment
 segment 15
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 2971.724000
+	begin.z = 3026.481000
 	end.x = -50.000000
-	end.z = 3131.724000
-	width_taper = TAPER_USER_2
+	end.z = 3106.481000
+	width_taper = TAPER_USER_1
 	begin.width = 3.600000
 	end.width = 3.500000
 end segment
@@ -321,9 +321,9 @@ end segment
 segment 16
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 3131.724000
+	begin.z = 3106.481000
 	end.x = -50.000000
-	end.z = 3595.309000
+	end.z = 3599.998000
 	begin.width = 3.500000
 	end.width = 3.500000
 end segment
@@ -331,9 +331,9 @@ end segment
 segment 17
 	extended = 1
 	begin.x = -50.000000
-	begin.z = 3595.309000
+	begin.z = 3599.998000
 	end.x = -50.000000
-	end.z = 3675.309000
+	end.z = 3679.998000
 	width_taper = TAPER_USER_1
 	begin.width = 3.500000
 	end.width = 4.100000
@@ -355,7 +355,7 @@ segment 19
 	begin.x = 50.000000
 	begin.z = 80.000000
 	end.x = 50.000000
-	end.z = 457.674000
+	end.z = 531.955000
 	begin.width = 5.050000
 	end.width = 5.050000
 end segment
@@ -363,10 +363,10 @@ end segment
 segment 20
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 457.674000
+	begin.z = 531.955000
 	end.x = 50.000000
-	end.z = 617.674000
-	width_taper = TAPER_USER_2
+	end.z = 611.955000
+	width_taper = TAPER_USER_1
 	begin.width = 5.050000
 	end.width = 4.600000
 end segment
@@ -374,9 +374,9 @@ end segment
 segment 21
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 617.674000
+	begin.z = 611.955000
 	end.x = 50.000000
-	end.z = 970.403000
+	end.z = 910.951000
 	begin.width = 4.600000
 	end.width = 4.600000
 end segment
@@ -384,9 +384,9 @@ end segment
 segment 22
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 970.403000
+	begin.z = 910.951000
 	end.x = 50.000000
-	end.z = 1050.403000
+	end.z = 990.951000
 	width_taper = TAPER_USER_1
 	begin.width = 4.600000
 	end.width = 5.750000
@@ -395,9 +395,9 @@ end segment
 segment 23
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 1050.403000
+	begin.z = 990.951000
 	end.x = 50.000000
-	end.z = 1282.413000
+	end.z = 1310.058000
 	begin.width = 5.750000
 	end.width = 5.750000
 end segment
@@ -405,9 +405,9 @@ end segment
 segment 24
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 1282.413000
+	begin.z = 1310.058000
 	end.x = 50.000000
-	end.z = 1362.413000
+	end.z = 1390.058000
 	width_taper = TAPER_USER_1
 	begin.width = 5.750000
 	end.width = 5.000000
@@ -416,9 +416,9 @@ end segment
 segment 25
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 1362.413000
+	begin.z = 1390.058000
 	end.x = 50.000000
-	end.z = 1938.703000
+	end.z = 1820.184000
 	begin.width = 5.000000
 	end.width = 5.000000
 end segment
@@ -426,10 +426,10 @@ end segment
 segment 26
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 1938.703000
+	begin.z = 1820.184000
 	end.x = 50.000000
-	end.z = 2098.703000
-	width_taper = TAPER_USER_2
+	end.z = 1900.184000
+	width_taper = TAPER_USER_1
 	begin.width = 5.000000
 	end.width = 5.500000
 end segment
@@ -437,9 +437,9 @@ end segment
 segment 27
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2098.703000
+	begin.z = 1900.184000
 	end.x = 50.000000
-	end.z = 2392.776000
+	end.z = 2299.801000
 	begin.width = 5.500000
 	end.width = 5.500000
 end segment
@@ -447,9 +447,9 @@ end segment
 segment 28
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2392.776000
+	begin.z = 2299.801000
 	end.x = 50.000000
-	end.z = 2552.776000
+	end.z = 2459.801000
 	width_taper = TAPER_USER_2
 	begin.width = 5.500000
 	end.width = 3.100000
@@ -458,9 +458,9 @@ end segment
 segment 29
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2552.776000
+	begin.z = 2459.801000
 	end.x = 50.000000
-	end.z = 2683.017000
+	end.z = 2619.082000
 	begin.width = 3.100000
 	end.width = 3.100000
 end segment
@@ -468,41 +468,41 @@ end segment
 segment 30
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2683.017000
+	begin.z = 2619.082000
 	end.x = 50.000000
-	end.z = 2843.017000
+	end.z = 2779.082000
 	width_taper = TAPER_USER_2
 	begin.width = 3.100000
-	end.width = 5.700000
+	end.width = 4.700000
 end segment
 
 segment 31
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2843.017000
+	begin.z = 2779.082000
 	end.x = 50.000000
-	end.z = 2971.724000
-	begin.width = 5.700000
-	end.width = 5.700000
+	end.z = 3024.252000
+	begin.width = 4.700000
+	end.width = 4.700000
 end segment
 
 segment 32
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 2971.724000
+	begin.z = 3024.252000
 	end.x = 50.000000
-	end.z = 3131.724000
+	end.z = 3184.252000
 	width_taper = TAPER_USER_2
-	begin.width = 5.700000
+	begin.width = 4.700000
 	end.width = 3.050000
 end segment
 
 segment 33
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 3131.724000
+	begin.z = 3184.252000
 	end.x = 50.000000
-	end.z = 3595.309000
+	end.z = 3599.998000
 	begin.width = 3.050000
 	end.width = 3.050000
 end segment
@@ -510,9 +510,9 @@ end segment
 segment 34
 	extended = 1
 	begin.x = 50.000000
-	begin.z = 3595.309000
+	begin.z = 3599.998000
 	end.x = 50.000000
-	end.z = 3675.309000
+	end.z = 3679.998000
 	width_taper = TAPER_USER_1
 	begin.width = 3.050000
 	end.width = 4.100000

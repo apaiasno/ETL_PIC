@@ -1,0 +1,39 @@
+# APD (b), bias cap 15 deg. Designed heater bias phi0 = +15.000000000 deg at 1550 nm (+ = extra phase in the TOP arm).
+# Both arms span 2499.999000 um; difference +0.0000 nm. Elements are in order along each arm, start/end measured from the input plane.
+# taper_profile raised_cosine means w(z) = w0 + (w1-w0)*(1-cos(pi z/L))/2. Widths are as-simulated, NO mask bias applied.
+# target_branch = +1*pi  (any odd multiple of pi is a half-wave; the phase error is measured from THIS one)
+arm,element,kind,start_um,end_um,length_um,width_start_um,width_end_um,taper_profile
+top,1,taper,0.000000,80.000000,80.000000,3.400,2.900,raised_cosine
+top,2,straight,80.000000,441.517000,361.517000,2.900,2.900,-
+top,3,taper,441.517000,521.517000,80.000000,2.900,3.100,raised_cosine
+top,4,straight,521.517000,706.217000,184.700000,3.100,3.100,-
+top,5,taper,706.217000,866.217000,160.000000,3.100,6.700,raised_cosine
+top,6,straight,866.217000,1010.179000,143.962000,6.700,6.700,-
+top,7,taper,1010.179000,1090.179000,80.000000,6.700,6.650,raised_cosine
+top,8,straight,1090.179000,1430.465000,340.286000,6.650,6.650,-
+top,9,taper,1430.465000,1510.465000,80.000000,6.650,6.500,raised_cosine
+top,10,straight,1510.465000,1570.465000,60.000000,6.500,6.500,-
+top,11,taper,1570.465000,1650.465000,80.000000,6.500,5.850,raised_cosine
+top,12,straight,1650.465000,1802.410000,151.945000,5.850,5.850,-
+top,13,taper,1802.410000,1962.410000,160.000000,5.850,2.500,raised_cosine
+top,14,straight,1962.410000,2074.555000,112.145000,2.500,2.500,-
+top,15,taper,2074.555000,2154.555000,80.000000,2.500,3.000,raised_cosine
+top,16,straight,2154.555000,2419.999000,265.444000,3.000,3.000,-
+top,17,taper,2419.999000,2499.999000,80.000000,3.000,3.400,raised_cosine
+bottom,1,taper,0.000000,80.000000,80.000000,3.400,2.350,raised_cosine
+bottom,2,straight,80.000000,537.788000,457.788000,2.350,2.350,-
+bottom,3,taper,537.788000,697.788000,160.000000,2.350,4.150,raised_cosine
+bottom,4,straight,697.788000,865.957000,168.169000,4.150,4.150,-
+bottom,5,taper,865.957000,945.957000,80.000000,4.150,4.300,raised_cosine
+bottom,6,straight,945.957000,1052.956000,106.999000,4.300,4.300,-
+bottom,7,taper,1052.956000,1132.956000,80.000000,4.300,3.900,raised_cosine
+bottom,8,straight,1132.956000,1267.514000,134.558000,3.900,3.900,-
+bottom,9,taper,1267.514000,1427.514000,160.000000,3.900,5.250,raised_cosine
+bottom,10,straight,1427.514000,1487.514000,60.000000,5.250,5.250,-
+bottom,11,taper,1487.514000,1567.514000,80.000000,5.250,4.850,raised_cosine
+bottom,12,straight,1567.514000,1627.514000,60.000000,4.850,4.850,-
+bottom,13,taper,1627.514000,1707.514000,80.000000,4.850,5.000,raised_cosine
+bottom,14,straight,1707.514000,1992.744000,285.230000,5.000,5.000,-
+bottom,15,taper,1992.744000,2072.744000,80.000000,5.000,4.800,raised_cosine
+bottom,16,straight,2072.744000,2339.999000,267.255000,4.800,4.800,-
+bottom,17,taper,2339.999000,2499.999000,160.000000,4.800,3.400,raised_cosine

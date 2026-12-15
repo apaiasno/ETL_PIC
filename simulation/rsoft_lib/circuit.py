@@ -534,6 +534,125 @@ def apd_pieces(apd, arm, path_offset=0.0):
     return pieces
 
 
+def read_apd_elements(csv_path, tol=1e-4):
+    ''' Read an achromatic phase delay given as a list of elements per arm, each arm with its own lengths.
+
+    The file has comment lines starting with "#" (kept as the header), then the columns arm, element, kind, start_um,
+    end_um, length_um, width_start_um, width_end_um, taper_profile; one row per element, in order along each arm from
+    the input plane. kind is "taper" or "straight"; taper_profile is "raised_cosine" (w0 + (w1 - w0)(1 - cos(pi z/L))/2)
+    or "linear" ("-" for straights). Widths are taken as in the file (as simulated, without mask bias).
+
+    Each arm is checked: its elements in order, each starting where the previous one ends, starts at 0, lengths equal to
+    end - start, each width starting where the previous one ends, straights at constant width.
+
+    Parameters
+    ----------
+    csv_path : str
+        The element table
+    tol : float
+        Tolerance of the checks, in um
+
+    Returns
+    -------
+    apd : dict
+        arms (dict "top"/"bottom" -> list of element dicts with kind, start, end, length, w0, w1, profile),
+        guide_width (the width at both ends of the arms), length (dict per arm: its total length), header (the
+        comment lines, without "#")
+
+    Raises
+    ------
+    ValueError
+        A missing arm, an unknown kind or profile, a gap or overlap between elements, a width jump, a straight that
+        changes width, or arms that start or end at different widths
+    '''
+    import csv as _csv
+    header, rows = [], []
+    with open(csv_path, newline="") as f:
+        lines = [ln for ln in f]
+    body = []
+    for ln in lines:
+        if ln.lstrip().startswith("#"):
+            header.append(ln.lstrip()[1:].strip())
+        elif ln.strip():
+            body.append(ln)
+    for r in _csv.DictReader(body):
+        rows.append({k.strip(): (v.strip() if isinstance(v, str) else v) for k, v in r.items()})
+    arms = {}
+    for r in rows:
+        arm = r["arm"].lower()
+        kind = r["kind"].lower()
+        if kind not in ("taper", "straight"):
+            raise ValueError(f"{csv_path}: {arm} element {r['element']}: unknown kind {r['kind']!r}")
+        prof = r.get("taper_profile", "-").lower()
+        if kind == "taper":
+            if prof in ("raised_cosine", "cosine"):
+                prof = "cosine"
+            elif prof in ("linear", "-", ""):
+                prof = None
+            else:
+                raise ValueError(f"{csv_path}: {arm} element {r['element']}: unknown taper profile {r['taper_profile']!r}")
+        else:
+            prof = None
+        arms.setdefault(arm, []).append(dict(element=int(r["element"]), kind=kind, start=float(r["start_um"]),
+                                             end=float(r["end_um"]), length=float(r["length_um"]),
+                                             w0=float(r["width_start_um"]), w1=float(r["width_end_um"]), profile=prof))
+    for name in ("top", "bottom"):
+        if name not in arms:
+            raise ValueError(f"{csv_path}: no {name} arm")
+    for name, els in arms.items():
+        els.sort(key=lambda e: e["element"])
+        if abs(els[0]["start"]) > tol:
+            raise ValueError(f"{csv_path}: the {name} arm starts at {els[0]['start']:g} um, not 0")
+        for i, e in enumerate(els):
+            if abs(e["end"] - e["start"] - e["length"]) > tol:
+                raise ValueError(f"{csv_path}: {name} element {e['element']}: length {e['length']:g} is not end - start")
+            if e["kind"] == "straight" and abs(e["w1"] - e["w0"]) > tol:
+                raise ValueError(f"{csv_path}: {name} element {e['element']}: a straight changes width")
+            if i:
+                p = els[i - 1]
+                if abs(e["start"] - p["end"]) > tol:
+                    raise ValueError(f"{csv_path}: {name} element {e['element']} starts at {e['start']:g} um, "
+                                     f"element {p['element']} ends at {p['end']:g} um")
+                if abs(e["w0"] - p["w1"]) > tol:
+                    raise ValueError(f"{csv_path}: {name} element {e['element']} starts at width {e['w0']:g} um, "
+                                     f"element {p['element']} ends at {p['w1']:g} um")
+    ends = {(round(els[0]["w0"], 6), round(els[-1]["w1"], 6)) for els in arms.values()}
+    widths = {w for pair in ends for w in pair}
+    if len(widths) != 1:
+        raise ValueError(f"{csv_path}: the arms do not start and end at one access width ({sorted(widths)})")
+    return dict(arms=arms, guide_width=widths.pop(), length={k: v[-1]["end"] for k, v in arms.items()}, header=header)
+
+
+def apd_element_pieces(apd, arm, width_bias=0.0):
+    ''' One arm of an element-table APD (read_apd_elements) as pieces for Circuit.add_route.
+
+    Use as c.add_route(x, z, heading, apd_element_pieces(apd, "top"), width=apd["guide_width"] + width_bias).
+
+    Parameters
+    ----------
+    apd : dict
+        The design (read_apd_elements)
+    arm : str
+        "top" or "bottom"
+    width_bias : float
+        Added to every width (the mask bias), in um
+
+    Returns
+    -------
+    pieces : list of tuple
+        ("taper", length, width, profile) and ("line", length, width) pieces
+    '''
+    if arm not in apd["arms"]:
+        raise ValueError('arm is "top" or "bottom"')
+    pieces = []
+    for e in apd["arms"][arm]:
+        if e["kind"] == "taper":
+            pieces.append(("taper", e["length"], e["w1"] + width_bias, e["profile"]))
+        else:
+            pieces.append(("line", e["length"], e["w0"] + width_bias))
+    return pieces
+
+
 class _Record(dict):
     ''' A dict whose keys can also be read as attributes: r.start is r["start"].
     '''
