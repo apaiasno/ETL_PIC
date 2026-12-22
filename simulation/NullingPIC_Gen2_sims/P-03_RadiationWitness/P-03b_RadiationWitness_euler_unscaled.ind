@@ -16,7 +16,7 @@ Monitor_filename_4 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide
 Monitor_filename_5 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
 PML_width = 5.0
 Padding = 20.0
-Step_z = 0.1
+Step_z = 0.05
 alpha = 0
 background_alpha = nimag($background_material)
 background_index = nreal($background_material)
@@ -1376,7 +1376,7 @@ segment 95
 	begin.x = 3150.000000
 	begin.z = 3353.915894
 	end.x = 3150.000000
-	end.z = 6353.915894
+	end.z = 14980.000000
 end segment
 
 segment 96
@@ -2541,7 +2541,7 @@ segment 185
 	begin.x = 2754.440299
 	begin.z = 2996.956464
 	end.x = 2754.440299
-	end.z = 6353.915894
+	end.z = 14980.000000
 end segment
 
 segment 186
@@ -2549,7 +2549,7 @@ segment 186
 	begin.x = 3100.000000
 	begin.z = 5353.915894
 	end.x = 3100.000000
-	end.z = 6353.915894
+	end.z = 14980.000000
 end segment
 
 segment 187
@@ -3740,7 +3740,7 @@ segment 278
 	begin.x = 3549.942320
 	begin.z = 4913.128157
 	end.x = 3549.942320
-	end.z = 6353.915894
+	end.z = 14980.000000
 end segment
 
 segment 279
@@ -3748,7 +3748,7 @@ segment 279
 	begin.x = 3165.000000
 	begin.z = 5353.915894
 	end.x = 3165.000000
-	end.z = 6353.915894
+	end.z = 14980.000000
 end segment
 
 pathway 1

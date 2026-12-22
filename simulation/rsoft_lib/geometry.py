@@ -480,7 +480,7 @@ def sidestep_angle(radius, offset, straight, junction_offset=0.0):
 
 
 def _euler_path(R_min, L_c, sa, n):
-    ''' Centre line of a partial-Euler S-bend.
+    ''' Center line of a partial-Euler S-bend.
 
     Each half ramps the curvature from 0 to 1/R_min over a clothoid of length L_c, holds it over a circular plateau of
     length sa, and ramps it back to 0 over another clothoid of length L_c; the second half mirrors the first.

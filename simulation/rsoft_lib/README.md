@@ -1,6 +1,6 @@
 # rsoft_lib
 
-Python tools for designing photonic circuits in RSoft CAD, running BeamPROP and FemSIM from Python, and analysing the results. It is built for low-contrast doped-silica waveguides (3.4 × 3.4 µm, contrast 1.02) around 1.55 µm, and is used by the NullingPIC Gen2 device scripts.
+Python tools for designing photonic circuits in RSoft CAD, running BeamPROP and FemSIM from Python, and analyzing the results. It is built for low-contrast doped-silica waveguides (3.4 × 3.4 µm, contrast 1.02) around 1.55 µm, and is used by the NullingPIC Gen2 device scripts.
 
 What it does:
 
@@ -161,7 +161,7 @@ Circuit references (imported GDS layouts) are not read: their guides are missing
 - **Phase**: `estimate_pathways` and `transfer` use radians. BeamPROP monitors (`read_pathways`, `read_scan`) and field files use degrees, as RSoft writes them.
 - **Numbering**: segments and pathways use RSoft's numbers, from 1: `c.segment(n)`, `c.pathway(k)`, `c.pathway_segments(k)`. The lists `c.segments` and `c.pathways` are 0-based.
 - **Segment type**: `Circuit(orientation="extended")` writes every segment as RSoft's Extended type, whose width is measured across the guide at any heading. A z-axis segment keeps its width along x, so a tilted straight narrows as cos(angle). Use "extended" for anything with steep headings, and set RSoft CAD's Import/Export Resolution to 0.001 µm so curves are drawn finely.
-- **Bend offsets**: `add_route(..., offset_wavelength=...)` draws each arc concentric with its nominal path and closer to its centre by `straight_offset(R, wavelength)`, so the guide steps perpendicular to itself at every arc junction (sum of the offsets between opposite turns, difference between same turns). `junction_offset` gives the full-overlap value of an arc-to-arc step if the first-order rule is not accurate enough.
+- **Bend offsets**: `add_route(..., offset_wavelength=...)` draws each arc concentric with its nominal path and closer to its center by `straight_offset(R, wavelength)`, so the guide steps perpendicular to itself at every arc junction (sum of the offsets between opposite turns, difference between same turns). `junction_offset` gives the full-overlap value of an arc-to-arc step if the first-order rule is not accurate enough.
 
 ## Choosing how to build a guide
 
@@ -173,7 +173,7 @@ Circuit references (imported GDS layouts) are not read: their guides are missing
 
 - **Pathway length**: RSoft rejected a pathway at its 201st segment, so the library limits pathways to 200 segments (`MAX_PATHWAY_SEGMENTS`). This is inferred from RSoft's error, not documented. Fit Euler bends with a larger `tol` if a pathway gets too long.
 - **Steep headings**: BeamPROP propagates along +z, so it cannot simulate guides at or beyond 90° from z (for example 90° crossings or 90° side-steps). The layout and GDS are still correct.
-- **Estimates**: `estimate_pathways` integrates n_eff along each segment's centre line. It leaves out mismatch at junctions, coupling in MMIs, and anything outside the pathway's segments. It assumes the bend n_eff refers to the guide centre. Results are only as good as the width and radius range of the n_eff tables (warnings flag clamped widths and extrapolated radii).
+- **Estimates**: `estimate_pathways` integrates n_eff along each segment's center line. It leaves out mismatch at junctions, coupling in MMIs, and anything outside the pathway's segments. It assumes the bend n_eff refers to the guide center. Results are only as good as the width and radius range of the n_eff tables (warnings flag clamped widths and extrapolated radii).
 - **Materials**: the index of the core and cladding is read live from RSoft's `SiO2_nk.dat`. The other material constants (dispersion, thermo-optic, stress-optic) are a fixed copy of RSoft's 2022 SiO2 entry in `circuit.MATERIAL_TEMPLATE`. RSoft's Python API in 2024.09 cannot load library materials.
 - **Widths on arcs**: a width change along an arc is written as a linear taper along the arc. How RSoft interpolates it has not been checked.
 - **Merging Euler segments**: RSoft has no Euler segment type, so Euler bends are fitted with many arcs.

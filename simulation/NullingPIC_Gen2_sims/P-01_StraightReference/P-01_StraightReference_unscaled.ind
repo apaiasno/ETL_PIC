@@ -1,14 +1,16 @@
 
-Circuit_xmax = 1.700000
-Circuit_xmin = -1.700000
+Circuit_xmax = 51.700000
+Circuit_xmin = -51.700000
 Contrast = 1.02
 Grid_Edge = 0.5
 Grid_Size = 0.1
 Launch_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Launch_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
 Monitor_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
+Monitor_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
 PML_width = 5.0
 Padding = 20.0
-Step_z = 0.1
+Step_z = 0.05
 alpha = 0
 background_alpha = nimag($background_material)
 background_index = nreal($background_material)
@@ -148,14 +150,26 @@ end material
 
 segment 1
 	extended = 1
-	begin.x = 0.000000
+	begin.x = -50.000000
 	begin.z = 0.000000
-	end.x = 0.000000
-	end.z = 16000.000000
+	end.x = -50.000000
+	end.z = 14980.000000
+end segment
+
+segment 2
+	extended = 1
+	begin.x = 50.000000
+	begin.z = 0.000000
+	end.x = 50.000000
+	end.z = 14980.000000
 end segment
 
 pathway 1
 	1
+end pathway
+
+pathway 2
+	2
 end pathway
 
 
@@ -175,6 +189,22 @@ monitor 2
 	monitor_file = $Monitor_filename_1
 end monitor
 
+monitor 3
+	pathway = 2
+	monitor_type = MONITOR_FILE_POWER
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_2
+end monitor
+
+monitor 4
+	pathway = 2
+	monitor_type = MONITOR_FILE_PHASE
+	monitor_tilt = 1
+	monitor_component = COMPONENT_BOTH
+	monitor_file = $Monitor_filename_2
+end monitor
+
 
 launch_field 1
 	launch_pathway = 1
@@ -182,8 +212,19 @@ launch_field 1
 	launch_tilt = 1
 	launch_normalization = 2
 	launch_align_file = 1
-	launch_position = 0.000000
+	launch_position = -50.000000
 	launch_position_y = 0
 	launch_file = $Launch_filename_1
+end launch_field
+
+launch_field 2
+	launch_pathway = 2
+	launch_type = LAUNCH_FILE
+	launch_tilt = 1
+	launch_normalization = 2
+	launch_align_file = 1
+	launch_position = 50.000000
+	launch_position_y = 0
+	launch_file = $Launch_filename_2
 end launch_field
 

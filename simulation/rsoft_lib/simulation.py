@@ -411,7 +411,7 @@ def _segment_geometry(s):
     Returns
     -------
     length : float
-        Length along the centre line, in um
+        Length along the center line, in um
     radius : float or None
         Arc radius, in um; None for a line (or an arc with no sideways extent)
     '''
@@ -442,7 +442,7 @@ class PathwayEstimate:
     wavelength : float or ndarray
         Wavelength(s), in um
     length, straight_length, bend_length : float
-        Path length along the centre line, in total, in lines and in arcs, in um
+        Path length along the center line, in total, in lines and in arcs, in um
     phase : float or ndarray
         Propagation phase, in rad
     neff_mean : float or ndarray
@@ -534,7 +534,7 @@ def estimate_pathways(circuit, wavelength, pathways=None, straight_dir=None, ben
                       bend_table=None, bend_width=3.4, height=3.4, clamp=True, n_taper=32):
     ''' Estimate the propagation phase and loss of each pathway of a Circuit from the n_eff tables.
 
-    Each segment contributes along its centre line: a line, n_eff of the straight guide of its width (tapers integrated
+    Each segment contributes along its center line: a line, n_eff of the straight guide of its width (tapers integrated
     along their width profile) from the straight mode library (modes.StraightModel); an arc, n_eff of the TE bend mode at
     its radius from the FemSIM bend scan (bend_modes.BendModel), plus the straight guide's change of n_eff with width for
     an arc of another width than bend_width. phase = 2 pi / wavelength * sum(n_eff * length); loss = Im n_eff converted
@@ -542,7 +542,7 @@ def estimate_pathways(circuit, wavelength, pathways=None, straight_dir=None, ben
 
     Not included: mismatch loss and phase at the joints between lines and arcs (offsets), coupling at MMIs (a slab wider
     than the table is counted with the widest guide when clamp=True, and flagged in clamped_length), and anything outside
-    the pathway's segments. The bend n_eff is assumed to refer to the guide's centre.
+    the pathway's segments. The bend n_eff is assumed to refer to the guide's center.
 
     Parameters
     ----------

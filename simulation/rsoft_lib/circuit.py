@@ -1177,8 +1177,10 @@ class Circuit:
         ''' Write the circuit's waveguides to GDS with rsoft_lib's own writer (save_gds), without RSoft.
 
         Segments that join end to end (along each pathway first, then any left over) are written as one waveguide outline,
-        so that a run of short arc segments becomes one smooth polygon edge; a step between segments (a bend offset) starts
-        a new outline. Every segment is written once. Arcs are sampled so that the polygon stays within `resolution` of the
+        so that a run of short arc segments becomes one smooth polygon edge. Ends that miss each other by less than 2 nm (as
+        fitted arcs do) are closed; consecutive segments of a pathway that are further apart, up to 5 um (a bend-offset step),
+        are joined with a jog, so that each guide is one outline with no gaps for the GDS grid to open. Every segment is
+        written once. An outline longer than GDSII's polygon limit is written as polygons that share their boundary vertices. Arcs are sampled so that the polygon stays within `resolution` of the
         true curve and no chord turns by more than max_chord_turn, with at least one point at every segment boundary; user
         tapers with 64 points.
 
@@ -1204,10 +1206,12 @@ class Circuit:
             (their sum: an upper bound on the distance between the written outline of an arc and the true arc edge, in um)
         '''
         from .gds import save_gds
-        tol = 1e-4
-        order = [n for p in self.pathways for n in p.segments] + [s.number for s in self.segments]
+        snap_tol = 2e-3                 # ends closer than this (um) are the same point: the joint is closed
+        step_tol = 5.0                  # consecutive pieces of one pathway this close (um) join with a jog (a bend-offset step)
+        order = [(n, k, i) for k, p in enumerate(self.pathways) for i, n in enumerate(p.segments)]
+        order += [(s.number, None, None) for s in self.segments]
         done, chains = set(), []
-        for n in order:
+        for n, k, i in order:
             if n in done:
                 continue
             done.add(n)
@@ -1215,27 +1219,31 @@ class Circuit:
             ends = (np.array(s.A), np.array(s.B))
             chain = chains[-1] if chains else None
             if chain is not None and chain["open"]:
+                follows = k is not None and chain["where"] == (k, i - 1)     # the next piece of the same pathway
+                tol = step_tol if follows else snap_tol
                 last = chain["end"]
                 d = [np.hypot(*(e - last)) for e in ends]
                 if min(d) < tol:
-                    chain["segs"].append((n, d[1] < d[0]))                  # reversed if its B end joins the chain
+                    chain["segs"].append((n, d[1] < d[0], min(d) >= snap_tol))   # reversed if its B end joins; a step if apart
                     chain["end"] = ends[0] if d[1] < d[0] else ends[1]
+                    chain["where"] = (k, i)
                     continue
                 if len(chain["segs"]) == 1:                                  # the chain's first segment may run the other way
                     first = self.segment(chain["segs"][0][0])
                     other = np.array(first.A)
                     d = [np.hypot(*(e - other)) for e in ends]
                     if min(d) < tol:
-                        chain["segs"][0] = (chain["segs"][0][0], True)
-                        chain["segs"].append((n, d[1] < d[0]))
+                        chain["segs"][0] = (chain["segs"][0][0], True, False)
+                        chain["segs"].append((n, d[1] < d[0], min(d) >= snap_tol))
                         chain["end"] = ends[0] if d[1] < d[0] else ends[1]
+                        chain["where"] = (k, i)
                         continue
-            chains.append(dict(segs=[(n, False)], end=ends[1], open=True))
+            chains.append(dict(segs=[(n, False, False)], end=ends[1], open=True, where=(k, i)))
         xs, zs, ps, ws = [], [], [], []
         stats = dict(turn=0.0, sagitta=0.0)
         for chain in chains:
             X, Z, P, W = [], [], [], []
-            for n, rev in chain["segs"]:
+            for n, rev, step in chain["segs"]:
                 s = self.segment(n)
                 if s.kind == "arc":
                     if s.get("free"):
@@ -1264,7 +1272,7 @@ class Circuit:
                     if s.get("free"):
                         h = np.radians(np.linspace(s.free[1], s.free[2], m))
                         phi = h[::-1] if rev else h
-                start = 1 if X else 0                                       # the joint point is shared with the previous segment
+                start = 1 if X and not step else 0                          # a closed joint shares its point; a step keeps both (a jog)
                 X += list(pts[start:, 0]); Z += list(pts[start:, 1]); P += list(phi[start:]); W += list(w[start:])
             xs.append(np.array(X)); zs.append(np.array(Z)); ps.append(np.array(P)); ws.append(np.array(W))
         written = save_gds(gds_path, xs, zs, ps, ws, layer=layer, cell_name=cell_name)
@@ -1276,7 +1284,7 @@ class Circuit:
              figsize=None, notes=None):
         ''' Draw the circuit (x across, z up).
 
-        Each pathway in its own colour; segments shared by pathways, or in none, gray.
+        Each pathway in its own color; segments shared by pathways, or in none, gray.
 
         Parameters
         ----------
@@ -1312,7 +1320,7 @@ class Circuit:
             left, right = cc + nrm * w[:, None] / 2, cc - nrm * w[:, None] / 2
             who = member.get(number, set())
             color = "0.55" if len(who) != 1 else colors[next(iter(who)) % len(colors)]
-            light = tuple(0.5 + 0.5 * v for v in to_rgb(color))          # the colour at 50% on white, opaque so that neighbouring fills leave no seam
+            light = tuple(0.5 + 0.5 * v for v in to_rgb(color))          # the color at 50% on white, opaque so that neighboring fills leave no seam
             poly = np.vstack([left, right[::-1]])
             # snap=False: matplotlib would otherwise snap a vertical straight to the pixel grid but not the arcs next to it,
             # which draws a one-pixel step at the joint
@@ -1379,7 +1387,7 @@ class Circuit:
         plt.show()
 
     def _outline(self, s, n=400):
-        ''' Centre line, widths and normals of a segment, for plotting.
+        ''' Center line, widths and normals of a segment, for plotting.
 
         Parameters
         ----------
@@ -1390,8 +1398,8 @@ class Circuit:
 
         Returns
         -------
-        centre : ndarray
-            Points (n, 2) of the centre line, (x, z), in um, from A to B
+        center : ndarray
+            Points (n, 2) of the center line, (x, z), in um, from A to B
         widths : ndarray
             Width (n,) at those points, in um, following the segment's taper profile
         normals : ndarray
@@ -1430,7 +1438,7 @@ class Circuit:
     def add_mmi(self, z, x=0.0, slab_width=17.0, slab_length=682.0, taper_width=5.0, taper_gap=7.0, taper_length=100.0):
         ''' 2x2 MMI, as in your MMI circuits.
 
-        Two input tapers (guide width to taper_width), the slab centred on x, and two output tapers back to the guide width.
+        Two input tapers (guide width to taper_width), the slab centered on x, and two output tapers back to the guide width.
         The ports are at x -/+ (taper_gap + taper_width) / 2.
 
         Parameters
@@ -1438,7 +1446,7 @@ class Circuit:
         z : float
             Start of the input tapers, in um
         x : float
-            Centre of the MMI, in um
+            Center of the MMI, in um
         slab_width, slab_length : float
             Slab size, in um
         taper_width : float
@@ -1569,7 +1577,7 @@ class Circuit:
 
         Pieces join smoothly along a continuous nominal path. Straights and tapers lie on that path; arcs are free arcs.
         Every piece is written as an extended segment, so its width is measured across the guide at any heading.
-        With offset_wavelength, every arc is drawn on the circle concentric with its nominal arc and closer to its centre by
+        With offset_wavelength, every arc is drawn on the circle concentric with its nominal arc and closer to its center by
         abs(straight_offset(radius, offset_wavelength)); the guide then steps by exactly that offset perpendicular to itself
         where an arc meets a straight, and by the sum (opposite turns) or difference (same turn) of the offsets where two arcs
         meet, at any heading.
@@ -1591,10 +1599,10 @@ class Circuit:
             Wavelength of the bend-to-straight offsets, in um (None: no offsets)
         offset_style : str
             How the offsets are drawn (the steps at the joints are the same either way). "concentric": every arc is drawn on the
-            circle concentric with its nominal arc, its offset closer to the centre (drawn radius R - offset), and the guide
+            circle concentric with its nominal arc, its offset closer to the center (drawn radius R - offset), and the guide
             follows the nominal path elsewhere. "shift": every arc keeps its radius R; it starts its offset to the side of where
-            the guide before it ends (toward its centre), and the guide after it starts its offset to the side again (away from
-            the centre), so each arc moves the rest of the route by up to two offsets from the nominal path
+            the guide before it ends (toward its center), and the guide after it starts its offset to the side again (away from
+            the center), so each arc moves the rest of the route by up to two offsets from the nominal path
         width : float or None
             Width at the start, in um (None: the circuit's width)
         max_turn : float or None
@@ -1697,7 +1705,7 @@ class Circuit:
             1: toward +x, -1: toward -x
         offsets : tuple of float or None
             (s1, s2): bend-to-straight offsets of the two arcs, in um; each arc is drawn concentric with its nominal arc and s
-            closer to its centre, so the guide steps by exactly s perpendicular to itself at both ends of each arc
+            closer to its center, so the guide steps by exactly s perpendicular to itself at both ends of each arc
 
         Returns
         -------
@@ -1785,7 +1793,7 @@ class Circuit:
         hold_length : float
             Length at taper_width, in um
         start : float or None
-            Distance from z to the first taper, in um (None: the block centred in the arm)
+            Distance from z to the first taper, in um (None: the block centered in the arm)
         profile : str or None
             "cosine" (raised cosine, a user taper) or None (linear)
 
@@ -1868,7 +1876,7 @@ def _width_breaks(ws, s, rel=0.005, min_run=5):
     ''' Ends of the tapers within a piece.
 
     The width counts as flat where its slope is below rel of its steepest slope; runs shorter than min_run samples (an
-    abrupt step) are merged into their neighbours.
+    abrupt step) are merged into their neighbors.
 
     Parameters
     ----------
@@ -2252,7 +2260,7 @@ def mzi(z_length, deltaL, R, arm_taper_width, arm_taper_length, arm_hold_length=
     arm_taper_width, arm_taper_length, arm_hold_length : float
         Width change of the tapered arm: width (um), taper length and hold length (um)
     arm_taper_start : float or None
-        Start of the taper block in the arm, in um (None: centred)
+        Start of the taper block in the arm, in um (None: centered)
     bump_end_straight : float or None
         Straights at the ends of the bump arm, in um (see add_delay_arm)
     launch : str
