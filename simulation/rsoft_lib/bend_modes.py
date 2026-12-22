@@ -14,7 +14,7 @@ The straight-guide reference is the fundamental mode of the straight-waveguide l
 default the 3.4 um wide guide, resampled onto the bend-mode grid if the grids differ. In a 3.4 x 3.4 um guide the TE
 and TM modes are degenerate, so the stored mode may be a TE/TM mixture; the overlap uses only the normalized Ex field,
 and both polarizations share the same Ex/Ey profile in a square guide, so the mixture does not matter to first order.
-Both fields must have the guide centred at x = 0.
+Both fields must have the guide centered at x = 0.
 
 Offsets are signed: positive means "move the bend guide toward +x".
 
@@ -448,7 +448,7 @@ def bend_offsets(radii, directions, wav, mode_dir=BEND_MODE_DIR, root=BEND_MODE_
     ''' Signed lateral shifts for a chain of circular arcs, from the bend-mode displacement.
 
     A bend mode is displaced toward the outside of its arc, so each arc is shifted toward its inside (the side of its
-    centre of curvature) by the displacement of its radius. The shifts add up to zero, so the straights before and after
+    center of curvature) by the displacement of its radius. The shifts add up to zero, so the straights before and after
     the chain stay where the geometry puts them.
 
     Parameters
@@ -456,7 +456,7 @@ def bend_offsets(radii, directions, wav, mode_dir=BEND_MODE_DIR, root=BEND_MODE_
     radii : list of float
         Radius of each arc in order, in um, e.g. [500, 500] for an S-bend
     directions : list of int
-        +1 if the arc turns toward +x as z increases (centre of curvature at +x), -1 if toward -x; an S-bend is
+        +1 if the arc turns toward +x as z increases (center of curvature at +x), -1 if toward -x; an S-bend is
         [+1, -1] or [-1, +1]
     wav : float
         Wavelength, in um
@@ -790,8 +790,8 @@ class BendModel:
     Wavelengths are interpolated first (PCHIP), then radii. Above the largest tabulated radius the shift is continued as
     1/R^2 and ln|Im n_eff| linearly; below the smallest, the values at the smallest radius are used. Both are flagged.
 
-    n_eff is the value the FemSIM bend mode reports; the phase along the guide's centre line is then taken as
-    2 pi / wav * n_eff * (arc length), which assumes that n_eff refers to the guide's centre (not checked).
+    n_eff is the value the FemSIM bend mode reports; the phase along the guide's center line is then taken as
+    2 pi / wav * n_eff * (arc length), which assumes that n_eff refers to the guide's center (not checked).
 
     Parameters
     ----------

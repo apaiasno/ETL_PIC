@@ -1,6 +1,6 @@
 
 Circuit_xmax = 1047.297584
-Circuit_xmin = -18.700000
+Circuit_xmin = -101.700000
 Contrast = 1.02
 Grid_Edge = 0.5
 Grid_Size = 0.1
@@ -10,7 +10,7 @@ Monitor_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide
 Monitor_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
 PML_width = 5.0
 Padding = 20.0
-Step_z = 0.1
+Step_z = 0.05
 alpha = 0
 background_alpha = nimag($background_material)
 background_index = nreal($background_material)
@@ -210,9 +210,9 @@ end segment
 
 segment 6
 	extended = 1
-	begin.x = -17.000000
+	begin.x = -100.000000
 	begin.z = 0.000000
-	end.x = -17.000000
+	end.x = -100.000000
 	end.z = 5000.000000
 end segment
 
@@ -279,7 +279,7 @@ launch_field 2
 	launch_tilt = 1
 	launch_normalization = 2
 	launch_align_file = 1
-	launch_position = -17.000000
+	launch_position = -100.000000
 	launch_position_y = 0
 	launch_file = $Launch_filename_2
 end launch_field

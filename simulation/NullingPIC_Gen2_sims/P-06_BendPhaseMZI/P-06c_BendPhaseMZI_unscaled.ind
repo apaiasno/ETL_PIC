@@ -1,5 +1,5 @@
 
-Circuit_xmax = 165.507334
+Circuit_xmax = 165.506978
 Circuit_xmin = -18.700000
 Contrast = 1.02
 Grid_Edge = 0.5
@@ -10,7 +10,7 @@ Monitor_filename_1 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide
 Monitor_filename_2 = D:\\DATA\\ETL_PIC\\simulation\\rsoft_lib\\StraightWaveguide_neff_table\\StraightWaveguide_Wav1p550_Width3p400_ex.m00
 PML_width = 5.0
 Padding = 20.0
-Step_z = 0.1
+Step_z = 0.05
 alpha = 0
 background_alpha = nimag($background_material)
 background_index = nreal($background_material)
@@ -154,11 +154,11 @@ segment 1
 	arc_type = ARC_FREE
 	arc_radius = 7515.384351
 	arc_iangle = 0
-	arc_fangle = 0.198155443
+	arc_fangle = 0.1981552248
 	begin.x = 0.000000
 	begin.z = 0.000000
 	end.x = 0.044946
-	end.z = 25.991641
+	end.z = 25.991613
 end segment
 
 segment 2
@@ -166,12 +166,12 @@ segment 2
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2505.128087
-	arc_iangle = 0.198155443
-	arc_fangle = 0.7926217719
+	arc_iangle = 0.1981552248
+	arc_fangle = 0.7926208993
 	begin.x = 0.029986
-	begin.z = 25.991663
-	end.x = 0.254711
-	end.z = 51.982267
+	begin.z = 25.991634
+	end.x = 0.254710
+	end.z = 51.982210
 end segment
 
 segment 3
@@ -179,12 +179,12 @@ segment 3
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1503.076817
-	arc_iangle = 0.7926217719
-	arc_fangle = 1.783398987
+	arc_iangle = 0.7926208993
+	arc_fangle = 1.783397023
 	begin.x = 0.239751
-	begin.z = 51.982393
-	end.x = 0.823989
-	end.z = 77.967194
+	begin.z = 51.982335
+	end.x = 0.823987
+	end.z = 77.967108
 end segment
 
 segment 4
@@ -192,12 +192,12 @@ segment 4
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1221.899596
-	arc_iangle = 1.783398987
-	arc_fangle = 1.970902028
-	begin.x = 0.809033
-	begin.z = 77.967526
-	end.x = 0.940017
-	end.z = 81.964100
+	arc_iangle = 1.783397023
+	arc_fangle = 1.970899858
+	begin.x = 0.809031
+	begin.z = 77.967440
+	end.x = 0.940015
+	end.z = 81.964010
 end segment
 
 segment 5
@@ -205,12 +205,12 @@ segment 5
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 1.970902028
-	arc_fangle = 17.48355169
-	begin.x = 0.939969
-	begin.z = 81.964102
-	end.x = 55.666187
-	end.z = 401.212144
+	arc_iangle = 1.970899858
+	arc_fangle = 17.48353244
+	begin.x = 0.939967
+	begin.z = 81.964011
+	end.x = 55.666066
+	end.z = 401.211714
 end segment
 
 segment 6
@@ -218,12 +218,12 @@ segment 6
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = 17.48355169
-	arc_fangle = 18.52767641
-	begin.x = 55.666187
-	begin.z = 401.212144
-	end.x = 63.700373
-	end.z = 425.930583
+	arc_iangle = 17.48353244
+	arc_fangle = 18.52765601
+	begin.x = 55.666066
+	begin.z = 401.211714
+	end.x = 63.700234
+	end.z = 425.930129
 end segment
 
 segment 7
@@ -231,12 +231,12 @@ segment 7
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = 18.52767641
-	arc_fangle = 19.17549228
-	begin.x = 63.714598
-	begin.z = 425.925955
-	end.x = 72.112933
-	end.z = 450.523289
+	arc_iangle = 18.52765601
+	arc_fangle = 19.17547117
+	begin.x = 63.714459
+	begin.z = 425.925501
+	end.x = 72.112776
+	end.z = 450.522811
 end segment
 
 segment 8
@@ -244,12 +244,12 @@ segment 8
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = 19.17549228
-	arc_fangle = 19.42699727
-	begin.x = 72.127089
-	begin.z = 450.518451
-	end.x = 80.718244
-	end.z = 475.049229
+	arc_iangle = 19.17547117
+	arc_fangle = 19.42697588
+	begin.x = 72.126932
+	begin.z = 450.517973
+	end.x = 80.718068
+	end.z = 475.048728
 end segment
 
 segment 9
@@ -257,12 +257,12 @@ segment 9
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = 19.42699727
-	arc_fangle = 19.28219137
-	begin.x = 80.732361
-	begin.z = 475.044281
-	end.x = 89.346358
-	end.z = 499.567062
+	arc_iangle = 19.42697588
+	arc_fangle = 19.28217014
+	begin.x = 80.732185
+	begin.z = 475.043779
+	end.x = 89.346163
+	end.z = 499.566537
 end segment
 
 segment 10
@@ -270,12 +270,12 @@ segment 10
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = 19.28219137
-	arc_fangle = 18.74107458
-	begin.x = 89.360471
-	begin.z = 499.562100
-	end.x = 97.827496
-	end.z = 524.135919
+	arc_iangle = 19.28217014
+	arc_fangle = 18.74105395
+	begin.x = 89.360276
+	begin.z = 499.561575
+	end.x = 97.827283
+	end.z = 524.135369
 end segment
 
 segment 11
@@ -283,12 +283,12 @@ segment 11
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = 18.74107458
-	arc_fangle = 17.80364691
-	begin.x = 97.841639
-	begin.z = 524.131041
-	end.x = 105.990838
-	end.z = 548.811875
+	arc_iangle = 18.74105395
+	arc_fangle = 17.80362731
+	begin.x = 97.841426
+	begin.z = 524.130492
+	end.x = 105.990607
+	end.z = 548.811301
 end segment
 
 segment 12
@@ -296,12 +296,12 @@ segment 12
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = 17.80364691
-	arc_fangle = 17.48355169
-	begin.x = 106.005042
-	begin.z = 548.807180
-	end.x = 108.126027
-	end.z = 555.475763
+	arc_iangle = 17.80362731
+	arc_fangle = 17.48353244
+	begin.x = 106.004811
+	begin.z = 548.806607
+	end.x = 108.125792
+	end.z = 555.475182
 end segment
 
 segment 13
@@ -309,12 +309,12 @@ segment 13
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 17.48355169
-	arc_fangle = 1.970902028
-	begin.x = 108.126300
-	begin.z = 555.475676
-	end.x = 162.852519
-	end.z = 874.723718
+	arc_iangle = 17.48353244
+	arc_fangle = 1.970899858
+	begin.x = 108.126065
+	begin.z = 555.475096
+	end.x = 162.852164
+	end.z = 874.722799
 end segment
 
 segment 14
@@ -322,12 +322,12 @@ segment 14
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = 1.970902028
-	arc_fangle = 0.9192536526
-	begin.x = 162.852519
-	begin.z = 874.723718
-	end.x = 163.507986
-	end.z = 900.706779
+	arc_iangle = 1.970899858
+	arc_fangle = 0.9192526406
+	begin.x = 162.852164
+	begin.z = 874.722799
+	end.x = 163.507630
+	end.z = 900.705831
 end segment
 
 segment 15
@@ -335,12 +335,12 @@ segment 15
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = 0.9192536526
-	arc_fangle = 0.2638164182
-	begin.x = 163.493053
-	begin.z = 900.707151
-	end.x = 163.761391
-	end.z = 926.697317
+	arc_iangle = 0.9192526406
+	arc_fangle = 0.2638161277
+	begin.x = 163.492697
+	begin.z = 900.706203
+	end.x = 163.761034
+	end.z = 926.696340
 end segment
 
 segment 16
@@ -348,12 +348,12 @@ segment 16
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = 0.2638164182
-	arc_fangle = 0.004690069656
-	begin.x = 163.746432
-	begin.z = 926.697467
-	end.x = 163.807334
-	end.z = 952.689067
+	arc_iangle = 0.2638161277
+	arc_fangle = 0.004690064493
+	begin.x = 163.746075
+	begin.z = 926.696491
+	end.x = 163.806978
+	end.z = 952.688062
 end segment
 
 segment 17
@@ -361,12 +361,12 @@ segment 17
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = 0.004690069656
-	arc_fangle = -0.155065428
-	begin.x = 163.792375
-	begin.z = 952.689097
-	end.x = 163.756955
-	end.z = 979.680440
+	arc_iangle = 0.004690064493
+	arc_fangle = -0.1550652573
+	begin.x = 163.792018
+	begin.z = 952.688092
+	end.x = 163.756598
+	end.z = 979.679405
 end segment
 
 segment 18
@@ -374,12 +374,12 @@ segment 18
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = -0.155065428
-	arc_fangle = -0.7038035778
-	begin.x = 163.771725
-	begin.z = 979.680455
-	end.x = 163.576919
-	end.z = 1005.671318
+	arc_iangle = -0.1550652573
+	arc_fangle = -0.7038028029
+	begin.x = 163.771369
+	begin.z = 979.679420
+	end.x = 163.576563
+	end.z = 1005.670255
 end segment
 
 segment 19
@@ -387,12 +387,12 @@ segment 19
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = -0.7038035778
-	arc_fangle = -1.648852614
-	begin.x = 163.591878
-	begin.z = 1005.671426
-	end.x = 163.058291
-	end.z = 1031.657346
+	arc_iangle = -0.7038028029
+	arc_fangle = -1.648850798
+	begin.x = 163.591522
+	begin.z = 1005.670363
+	end.x = 163.057936
+	end.z = 1031.656254
 end segment
 
 segment 20
@@ -400,12 +400,12 @@ segment 20
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = -1.648852614
-	arc_fangle = -1.970902028
-	begin.x = 163.073248
-	begin.z = 1031.657649
-	end.x = 162.852237
-	end.z = 1038.651912
+	arc_iangle = -1.648850798
+	arc_fangle = -1.970899858
+	begin.x = 163.072893
+	begin.z = 1031.656557
+	end.x = 162.851883
+	end.z = 1038.650812
 end segment
 
 segment 21
@@ -413,12 +413,12 @@ segment 21
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -1.970902028
-	arc_fangle = -17.48355169
-	begin.x = 162.852519
-	begin.z = 1038.651921
-	end.x = 108.126300
-	end.z = 1357.899963
+	arc_iangle = -1.970899858
+	arc_fangle = -17.48353244
+	begin.x = 162.852164
+	begin.z = 1038.650821
+	end.x = 108.126065
+	end.z = 1357.898524
 end segment
 
 segment 22
@@ -426,12 +426,12 @@ segment 22
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = -17.48355169
-	arc_fangle = -18.52767641
-	begin.x = 108.126300
-	begin.z = 1357.899963
-	end.x = 100.092114
-	end.z = 1382.618402
+	arc_iangle = -17.48353244
+	arc_fangle = -18.52765601
+	begin.x = 108.126065
+	begin.z = 1357.898524
+	end.x = 100.091897
+	end.z = 1382.616939
 end segment
 
 segment 23
@@ -439,12 +439,12 @@ segment 23
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = -18.52767641
-	arc_fangle = -19.17549228
-	begin.x = 100.077889
-	begin.z = 1382.613774
-	end.x = 91.679554
-	end.z = 1407.211109
+	arc_iangle = -18.52765601
+	arc_fangle = -19.17547117
+	begin.x = 100.077672
+	begin.z = 1382.612311
+	end.x = 91.679355
+	end.z = 1407.209621
 end segment
 
 segment 24
@@ -452,12 +452,12 @@ segment 24
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = -19.17549228
-	arc_fangle = -19.42699727
-	begin.x = 91.665398
-	begin.z = 1407.206271
-	end.x = 83.074244
-	end.z = 1431.737049
+	arc_iangle = -19.17547117
+	arc_fangle = -19.42697588
+	begin.x = 91.665199
+	begin.z = 1407.204783
+	end.x = 83.074063
+	end.z = 1431.735538
 end segment
 
 segment 25
@@ -465,12 +465,12 @@ segment 25
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = -19.42699727
-	arc_fangle = -19.28219137
-	begin.x = 83.060126
-	begin.z = 1431.732100
-	end.x = 74.446129
-	end.z = 1456.254882
+	arc_iangle = -19.42697588
+	arc_fangle = -19.28217014
+	begin.x = 83.059945
+	begin.z = 1431.730589
+	end.x = 74.445967
+	end.z = 1456.253347
 end segment
 
 segment 26
@@ -478,12 +478,12 @@ segment 26
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = -19.28219137
-	arc_fangle = -18.74107458
-	begin.x = 74.432016
-	begin.z = 1456.249920
-	end.x = 65.964991
-	end.z = 1480.823738
+	arc_iangle = -19.28217014
+	arc_fangle = -18.74105395
+	begin.x = 74.431854
+	begin.z = 1456.248385
+	end.x = 65.964847
+	end.z = 1480.822179
 end segment
 
 segment 27
@@ -491,12 +491,12 @@ segment 27
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = -18.74107458
-	arc_fangle = -17.80364691
-	begin.x = 65.950849
-	begin.z = 1480.818861
-	end.x = 57.801649
-	end.z = 1505.499694
+	arc_iangle = -18.74105395
+	arc_fangle = -17.80362731
+	begin.x = 65.950705
+	begin.z = 1480.817302
+	end.x = 57.801523
+	end.z = 1505.498111
 end segment
 
 segment 28
@@ -504,12 +504,12 @@ segment 28
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = -17.80364691
-	arc_fangle = -17.48355169
-	begin.x = 57.787445
-	begin.z = 1505.495000
-	end.x = 55.666460
-	end.z = 1512.163582
+	arc_iangle = -17.80362731
+	arc_fangle = -17.48353244
+	begin.x = 57.787319
+	begin.z = 1505.493417
+	end.x = 55.666339
+	end.z = 1512.161992
 end segment
 
 segment 29
@@ -517,12 +517,12 @@ segment 29
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -17.48355169
-	arc_fangle = -1.970902028
-	begin.x = 55.666187
-	begin.z = 1512.163495
-	end.x = 0.939969
-	end.z = 1831.411538
+	arc_iangle = -17.48353244
+	arc_fangle = -1.970899858
+	begin.x = 55.666066
+	begin.z = 1512.161906
+	end.x = 0.939967
+	end.z = 1831.409609
 end segment
 
 segment 30
@@ -530,12 +530,12 @@ segment 30
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = -1.970902028
-	arc_fangle = -0.9192536526
-	begin.x = 0.939969
-	begin.z = 1831.411538
+	arc_iangle = -1.970899858
+	arc_fangle = -0.9192526406
+	begin.x = 0.939967
+	begin.z = 1831.409609
 	end.x = 0.284501
-	end.z = 1857.394598
+	end.z = 1857.392641
 end segment
 
 segment 31
@@ -543,12 +543,12 @@ segment 31
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = -0.9192536526
-	arc_fangle = -0.2638164182
-	begin.x = 0.299435
-	begin.z = 1857.394971
-	end.x = 0.031097
-	end.z = 1883.385136
+	arc_iangle = -0.9192526406
+	arc_fangle = -0.2638161277
+	begin.x = 0.299434
+	begin.z = 1857.393013
+	end.x = 0.031096
+	end.z = 1883.383150
 end segment
 
 segment 32
@@ -556,12 +556,12 @@ segment 32
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = -0.2638164182
-	arc_fangle = -0.004690069656
+	arc_iangle = -0.2638161277
+	arc_fangle = -0.004690064493
 	begin.x = 0.046055
-	begin.z = 1883.385287
+	begin.z = 1883.383301
 	end.x = -0.014847
-	end.z = 1909.376886
+	end.z = 1909.374872
 end segment
 
 segment 33
@@ -569,12 +569,12 @@ segment 33
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = -0.004690069656
-	arc_fangle = 0.155065428
+	arc_iangle = -0.004690064493
+	arc_fangle = 0.1550652573
 	begin.x = 0.000113
-	begin.z = 1909.376917
-	end.x = 0.035533
-	end.z = 1936.368259
+	begin.z = 1909.374902
+	end.x = 0.035532
+	end.z = 1936.366215
 end segment
 
 segment 34
@@ -582,12 +582,12 @@ segment 34
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = 0.155065428
-	arc_fangle = 0.7038035778
+	arc_iangle = 0.1550652573
+	arc_fangle = 0.7038028029
 	begin.x = 0.020762
-	begin.z = 1936.368275
+	begin.z = 1936.366230
 	end.x = 0.215568
-	end.z = 1962.359138
+	end.z = 1962.357065
 end segment
 
 segment 35
@@ -595,12 +595,12 @@ segment 35
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = 0.7038035778
-	arc_fangle = 1.648852614
+	arc_iangle = 0.7038028029
+	arc_fangle = 1.648850798
 	begin.x = 0.200609
-	begin.z = 1962.359246
-	end.x = 0.734196
-	end.z = 1988.345166
+	begin.z = 1962.357173
+	end.x = 0.734194
+	end.z = 1988.343064
 end segment
 
 segment 36
@@ -608,12 +608,12 @@ segment 36
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = 1.648852614
-	arc_fangle = 1.970902028
-	begin.x = 0.719239
-	begin.z = 1988.345468
-	end.x = 0.940250
-	end.z = 1995.339732
+	arc_iangle = 1.648850798
+	arc_fangle = 1.970899858
+	begin.x = 0.719238
+	begin.z = 1988.343367
+	end.x = 0.940248
+	end.z = 1995.337622
 end segment
 
 segment 37
@@ -621,12 +621,12 @@ segment 37
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 1.970902028
-	arc_fangle = 17.48355169
-	begin.x = 0.939969
-	begin.z = 1995.339741
-	end.x = 55.666187
-	end.z = 2314.587783
+	arc_iangle = 1.970899858
+	arc_fangle = 17.48353244
+	begin.x = 0.939967
+	begin.z = 1995.337631
+	end.x = 55.666066
+	end.z = 2314.585334
 end segment
 
 segment 38
@@ -634,12 +634,12 @@ segment 38
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = 17.48355169
-	arc_fangle = 18.52767641
-	begin.x = 55.666187
-	begin.z = 2314.587783
-	end.x = 63.700373
-	end.z = 2339.306222
+	arc_iangle = 17.48353244
+	arc_fangle = 18.52765601
+	begin.x = 55.666066
+	begin.z = 2314.585334
+	end.x = 63.700234
+	end.z = 2339.303749
 end segment
 
 segment 39
@@ -647,12 +647,12 @@ segment 39
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = 18.52767641
-	arc_fangle = 19.17549228
-	begin.x = 63.714598
-	begin.z = 2339.301594
-	end.x = 72.112933
-	end.z = 2363.898928
+	arc_iangle = 18.52765601
+	arc_fangle = 19.17547117
+	begin.x = 63.714459
+	begin.z = 2339.299121
+	end.x = 72.112776
+	end.z = 2363.896431
 end segment
 
 segment 40
@@ -660,12 +660,12 @@ segment 40
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = 19.17549228
-	arc_fangle = 19.42699727
-	begin.x = 72.127089
-	begin.z = 2363.894090
-	end.x = 80.718244
-	end.z = 2388.424869
+	arc_iangle = 19.17547117
+	arc_fangle = 19.42697588
+	begin.x = 72.126932
+	begin.z = 2363.891593
+	end.x = 80.718068
+	end.z = 2388.422348
 end segment
 
 segment 41
@@ -673,12 +673,12 @@ segment 41
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = 19.42699727
-	arc_fangle = 19.28219137
-	begin.x = 80.732361
-	begin.z = 2388.419920
-	end.x = 89.346358
-	end.z = 2412.942701
+	arc_iangle = 19.42697588
+	arc_fangle = 19.28217014
+	begin.x = 80.732185
+	begin.z = 2388.417399
+	end.x = 89.346163
+	end.z = 2412.940157
 end segment
 
 segment 42
@@ -686,12 +686,12 @@ segment 42
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = 19.28219137
-	arc_fangle = 18.74107458
-	begin.x = 89.360471
-	begin.z = 2412.937739
-	end.x = 97.827496
-	end.z = 2437.511558
+	arc_iangle = 19.28217014
+	arc_fangle = 18.74105395
+	begin.x = 89.360276
+	begin.z = 2412.935195
+	end.x = 97.827283
+	end.z = 2437.508989
 end segment
 
 segment 43
@@ -699,12 +699,12 @@ segment 43
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = 18.74107458
-	arc_fangle = 17.80364691
-	begin.x = 97.841639
-	begin.z = 2437.506680
-	end.x = 105.990838
-	end.z = 2462.187514
+	arc_iangle = 18.74105395
+	arc_fangle = 17.80362731
+	begin.x = 97.841426
+	begin.z = 2437.504112
+	end.x = 105.990607
+	end.z = 2462.184921
 end segment
 
 segment 44
@@ -712,12 +712,12 @@ segment 44
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = 17.80364691
-	arc_fangle = 17.48355169
-	begin.x = 106.005042
-	begin.z = 2462.182820
-	end.x = 108.126027
-	end.z = 2468.851402
+	arc_iangle = 17.80362731
+	arc_fangle = 17.48353244
+	begin.x = 106.004811
+	begin.z = 2462.180227
+	end.x = 108.125792
+	end.z = 2468.848802
 end segment
 
 segment 45
@@ -725,12 +725,12 @@ segment 45
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 17.48355169
-	arc_fangle = 1.970902028
-	begin.x = 108.126300
-	begin.z = 2468.851315
-	end.x = 162.852519
-	end.z = 2788.099357
+	arc_iangle = 17.48353244
+	arc_fangle = 1.970899858
+	begin.x = 108.126065
+	begin.z = 2468.848716
+	end.x = 162.852164
+	end.z = 2788.096419
 end segment
 
 segment 46
@@ -738,12 +738,12 @@ segment 46
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = 1.970902028
-	arc_fangle = 0.9192536526
-	begin.x = 162.852519
-	begin.z = 2788.099357
-	end.x = 163.507986
-	end.z = 2814.082418
+	arc_iangle = 1.970899858
+	arc_fangle = 0.9192526406
+	begin.x = 162.852164
+	begin.z = 2788.096419
+	end.x = 163.507630
+	end.z = 2814.079451
 end segment
 
 segment 47
@@ -751,12 +751,12 @@ segment 47
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = 0.9192536526
-	arc_fangle = 0.2638164182
-	begin.x = 163.493053
-	begin.z = 2814.082790
-	end.x = 163.761391
-	end.z = 2840.072956
+	arc_iangle = 0.9192526406
+	arc_fangle = 0.2638161277
+	begin.x = 163.492697
+	begin.z = 2814.079823
+	end.x = 163.761034
+	end.z = 2840.069960
 end segment
 
 segment 48
@@ -764,12 +764,12 @@ segment 48
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = 0.2638164182
-	arc_fangle = 0.004690069656
-	begin.x = 163.746432
-	begin.z = 2840.073106
-	end.x = 163.807334
-	end.z = 2866.064706
+	arc_iangle = 0.2638161277
+	arc_fangle = 0.004690064493
+	begin.x = 163.746075
+	begin.z = 2840.070111
+	end.x = 163.806978
+	end.z = 2866.061682
 end segment
 
 segment 49
@@ -777,12 +777,12 @@ segment 49
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = 0.004690069656
-	arc_fangle = -0.155065428
-	begin.x = 163.792375
-	begin.z = 2866.064736
-	end.x = 163.756955
-	end.z = 2893.056079
+	arc_iangle = 0.004690064493
+	arc_fangle = -0.1550652573
+	begin.x = 163.792018
+	begin.z = 2866.061712
+	end.x = 163.756598
+	end.z = 2893.053025
 end segment
 
 segment 50
@@ -790,12 +790,12 @@ segment 50
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = -0.155065428
-	arc_fangle = -0.7038035778
-	begin.x = 163.771725
-	begin.z = 2893.056094
-	end.x = 163.576919
-	end.z = 2919.046957
+	arc_iangle = -0.1550652573
+	arc_fangle = -0.7038028029
+	begin.x = 163.771369
+	begin.z = 2893.053040
+	end.x = 163.576563
+	end.z = 2919.043875
 end segment
 
 segment 51
@@ -803,12 +803,12 @@ segment 51
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = -0.7038035778
-	arc_fangle = -1.648852614
-	begin.x = 163.591878
-	begin.z = 2919.047065
-	end.x = 163.058291
-	end.z = 2945.032985
+	arc_iangle = -0.7038028029
+	arc_fangle = -1.648850798
+	begin.x = 163.591522
+	begin.z = 2919.043983
+	end.x = 163.057936
+	end.z = 2945.029874
 end segment
 
 segment 52
@@ -816,12 +816,12 @@ segment 52
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = -1.648852614
-	arc_fangle = -1.970902028
-	begin.x = 163.073248
-	begin.z = 2945.033288
-	end.x = 162.852237
-	end.z = 2952.027551
+	arc_iangle = -1.648850798
+	arc_fangle = -1.970899858
+	begin.x = 163.072893
+	begin.z = 2945.030177
+	end.x = 162.851883
+	end.z = 2952.024432
 end segment
 
 segment 53
@@ -829,12 +829,12 @@ segment 53
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -1.970902028
-	arc_fangle = -17.48355169
-	begin.x = 162.852519
-	begin.z = 2952.027560
-	end.x = 108.126300
-	end.z = 3271.275602
+	arc_iangle = -1.970899858
+	arc_fangle = -17.48353244
+	begin.x = 162.852164
+	begin.z = 2952.024441
+	end.x = 108.126065
+	end.z = 3271.272144
 end segment
 
 segment 54
@@ -842,12 +842,12 @@ segment 54
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = -17.48355169
-	arc_fangle = -18.52767641
-	begin.x = 108.126300
-	begin.z = 3271.275602
-	end.x = 100.092114
-	end.z = 3295.994041
+	arc_iangle = -17.48353244
+	arc_fangle = -18.52765601
+	begin.x = 108.126065
+	begin.z = 3271.272144
+	end.x = 100.091897
+	end.z = 3295.990559
 end segment
 
 segment 55
@@ -855,12 +855,12 @@ segment 55
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = -18.52767641
-	arc_fangle = -19.17549228
-	begin.x = 100.077889
-	begin.z = 3295.989413
-	end.x = 91.679554
-	end.z = 3320.586748
+	arc_iangle = -18.52765601
+	arc_fangle = -19.17547117
+	begin.x = 100.077672
+	begin.z = 3295.985931
+	end.x = 91.679355
+	end.z = 3320.583241
 end segment
 
 segment 56
@@ -868,12 +868,12 @@ segment 56
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = -19.17549228
-	arc_fangle = -19.42699727
-	begin.x = 91.665398
-	begin.z = 3320.581910
-	end.x = 83.074244
-	end.z = 3345.112688
+	arc_iangle = -19.17547117
+	arc_fangle = -19.42697588
+	begin.x = 91.665199
+	begin.z = 3320.578403
+	end.x = 83.074063
+	end.z = 3345.109158
 end segment
 
 segment 57
@@ -881,12 +881,12 @@ segment 57
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = -19.42699727
-	arc_fangle = -19.28219137
-	begin.x = 83.060126
-	begin.z = 3345.107739
-	end.x = 74.446129
-	end.z = 3369.630521
+	arc_iangle = -19.42697588
+	arc_fangle = -19.28217014
+	begin.x = 83.059945
+	begin.z = 3345.104209
+	end.x = 74.445967
+	end.z = 3369.626967
 end segment
 
 segment 58
@@ -894,12 +894,12 @@ segment 58
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = -19.28219137
-	arc_fangle = -18.74107458
-	begin.x = 74.432016
-	begin.z = 3369.625559
-	end.x = 65.964991
-	end.z = 3394.199377
+	arc_iangle = -19.28217014
+	arc_fangle = -18.74105395
+	begin.x = 74.431854
+	begin.z = 3369.622005
+	end.x = 65.964847
+	end.z = 3394.195799
 end segment
 
 segment 59
@@ -907,12 +907,12 @@ segment 59
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = -18.74107458
-	arc_fangle = -17.80364691
-	begin.x = 65.950849
-	begin.z = 3394.194500
-	end.x = 57.801649
-	end.z = 3418.875333
+	arc_iangle = -18.74105395
+	arc_fangle = -17.80362731
+	begin.x = 65.950705
+	begin.z = 3394.190922
+	end.x = 57.801523
+	end.z = 3418.871731
 end segment
 
 segment 60
@@ -920,12 +920,12 @@ segment 60
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = -17.80364691
-	arc_fangle = -17.48355169
-	begin.x = 57.787445
-	begin.z = 3418.870639
-	end.x = 55.666460
-	end.z = 3425.539221
+	arc_iangle = -17.80362731
+	arc_fangle = -17.48353244
+	begin.x = 57.787319
+	begin.z = 3418.867037
+	end.x = 55.666339
+	end.z = 3425.535612
 end segment
 
 segment 61
@@ -933,12 +933,12 @@ segment 61
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -17.48355169
-	arc_fangle = -1.970902028
-	begin.x = 55.666187
-	begin.z = 3425.539134
-	end.x = 0.939969
-	end.z = 3744.787177
+	arc_iangle = -17.48353244
+	arc_fangle = -1.970899858
+	begin.x = 55.666066
+	begin.z = 3425.535526
+	end.x = 0.939967
+	end.z = 3744.783229
 end segment
 
 segment 62
@@ -946,12 +946,12 @@ segment 62
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = -1.970902028
-	arc_fangle = -0.9192536526
-	begin.x = 0.939969
-	begin.z = 3744.787177
+	arc_iangle = -1.970899858
+	arc_fangle = -0.9192526406
+	begin.x = 0.939967
+	begin.z = 3744.783229
 	end.x = 0.284501
-	end.z = 3770.770237
+	end.z = 3770.766261
 end segment
 
 segment 63
@@ -959,12 +959,12 @@ segment 63
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = -0.9192536526
-	arc_fangle = -0.2638164182
-	begin.x = 0.299435
-	begin.z = 3770.770610
-	end.x = 0.031097
-	end.z = 3796.760776
+	arc_iangle = -0.9192526406
+	arc_fangle = -0.2638161277
+	begin.x = 0.299434
+	begin.z = 3770.766633
+	end.x = 0.031096
+	end.z = 3796.756770
 end segment
 
 segment 64
@@ -972,12 +972,12 @@ segment 64
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = -0.2638164182
-	arc_fangle = -0.004690069656
+	arc_iangle = -0.2638161277
+	arc_fangle = -0.004690064493
 	begin.x = 0.046055
-	begin.z = 3796.760926
+	begin.z = 3796.756921
 	end.x = -0.014847
-	end.z = 3822.752525
+	end.z = 3822.748492
 end segment
 
 segment 65
@@ -985,12 +985,12 @@ segment 65
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = -0.004690069656
-	arc_fangle = 0.155065428
+	arc_iangle = -0.004690064493
+	arc_fangle = 0.1550652573
 	begin.x = 0.000113
-	begin.z = 3822.752556
-	end.x = 0.035533
-	end.z = 3849.743898
+	begin.z = 3822.748522
+	end.x = 0.035532
+	end.z = 3849.739835
 end segment
 
 segment 66
@@ -998,12 +998,12 @@ segment 66
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = 0.155065428
-	arc_fangle = 0.7038035778
+	arc_iangle = 0.1550652573
+	arc_fangle = 0.7038028029
 	begin.x = 0.020762
-	begin.z = 3849.743914
+	begin.z = 3849.739850
 	end.x = 0.215568
-	end.z = 3875.734777
+	end.z = 3875.730685
 end segment
 
 segment 67
@@ -1011,12 +1011,12 @@ segment 67
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = 0.7038035778
-	arc_fangle = 1.648852614
+	arc_iangle = 0.7038028029
+	arc_fangle = 1.648850798
 	begin.x = 0.200609
-	begin.z = 3875.734885
-	end.x = 0.734196
-	end.z = 3901.720805
+	begin.z = 3875.730793
+	end.x = 0.734194
+	end.z = 3901.716684
 end segment
 
 segment 68
@@ -1024,12 +1024,12 @@ segment 68
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = 1.648852614
-	arc_fangle = 1.970902028
-	begin.x = 0.719239
-	begin.z = 3901.721108
-	end.x = 0.940250
-	end.z = 3908.715371
+	arc_iangle = 1.648850798
+	arc_fangle = 1.970899858
+	begin.x = 0.719238
+	begin.z = 3901.716987
+	end.x = 0.940248
+	end.z = 3908.711242
 end segment
 
 segment 69
@@ -1037,12 +1037,12 @@ segment 69
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 1.970902028
-	arc_fangle = 17.48355169
-	begin.x = 0.939969
-	begin.z = 3908.715380
-	end.x = 55.666187
-	end.z = 4227.963422
+	arc_iangle = 1.970899858
+	arc_fangle = 17.48353244
+	begin.x = 0.939967
+	begin.z = 3908.711251
+	end.x = 55.666066
+	end.z = 4227.958954
 end segment
 
 segment 70
@@ -1050,12 +1050,12 @@ segment 70
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = 17.48355169
-	arc_fangle = 18.52767641
-	begin.x = 55.666187
-	begin.z = 4227.963422
-	end.x = 63.700373
-	end.z = 4252.681861
+	arc_iangle = 17.48353244
+	arc_fangle = 18.52765601
+	begin.x = 55.666066
+	begin.z = 4227.958954
+	end.x = 63.700234
+	end.z = 4252.677369
 end segment
 
 segment 71
@@ -1063,12 +1063,12 @@ segment 71
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = 18.52767641
-	arc_fangle = 19.17549228
-	begin.x = 63.714598
-	begin.z = 4252.677233
-	end.x = 72.112933
-	end.z = 4277.274567
+	arc_iangle = 18.52765601
+	arc_fangle = 19.17547117
+	begin.x = 63.714459
+	begin.z = 4252.672741
+	end.x = 72.112776
+	end.z = 4277.270051
 end segment
 
 segment 72
@@ -1076,12 +1076,12 @@ segment 72
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = 19.17549228
-	arc_fangle = 19.42699727
-	begin.x = 72.127089
-	begin.z = 4277.269729
-	end.x = 80.718244
-	end.z = 4301.800508
+	arc_iangle = 19.17547117
+	arc_fangle = 19.42697588
+	begin.x = 72.126932
+	begin.z = 4277.265213
+	end.x = 80.718068
+	end.z = 4301.795968
 end segment
 
 segment 73
@@ -1089,12 +1089,12 @@ segment 73
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = 19.42699727
-	arc_fangle = 19.28219137
-	begin.x = 80.732361
-	begin.z = 4301.795559
-	end.x = 89.346358
-	end.z = 4326.318340
+	arc_iangle = 19.42697588
+	arc_fangle = 19.28217014
+	begin.x = 80.732185
+	begin.z = 4301.791019
+	end.x = 89.346163
+	end.z = 4326.313777
 end segment
 
 segment 74
@@ -1102,12 +1102,12 @@ segment 74
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = 19.28219137
-	arc_fangle = 18.74107458
-	begin.x = 89.360471
-	begin.z = 4326.313378
-	end.x = 97.827496
-	end.z = 4350.887197
+	arc_iangle = 19.28217014
+	arc_fangle = 18.74105395
+	begin.x = 89.360276
+	begin.z = 4326.308815
+	end.x = 97.827283
+	end.z = 4350.882609
 end segment
 
 segment 75
@@ -1115,12 +1115,12 @@ segment 75
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = 18.74107458
-	arc_fangle = 17.80364691
-	begin.x = 97.841639
-	begin.z = 4350.882319
-	end.x = 105.990838
-	end.z = 4375.563153
+	arc_iangle = 18.74105395
+	arc_fangle = 17.80362731
+	begin.x = 97.841426
+	begin.z = 4350.877732
+	end.x = 105.990607
+	end.z = 4375.558541
 end segment
 
 segment 76
@@ -1128,12 +1128,12 @@ segment 76
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = 17.80364691
-	arc_fangle = 17.48355169
-	begin.x = 106.005042
-	begin.z = 4375.558459
-	end.x = 108.126027
-	end.z = 4382.227041
+	arc_iangle = 17.80362731
+	arc_fangle = 17.48353244
+	begin.x = 106.004811
+	begin.z = 4375.553847
+	end.x = 108.125792
+	end.z = 4382.222422
 end segment
 
 segment 77
@@ -1141,12 +1141,12 @@ segment 77
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 17.48355169
-	arc_fangle = 1.970902028
-	begin.x = 108.126300
-	begin.z = 4382.226954
-	end.x = 162.852519
-	end.z = 4701.474996
+	arc_iangle = 17.48353244
+	arc_fangle = 1.970899858
+	begin.x = 108.126065
+	begin.z = 4382.222336
+	end.x = 162.852164
+	end.z = 4701.470039
 end segment
 
 segment 78
@@ -1154,12 +1154,12 @@ segment 78
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = 1.970902028
-	arc_fangle = 0.9192536526
-	begin.x = 162.852519
-	begin.z = 4701.474996
-	end.x = 163.507986
-	end.z = 4727.458057
+	arc_iangle = 1.970899858
+	arc_fangle = 0.9192526406
+	begin.x = 162.852164
+	begin.z = 4701.470039
+	end.x = 163.507630
+	end.z = 4727.453071
 end segment
 
 segment 79
@@ -1167,12 +1167,12 @@ segment 79
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = 0.9192536526
-	arc_fangle = 0.2638164182
-	begin.x = 163.493053
-	begin.z = 4727.458429
-	end.x = 163.761391
-	end.z = 4753.448595
+	arc_iangle = 0.9192526406
+	arc_fangle = 0.2638161277
+	begin.x = 163.492697
+	begin.z = 4727.453443
+	end.x = 163.761034
+	end.z = 4753.443580
 end segment
 
 segment 80
@@ -1180,12 +1180,12 @@ segment 80
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = 0.2638164182
-	arc_fangle = 0.004690069656
-	begin.x = 163.746432
-	begin.z = 4753.448745
-	end.x = 163.807334
-	end.z = 4779.440345
+	arc_iangle = 0.2638161277
+	arc_fangle = 0.004690064493
+	begin.x = 163.746075
+	begin.z = 4753.443731
+	end.x = 163.806978
+	end.z = 4779.435301
 end segment
 
 segment 81
@@ -1193,12 +1193,12 @@ segment 81
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = 0.004690069656
-	arc_fangle = -0.155065428
-	begin.x = 163.792375
-	begin.z = 4779.440375
-	end.x = 163.756955
-	end.z = 4806.431718
+	arc_iangle = 0.004690064493
+	arc_fangle = -0.1550652573
+	begin.x = 163.792018
+	begin.z = 4779.435332
+	end.x = 163.756598
+	end.z = 4806.426645
 end segment
 
 segment 82
@@ -1206,12 +1206,12 @@ segment 82
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = -0.155065428
-	arc_fangle = -0.7038035778
-	begin.x = 163.771725
-	begin.z = 4806.431733
-	end.x = 163.576919
-	end.z = 4832.422597
+	arc_iangle = -0.1550652573
+	arc_fangle = -0.7038028029
+	begin.x = 163.771369
+	begin.z = 4806.426660
+	end.x = 163.576563
+	end.z = 4832.417495
 end segment
 
 segment 83
@@ -1219,12 +1219,12 @@ segment 83
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = -0.7038035778
-	arc_fangle = -1.648852614
-	begin.x = 163.591878
-	begin.z = 4832.422704
-	end.x = 163.058291
-	end.z = 4858.408624
+	arc_iangle = -0.7038028029
+	arc_fangle = -1.648850798
+	begin.x = 163.591522
+	begin.z = 4832.417603
+	end.x = 163.057936
+	end.z = 4858.403494
 end segment
 
 segment 84
@@ -1232,12 +1232,12 @@ segment 84
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = -1.648852614
-	arc_fangle = -1.970902028
-	begin.x = 163.073248
-	begin.z = 4858.408927
-	end.x = 162.852237
-	end.z = 4865.403190
+	arc_iangle = -1.648850798
+	arc_fangle = -1.970899858
+	begin.x = 163.072893
+	begin.z = 4858.403797
+	end.x = 162.851883
+	end.z = 4865.398052
 end segment
 
 segment 85
@@ -1245,12 +1245,12 @@ segment 85
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -1.970902028
-	arc_fangle = -17.48355169
-	begin.x = 162.852519
-	begin.z = 4865.403199
-	end.x = 108.126300
-	end.z = 5184.651241
+	arc_iangle = -1.970899858
+	arc_fangle = -17.48353244
+	begin.x = 162.852164
+	begin.z = 4865.398061
+	end.x = 108.126065
+	end.z = 5184.645764
 end segment
 
 segment 86
@@ -1258,12 +1258,12 @@ segment 86
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = -17.48355169
-	arc_fangle = -18.52767641
-	begin.x = 108.126300
-	begin.z = 5184.651241
-	end.x = 100.092114
-	end.z = 5209.369680
+	arc_iangle = -17.48353244
+	arc_fangle = -18.52765601
+	begin.x = 108.126065
+	begin.z = 5184.645764
+	end.x = 100.091897
+	end.z = 5209.364179
 end segment
 
 segment 87
@@ -1271,12 +1271,12 @@ segment 87
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = -18.52767641
-	arc_fangle = -19.17549228
-	begin.x = 100.077889
-	begin.z = 5209.365052
-	end.x = 91.679554
-	end.z = 5233.962387
+	arc_iangle = -18.52765601
+	arc_fangle = -19.17547117
+	begin.x = 100.077672
+	begin.z = 5209.359551
+	end.x = 91.679355
+	end.z = 5233.956861
 end segment
 
 segment 88
@@ -1284,12 +1284,12 @@ segment 88
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = -19.17549228
-	arc_fangle = -19.42699727
-	begin.x = 91.665398
-	begin.z = 5233.957549
-	end.x = 83.074244
-	end.z = 5258.488327
+	arc_iangle = -19.17547117
+	arc_fangle = -19.42697588
+	begin.x = 91.665199
+	begin.z = 5233.952023
+	end.x = 83.074063
+	end.z = 5258.482778
 end segment
 
 segment 89
@@ -1297,12 +1297,12 @@ segment 89
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = -19.42699727
-	arc_fangle = -19.28219137
-	begin.x = 83.060126
-	begin.z = 5258.483378
-	end.x = 74.446129
-	end.z = 5283.006160
+	arc_iangle = -19.42697588
+	arc_fangle = -19.28217014
+	begin.x = 83.059945
+	begin.z = 5258.477829
+	end.x = 74.445967
+	end.z = 5283.000587
 end segment
 
 segment 90
@@ -1310,12 +1310,12 @@ segment 90
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = -19.28219137
-	arc_fangle = -18.74107458
-	begin.x = 74.432016
-	begin.z = 5283.001198
-	end.x = 65.964991
-	end.z = 5307.575016
+	arc_iangle = -19.28217014
+	arc_fangle = -18.74105395
+	begin.x = 74.431854
+	begin.z = 5282.995625
+	end.x = 65.964847
+	end.z = 5307.569419
 end segment
 
 segment 91
@@ -1323,12 +1323,12 @@ segment 91
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = -18.74107458
-	arc_fangle = -17.80364691
-	begin.x = 65.950849
-	begin.z = 5307.570139
-	end.x = 57.801649
-	end.z = 5332.250973
+	arc_iangle = -18.74105395
+	arc_fangle = -17.80362731
+	begin.x = 65.950705
+	begin.z = 5307.564542
+	end.x = 57.801523
+	end.z = 5332.245351
 end segment
 
 segment 92
@@ -1336,12 +1336,12 @@ segment 92
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = -17.80364691
-	arc_fangle = -17.48355169
-	begin.x = 57.787445
-	begin.z = 5332.246278
-	end.x = 55.666460
-	end.z = 5338.914860
+	arc_iangle = -17.80362731
+	arc_fangle = -17.48353244
+	begin.x = 57.787319
+	begin.z = 5332.240657
+	end.x = 55.666339
+	end.z = 5338.909232
 end segment
 
 segment 93
@@ -1349,12 +1349,12 @@ segment 93
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -17.48355169
-	arc_fangle = -1.970902028
-	begin.x = 55.666187
-	begin.z = 5338.914773
-	end.x = 0.939969
-	end.z = 5658.162816
+	arc_iangle = -17.48353244
+	arc_fangle = -1.970899858
+	begin.x = 55.666066
+	begin.z = 5338.909146
+	end.x = 0.939967
+	end.z = 5658.156849
 end segment
 
 segment 94
@@ -1362,12 +1362,12 @@ segment 94
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = -1.970902028
-	arc_fangle = -0.9192536526
-	begin.x = 0.939969
-	begin.z = 5658.162816
+	arc_iangle = -1.970899858
+	arc_fangle = -0.9192526406
+	begin.x = 0.939967
+	begin.z = 5658.156849
 	end.x = 0.284501
-	end.z = 5684.145876
+	end.z = 5684.139881
 end segment
 
 segment 95
@@ -1375,12 +1375,12 @@ segment 95
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = -0.9192536526
-	arc_fangle = -0.2638164182
-	begin.x = 0.299435
-	begin.z = 5684.146249
-	end.x = 0.031097
-	end.z = 5710.136415
+	arc_iangle = -0.9192526406
+	arc_fangle = -0.2638161277
+	begin.x = 0.299434
+	begin.z = 5684.140253
+	end.x = 0.031096
+	end.z = 5710.130390
 end segment
 
 segment 96
@@ -1388,12 +1388,12 @@ segment 96
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = -0.2638164182
-	arc_fangle = -0.004690069656
+	arc_iangle = -0.2638161277
+	arc_fangle = -0.004690064493
 	begin.x = 0.046055
-	begin.z = 5710.136565
+	begin.z = 5710.130541
 	end.x = -0.014847
-	end.z = 5736.128164
+	end.z = 5736.122111
 end segment
 
 segment 97
@@ -1401,12 +1401,12 @@ segment 97
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = -0.004690069656
-	arc_fangle = 0.155065428
+	arc_iangle = -0.004690064493
+	arc_fangle = 0.1550652573
 	begin.x = 0.000113
-	begin.z = 5736.128195
-	end.x = 0.035533
-	end.z = 5763.119537
+	begin.z = 5736.122142
+	end.x = 0.035532
+	end.z = 5763.113455
 end segment
 
 segment 98
@@ -1414,12 +1414,12 @@ segment 98
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = 0.155065428
-	arc_fangle = 0.7038035778
+	arc_iangle = 0.1550652573
+	arc_fangle = 0.7038028029
 	begin.x = 0.020762
-	begin.z = 5763.119553
+	begin.z = 5763.113470
 	end.x = 0.215568
-	end.z = 5789.110416
+	end.z = 5789.104305
 end segment
 
 segment 99
@@ -1427,12 +1427,12 @@ segment 99
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = 0.7038035778
-	arc_fangle = 1.648852614
+	arc_iangle = 0.7038028029
+	arc_fangle = 1.648850798
 	begin.x = 0.200609
-	begin.z = 5789.110524
-	end.x = 0.734196
-	end.z = 5815.096444
+	begin.z = 5789.104413
+	end.x = 0.734194
+	end.z = 5815.090304
 end segment
 
 segment 100
@@ -1440,12 +1440,12 @@ segment 100
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = 1.648852614
-	arc_fangle = 1.970902028
-	begin.x = 0.719239
-	begin.z = 5815.096747
-	end.x = 0.940250
-	end.z = 5822.091010
+	arc_iangle = 1.648850798
+	arc_fangle = 1.970899858
+	begin.x = 0.719238
+	begin.z = 5815.090607
+	end.x = 0.940248
+	end.z = 5822.084862
 end segment
 
 segment 101
@@ -1453,12 +1453,12 @@ segment 101
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 1.970902028
-	arc_fangle = 17.48355169
-	begin.x = 0.939969
-	begin.z = 5822.091019
-	end.x = 55.666187
-	end.z = 6141.339061
+	arc_iangle = 1.970899858
+	arc_fangle = 17.48353244
+	begin.x = 0.939967
+	begin.z = 5822.084871
+	end.x = 55.666066
+	end.z = 6141.332574
 end segment
 
 segment 102
@@ -1466,12 +1466,12 @@ segment 102
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = 17.48355169
-	arc_fangle = 18.52767641
-	begin.x = 55.666187
-	begin.z = 6141.339061
-	end.x = 63.700373
-	end.z = 6166.057500
+	arc_iangle = 17.48353244
+	arc_fangle = 18.52765601
+	begin.x = 55.666066
+	begin.z = 6141.332574
+	end.x = 63.700234
+	end.z = 6166.050989
 end segment
 
 segment 103
@@ -1479,12 +1479,12 @@ segment 103
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = 18.52767641
-	arc_fangle = 19.17549228
-	begin.x = 63.714598
-	begin.z = 6166.052872
-	end.x = 72.112933
-	end.z = 6190.650206
+	arc_iangle = 18.52765601
+	arc_fangle = 19.17547117
+	begin.x = 63.714459
+	begin.z = 6166.046361
+	end.x = 72.112776
+	end.z = 6190.643671
 end segment
 
 segment 104
@@ -1492,12 +1492,12 @@ segment 104
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = 19.17549228
-	arc_fangle = 19.42699727
-	begin.x = 72.127089
-	begin.z = 6190.645368
-	end.x = 80.718244
-	end.z = 6215.176147
+	arc_iangle = 19.17547117
+	arc_fangle = 19.42697588
+	begin.x = 72.126932
+	begin.z = 6190.638833
+	end.x = 80.718068
+	end.z = 6215.169588
 end segment
 
 segment 105
@@ -1505,12 +1505,12 @@ segment 105
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = 19.42699727
-	arc_fangle = 19.28219137
-	begin.x = 80.732361
-	begin.z = 6215.171198
-	end.x = 89.346358
-	end.z = 6239.693979
+	arc_iangle = 19.42697588
+	arc_fangle = 19.28217014
+	begin.x = 80.732185
+	begin.z = 6215.164639
+	end.x = 89.346163
+	end.z = 6239.687397
 end segment
 
 segment 106
@@ -1518,12 +1518,12 @@ segment 106
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = 19.28219137
-	arc_fangle = 18.74107458
-	begin.x = 89.360471
-	begin.z = 6239.689017
-	end.x = 97.827496
-	end.z = 6264.262836
+	arc_iangle = 19.28217014
+	arc_fangle = 18.74105395
+	begin.x = 89.360276
+	begin.z = 6239.682435
+	end.x = 97.827283
+	end.z = 6264.256229
 end segment
 
 segment 107
@@ -1531,12 +1531,12 @@ segment 107
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = 18.74107458
-	arc_fangle = 17.80364691
-	begin.x = 97.841639
-	begin.z = 6264.257958
-	end.x = 105.990838
-	end.z = 6288.938792
+	arc_iangle = 18.74105395
+	arc_fangle = 17.80362731
+	begin.x = 97.841426
+	begin.z = 6264.251352
+	end.x = 105.990607
+	end.z = 6288.932161
 end segment
 
 segment 108
@@ -1544,12 +1544,12 @@ segment 108
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = 17.80364691
-	arc_fangle = 17.48355169
-	begin.x = 106.005042
-	begin.z = 6288.934098
-	end.x = 108.126027
-	end.z = 6295.602680
+	arc_iangle = 17.80362731
+	arc_fangle = 17.48353244
+	begin.x = 106.004811
+	begin.z = 6288.927467
+	end.x = 108.125792
+	end.z = 6295.596042
 end segment
 
 segment 109
@@ -1557,12 +1557,12 @@ segment 109
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = 17.48355169
-	arc_fangle = 1.970902028
-	begin.x = 108.126300
-	begin.z = 6295.602593
-	end.x = 162.852519
-	end.z = 6614.850635
+	arc_iangle = 17.48353244
+	arc_fangle = 1.970899858
+	begin.x = 108.126065
+	begin.z = 6295.595956
+	end.x = 162.852164
+	end.z = 6614.843659
 end segment
 
 segment 110
@@ -1570,12 +1570,12 @@ segment 110
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = 1.970902028
-	arc_fangle = 0.9192536526
-	begin.x = 162.852519
-	begin.z = 6614.850635
-	end.x = 163.507986
-	end.z = 6640.833696
+	arc_iangle = 1.970899858
+	arc_fangle = 0.9192526406
+	begin.x = 162.852164
+	begin.z = 6614.843659
+	end.x = 163.507630
+	end.z = 6640.826691
 end segment
 
 segment 111
@@ -1583,12 +1583,12 @@ segment 111
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = 0.9192536526
-	arc_fangle = 0.2638164182
-	begin.x = 163.493053
-	begin.z = 6640.834068
-	end.x = 163.761391
-	end.z = 6666.824234
+	arc_iangle = 0.9192526406
+	arc_fangle = 0.2638161277
+	begin.x = 163.492697
+	begin.z = 6640.827063
+	end.x = 163.761034
+	end.z = 6666.817200
 end segment
 
 segment 112
@@ -1596,12 +1596,12 @@ segment 112
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = 0.2638164182
-	arc_fangle = 0.004690069656
-	begin.x = 163.746432
-	begin.z = 6666.824384
-	end.x = 163.807334
-	end.z = 6692.815984
+	arc_iangle = 0.2638161277
+	arc_fangle = 0.004690064493
+	begin.x = 163.746075
+	begin.z = 6666.817351
+	end.x = 163.806978
+	end.z = 6692.808921
 end segment
 
 segment 113
@@ -1609,12 +1609,12 @@ segment 113
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 9680.366881
-	arc_iangle = 0.004690069656
-	arc_fangle = -0.155065428
-	begin.x = 163.792375
-	begin.z = 6692.816014
-	end.x = 163.756955
-	end.z = 6719.807357
+	arc_iangle = 0.004690064493
+	arc_fangle = -0.1550652573
+	begin.x = 163.792018
+	begin.z = 6692.808952
+	end.x = 163.756598
+	end.z = 6719.800265
 end segment
 
 segment 114
@@ -1622,12 +1622,12 @@ segment 114
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2713.888767
-	arc_iangle = -0.155065428
-	arc_fangle = -0.7038035778
-	begin.x = 163.771725
-	begin.z = 6719.807372
-	end.x = 163.576919
-	end.z = 6745.798236
+	arc_iangle = -0.1550652573
+	arc_fangle = -0.7038028029
+	begin.x = 163.771369
+	begin.z = 6719.800280
+	end.x = 163.576563
+	end.z = 6745.791115
 end segment
 
 segment 115
@@ -1635,12 +1635,12 @@ segment 115
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1575.806346
-	arc_iangle = -0.7038035778
-	arc_fangle = -1.648852614
-	begin.x = 163.591878
-	begin.z = 6745.798343
-	end.x = 163.058291
-	end.z = 6771.784263
+	arc_iangle = -0.7038028029
+	arc_fangle = -1.648850798
+	begin.x = 163.591522
+	begin.z = 6745.791223
+	end.x = 163.057936
+	end.z = 6771.777114
 end segment
 
 segment 116
@@ -1648,12 +1648,12 @@ segment 116
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1244.971394
-	arc_iangle = -1.648852614
-	arc_fangle = -1.970902028
-	begin.x = 163.073248
-	begin.z = 6771.784566
-	end.x = 162.852237
-	end.z = 6778.778829
+	arc_iangle = -1.648850798
+	arc_fangle = -1.970899858
+	begin.x = 163.072893
+	begin.z = 6771.777417
+	end.x = 162.851883
+	end.z = 6778.771672
 end segment
 
 segment 117
@@ -1661,12 +1661,12 @@ segment 117
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -1.970902028
-	arc_fangle = -17.48355169
-	begin.x = 162.852519
-	begin.z = 6778.778838
-	end.x = 108.126300
-	end.z = 7098.026880
+	arc_iangle = -1.970899858
+	arc_fangle = -17.48353244
+	begin.x = 162.852164
+	begin.z = 6778.771681
+	end.x = 108.126065
+	end.z = 7098.019384
 end segment
 
 segment 118
@@ -1674,12 +1674,12 @@ segment 118
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1426.280046
-	arc_iangle = -17.48355169
-	arc_fangle = -18.52767641
-	begin.x = 108.126300
-	begin.z = 7098.026880
-	end.x = 100.092114
-	end.z = 7122.745319
+	arc_iangle = -17.48353244
+	arc_fangle = -18.52765601
+	begin.x = 108.126065
+	begin.z = 7098.019384
+	end.x = 100.091897
+	end.z = 7122.737799
 end segment
 
 segment 119
@@ -1687,12 +1687,12 @@ segment 119
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2298.823416
-	arc_iangle = -18.52767641
-	arc_fangle = -19.17549228
-	begin.x = 100.077889
-	begin.z = 7122.740691
-	end.x = 91.679554
-	end.z = 7147.338026
+	arc_iangle = -18.52765601
+	arc_fangle = -19.17547117
+	begin.x = 100.077672
+	begin.z = 7122.733171
+	end.x = 91.679355
+	end.z = 7147.330481
 end segment
 
 segment 120
@@ -1700,12 +1700,12 @@ segment 120
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5921.211908
-	arc_iangle = -19.17549228
-	arc_fangle = -19.42699727
-	begin.x = 91.665398
-	begin.z = 7147.333188
-	end.x = 83.074244
-	end.z = 7171.863966
+	arc_iangle = -19.17547117
+	arc_fangle = -19.42697588
+	begin.x = 91.665199
+	begin.z = 7147.325643
+	end.x = 83.074063
+	end.z = 7171.856398
 end segment
 
 segment 121
@@ -1713,12 +1713,12 @@ segment 121
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 10284.21017
-	arc_iangle = -19.42699727
-	arc_fangle = -19.28219137
-	begin.x = 83.060126
-	begin.z = 7171.859017
-	end.x = 74.446129
-	end.z = 7196.381799
+	arc_iangle = -19.42697588
+	arc_fangle = -19.28217014
+	begin.x = 83.059945
+	begin.z = 7171.851449
+	end.x = 74.445967
+	end.z = 7196.374207
 end segment
 
 segment 122
@@ -1726,12 +1726,12 @@ segment 122
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2752.112553
-	arc_iangle = -19.28219137
-	arc_fangle = -18.74107458
-	begin.x = 74.432016
-	begin.z = 7196.376837
-	end.x = 65.964991
-	end.z = 7220.950655
+	arc_iangle = -19.28217014
+	arc_fangle = -18.74105395
+	begin.x = 74.431854
+	begin.z = 7196.369245
+	end.x = 65.964847
+	end.z = 7220.943039
 end segment
 
 segment 123
@@ -1739,12 +1739,12 @@ segment 123
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1588.61778
-	arc_iangle = -18.74107458
-	arc_fangle = -17.80364691
-	begin.x = 65.950849
-	begin.z = 7220.945778
-	end.x = 57.801649
-	end.z = 7245.626612
+	arc_iangle = -18.74105395
+	arc_fangle = -17.80362731
+	begin.x = 65.950705
+	begin.z = 7220.938162
+	end.x = 57.801523
+	end.z = 7245.618971
 end segment
 
 segment 124
@@ -1752,12 +1752,12 @@ segment 124
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1252.572001
-	arc_iangle = -17.80364691
-	arc_fangle = -17.48355169
-	begin.x = 57.787445
-	begin.z = 7245.621917
-	end.x = 55.666460
-	end.z = 7252.290499
+	arc_iangle = -17.80362731
+	arc_fangle = -17.48353244
+	begin.x = 57.787319
+	begin.z = 7245.614277
+	end.x = 55.666339
+	end.z = 7252.282852
 end segment
 
 segment 125
@@ -1765,12 +1765,12 @@ segment 125
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1199.999931
-	arc_iangle = -17.48355169
-	arc_fangle = -1.970902028
-	begin.x = 55.666187
-	begin.z = 7252.290412
-	end.x = 0.939969
-	end.z = 7571.538455
+	arc_iangle = -17.48353244
+	arc_fangle = -1.970899858
+	begin.x = 55.666066
+	begin.z = 7252.282766
+	end.x = 0.939967
+	end.z = 7571.530469
 end segment
 
 segment 126
@@ -1778,12 +1778,12 @@ segment 126
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 1416.076217
-	arc_iangle = -1.970902028
-	arc_fangle = -0.9192536526
-	begin.x = 0.939969
-	begin.z = 7571.538455
+	arc_iangle = -1.970899858
+	arc_fangle = -0.9192526406
+	begin.x = 0.939967
+	begin.z = 7571.530469
 	end.x = 0.284501
-	end.z = 7597.521515
+	end.z = 7597.513501
 end segment
 
 segment 127
@@ -1791,12 +1791,12 @@ segment 127
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 2272.09291
-	arc_iangle = -0.9192536526
-	arc_fangle = -0.2638164182
-	begin.x = 0.299435
-	begin.z = 7597.521888
-	end.x = 0.031097
-	end.z = 7623.512054
+	arc_iangle = -0.9192526406
+	arc_fangle = -0.2638161277
+	begin.x = 0.299434
+	begin.z = 7597.513873
+	end.x = 0.031096
+	end.z = 7623.504010
 end segment
 
 segment 128
@@ -1804,12 +1804,12 @@ segment 128
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 5747.058615
-	arc_iangle = -0.2638164182
-	arc_fangle = -0.004690069656
+	arc_iangle = -0.2638161277
+	arc_fangle = -0.004690064493
 	begin.x = 0.046055
-	begin.z = 7623.512204
+	begin.z = 7623.504161
 	end.x = -0.014847
-	end.z = 7649.503803
+	end.z = 7649.495731
 end segment
 
 segment 129
@@ -1817,12 +1817,12 @@ segment 129
 	position_taper = TAPER_ARC
 	arc_type = ARC_FREE
 	arc_radius = 48850
-	arc_iangle = -0.004690069656
+	arc_iangle = -0.004690064493
 	arc_fangle = 0
 	begin.x = 0.000113
-	begin.z = 7649.503834
+	begin.z = 7649.495762
 	end.x = -0.000051
-	end.z = 7653.502556
+	end.z = 7653.494480
 end segment
 
 segment 130
@@ -1830,7 +1830,7 @@ segment 130
 	begin.x = -17.000000
 	begin.z = 0.000000
 	end.x = -17.000000
-	end.z = 7653.502556
+	end.z = 7653.494480
 end segment
 
 pathway 1

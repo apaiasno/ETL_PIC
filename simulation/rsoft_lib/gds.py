@@ -12,7 +12,7 @@ GDS output
 GDS input
     read_gds_shapes, gds_waveguides
 GDS -> .ind
-    gds_to_ind, and the fitting of a centre line with lines and arcs tangent to z (_fit_primitives and helpers)
+    gds_to_ind, and the fitting of a center line with lines and arcs tangent to z (_fit_primitives and helpers)
 '''
 
 
@@ -33,7 +33,7 @@ from .geometry import path_list
 
 
 def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=False):
-    ''' Write waveguide outlines (centre line +- width/2) to a GDSII file.
+    ''' Write waveguide outlines (center line +- width/2) to a GDSII file.
 
     The GDS has x as the lateral axis and y as the propagation axis, in um on a 1 nm grid. Long paths are split into
     polygons of at most 4000 points per side (GDSII allows 8191). Every polygon is tagged (property 1) with its path number,
@@ -44,7 +44,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
     filename : str or Path
         GDS file to write
     x, z : ndarray or list of ndarray
-        Lateral and propagation positions of the centre lines, in um: one path (1D), several (2D, one row per path,
+        Lateral and propagation positions of the center lines, in um: one path (1D), several (2D, one row per path,
         NaN-padded at the end if they differ in length), or a list of 1D arrays
     phi : ndarray, list or None
         Tangent angle from z, in rad (None: computed from x and z)
@@ -82,7 +82,7 @@ def save_gds(filename, x, z, phi, width, layer=1, cell_name="EULER_SBEND", plot=
     out = [rec(0x00, 0x02, struct.pack(">h", 600)), rec(0x01, 0x02, bytes(24)),
            rec(0x02, 0x06, b"LIB"), rec(0x03, 0x05, real8(1e-3) + real8(1e-9)),
            rec(0x05, 0x02, bytes(24)), rec(0x06, 0x06, cell_name.encode())]
-    step = 4000                                     # keep each polygon under GDSII's 8191-point limit
+    step = 4094                                     # keep each polygon within GDSII's 8191-point limit (2 * 4095 + 1)
     rounding = 0.0
     for k, (px, pz, pphi, w) in enumerate(paths):
         nx_, nz_ = np.cos(pphi), -np.sin(pphi)      # normal to the path
@@ -177,7 +177,7 @@ def read_gds_shapes(gds_path):
 
 
 def _outline_to_centerline(poly):
-    ''' Centre line and width of a waveguide outline polygon.
+    ''' Center line and width of a waveguide outline polygon.
 
     The outline is the left side forward then the right side backward (as save_gds writes it), or a rectangle or trapezoid
     with any starting corner.
@@ -190,7 +190,7 @@ def _outline_to_centerline(poly):
     Returns
     -------
     result : tuple or None
-        (centre line (N, 2), width (N,)), in um; None if the polygon is not such an outline
+        (center line (N, 2), width (N,)), in um; None if the polygon is not such an outline
     '''
     P = poly[:-1] if np.allclose(poly[0], poly[-1]) else poly
     M = len(P)
@@ -221,7 +221,7 @@ def _outline_to_centerline(poly):
 
 
 def gds_waveguides(gds_path, layer=None, swap=False, default_width=3.4):
-    ''' Waveguides of a GDS as centre lines and widths, each running toward +z.
+    ''' Waveguides of a GDS as center lines and widths, each running toward +z.
 
     Polygons tagged with a path number (as save_gds writes them) are grouped by it, in the order of the paths; other
     polygons are joined when one ends where the next begins. Polygons that are not waveguide outlines are skipped, with a
@@ -241,7 +241,7 @@ def gds_waveguides(gds_path, layer=None, swap=False, default_width=3.4):
     Returns
     -------
     guides : list of tuple
-        (centre line (N, 2) as (x, z), width (N,), reversed) per waveguide, in um; reversed says the path ran toward -z in
+        (center line (N, 2) as (x, z), width (N,), reversed) per waveguide, in um; reversed says the path ran toward -z in
         the GDS and was flipped
 
     Raises
@@ -334,7 +334,7 @@ def _circle_fit(Q):
     Returns
     -------
     center : ndarray
-        Centre (2,)
+        Center (2,)
     radius : float
         Radius
     '''
@@ -379,7 +379,7 @@ def _ztangent_circle(T, E):
     Returns
     -------
     circle : tuple or None
-        (centre, radius); None if E lies straight ahead of T
+        (center, radius); None if E lies straight ahead of T
     '''
     dx = E[0] - T[0]
     if abs(dx) < 1e-9:
@@ -396,7 +396,7 @@ def _arc_headings(A, B, C):
     A, B : ndarray
         Start and end points of the arc, (x, z)
     C : ndarray
-        Centre of the arc
+        Center of the arc
 
     Returns
     -------
@@ -414,9 +414,9 @@ def _arc_headings(A, B, C):
 
 
 def _fit_primitives(P, w, tol=1e-3, arcs=True, arc_tol=5e-3, base=20, kappa_straight=2.5e-5):
-    ''' Split a centre line into straight lines, circular arcs and, where neither fits, polyline pieces.
+    ''' Split a center line into straight lines, circular arcs and, where neither fits, polyline pieces.
 
-    The centre line is classified by its local curvature into straight, left- and right-turning runs; short runs are
+    The center line is classified by its local curvature into straight, left- and right-turning runs; short runs are
     merged. An arc is recognized only if it is tangent to the z direction at one end (what RSoft's arc_iangle = 0 draws), as
     in circular S-bends. Junctions between a line and an arc, or between two arcs of opposite curvature, are moved to the
     exact tangent point so that the path stays smooth.
@@ -424,19 +424,19 @@ def _fit_primitives(P, w, tol=1e-3, arcs=True, arc_tol=5e-3, base=20, kappa_stra
     Parameters
     ----------
     P : ndarray
-        Centre line (N, 2) of (x, z), in um
+        Center line (N, 2) of (x, z), in um
     w : ndarray
         Width at every point, in um
     tol : float
-        Largest distance between a polyline piece and the centre line, in um
+        Largest distance between a polyline piece and the center line, in um
     arcs : bool
         Look for lines and arcs (False: the whole path is one polyline piece)
     arc_tol : float
-        Largest distance between the centre line and a fitted line or arc, in um
+        Largest distance between the center line and a fitted line or arc, in um
     base : int
         Half-width (in samples) of the window used for the local heading and curvature
     kappa_straight : float
-        Curvature below which the centre line counts as straight, in 1/um
+        Curvature below which the center line counts as straight, in 1/um
 
     Returns
     -------
@@ -637,9 +637,9 @@ def gds_to_ind(gds_path, ind_path, layer=None, swap=False, launch_files=None, mo
                arcs=True, arc_tol=5e-3, max_segments=None, validate=True, orientation="z"):
     ''' Write a BeamPROP .ind file from the waveguides of a GDS (for example one written by save_gds).
 
-    Each waveguide becomes a pathway with a launch field centred on its start (symbol Launch_filename_k) and a power and a
+    Each waveguide becomes a pathway with a launch field centered on its start (symbol Launch_filename_k) and a power and a
     phase monitor (symbol Monitor_filename_k). Lines and circular arcs tangent to z at one end (as in circular S-bends)
-    become exact RSoft segments; anything else becomes straight chords within tol of the centre line, which adds corner
+    become exact RSoft segments; anything else becomes straight chords within tol of the center line, which adds corner
     loss (estimated, with a warning above 0.005 dB). For curves such as Euler bends, Circuit.add_path (arcs at any heading)
     is the better route. The numerical settings are those of Circuit.write.
 
@@ -664,7 +664,7 @@ def gds_to_ind(gds_path, ind_path, layer=None, swap=False, launch_files=None, mo
     Padding, PML_width, Contrast, Grid_Size, Grid_Edge, Step_z, pade_order, wavelength
         Numerical settings (see Circuit.write)
     tol : float
-        Largest distance between the chords and the centre line, in um
+        Largest distance between the chords and the center line, in um
     core_material, cladding_material : str or None
         Material names (None: CORE_MATERIAL, CLADDING_MATERIAL of rsoft_lib.circuit)
     write_materials : bool
@@ -672,7 +672,7 @@ def gds_to_ind(gds_path, ind_path, layer=None, swap=False, launch_files=None, mo
     arcs : bool
         Write straight lines and z-tangent circular arcs as RSoft segments (False: chords only)
     arc_tol : float
-        Largest distance between the centre line and a fitted line or arc, in um
+        Largest distance between the center line and a fitted line or arc, in um
     max_segments : int or None
         Most segments allowed in a pathway (None: MAX_PATHWAY_SEGMENTS)
     validate : bool
@@ -737,3 +737,69 @@ def gds_to_ind(gds_path, ind_path, layer=None, swap=False, launch_files=None, mo
                      write_materials, launch_files, monitor_files)
     _write_ind(ind_path, text, validate)
     return dict(pathways=pathways, xmin=float(xmin), xmax=float(xmax), n_segments=n_seg, width=width)
+
+def resample_path(x, z, phi, max_turn=0.05, tol=5e-4, w=None):
+    ''' Pick, from a finely sampled center line, the fewest points whose chords follow it.
+
+    Consecutive kept points turn by at most max_turn degrees, and every sample between them lies within tol of their
+    chord, so a straight stretch keeps only its ends. With a width w along the path, the width between kept points also
+    stays within 2 * tol of its linear interpolation, so each edge follows a taper within tol. Both ends of the path are
+    always kept.
+
+    Parameters
+    ----------
+    x, z, phi : ndarray
+        The center line, finely sampled (e.g. every 0.2 um), and its heading (rad)
+    max_turn : float
+        Largest turn between kept points, in degrees
+    tol : float
+        Largest distance between a sample and the chord of the kept points around it, in um
+    w : ndarray or None
+        Width at each sample, in um (None: constant)
+
+    Returns
+    -------
+    keep : ndarray of int
+        Indices of the kept points, in order
+    info : dict
+        max_turn_deg (the largest turn between kept points) and max_deviation (the largest distance of a sample from its
+        chord, um)
+    '''
+    x, z, phi = (np.asarray(v, float) for v in (x, z, phi))
+    n = len(x)
+    turn = np.r_[0.0, np.cumsum(np.abs(np.diff(np.unwrap(phi))))]
+    lim = np.radians(max_turn)
+
+    w = None if w is None else np.asarray(w, float)
+
+    def deviation(i, j):
+        if j <= i + 1:
+            return 0.0
+        dx, dz = x[j] - x[i], z[j] - z[i]
+        L = np.hypot(dx, dz)
+        d = float(np.abs((x[i + 1:j] - x[i]) * dz - (z[i + 1:j] - z[i]) * dx).max() / max(L, 1e-15))
+        if w is not None:                                           # each edge moves by half the width error
+            f = np.arange(1, j - i) / (j - i)
+            d = max(d, float(np.abs(w[i + 1:j] - (w[i] + (w[j] - w[i]) * f)).max()) / 2)
+        return d
+
+    keep, i, worst_turn, worst_dev = [0], 0, 0.0, 0.0
+    while i < n - 1:
+        lo, hi = i + 1, n - 1
+        if not (turn[hi] - turn[i] <= lim + 1e-15 and deviation(i, hi) <= tol):
+            hi = i + 1 + int(np.searchsorted(turn[i + 1:], turn[i] + lim + 1e-15, side="right")) - 1   # last point within the turn
+            hi = max(min(hi, n - 1), i + 1)
+            while hi > i + 1 and deviation(i, hi) > tol:                    # shorten the chord until it follows the curve
+                lo2, hi2 = i + 1, hi
+                while hi2 - lo2 > 1:
+                    mid = (lo2 + hi2) // 2
+                    if deviation(i, mid) <= tol:
+                        lo2 = mid
+                    else:
+                        hi2 = mid
+                hi = lo2
+        worst_turn = max(worst_turn, turn[hi] - turn[i])
+        worst_dev = max(worst_dev, deviation(i, hi))
+        keep.append(hi)
+        i = hi
+    return np.array(keep), dict(max_turn_deg=float(np.degrees(worst_turn)), max_deviation=float(worst_dev))
