@@ -1,6 +1,6 @@
 
 BendLength = 418.1
-BendOffset = 25.4+Tol
+BendOffset = 25.4
 Contrast = 1.02
 Gap = 2
 Grid_Edge = 0.5
@@ -69,6 +69,7 @@ launch_align_file = 1
 launch_file = $Mode_filename
 launch_file_explicit = 1
 launch_normalization = 2
+launch_pathway = 2
 launch_position_z = 0
 launch_tilt = 1
 monitor_file_explicit = 1
@@ -293,7 +294,7 @@ segment 10
 	extended = 1
 	width_taper = TAPER_USER_1
 	position_taper = TAPER_LINEAR
-	begin.x = -(Gap+width)
+	begin.x = -(Gap+width)+Tol
 	begin.z = -TaperLengthIn
 	end.x = -(WidthIn-width)/2 rel begin segment 10
 	end.y = 0 rel begin segment 3
@@ -315,7 +316,7 @@ segment 12
 	extended = 1
 	width_taper = TAPER_USER_1
 	position_taper = TAPER_LINEAR
-	begin.x = Gap+width
+	begin.x = Gap+width-Tol
 	begin.z = -TaperLengthIn
 	end.x = -(width-WidthIn)/2 rel begin segment 12
 	end.y = 0 rel begin segment 4
@@ -3807,7 +3808,7 @@ end monitor
 
 
 launch_field 1
-	launch_pathway = 1
+	launch_pathway = 2
 	launch_type = LAUNCH_WGMODE
 	launch_tilt = 1
 	launch_normalization = 2
@@ -3822,6 +3823,7 @@ launch_field 2
 	launch_tilt = 1
 	launch_normalization = 2
 	launch_align_file = 1
+	launch_power = 0
 	launch_phase = Phase
 end launch_field
 
@@ -3834,7 +3836,7 @@ RSScanOptFormat1
 [MODE] 
 SCAN
 
-PREFIX TaperedTricoupler_2p55to4p7_L400_Tol_phase_wvl
+PREFIX TaperedTricoupler_2p55to4p7_L400_Tol_wvl
 PREFIX_STYLE 0
 CLUSTER 0 0 0 0 1 ""
 USERSIM_CALLSTYLE 0 0
@@ -3858,11 +3860,11 @@ CONVERGENCE DEFAULT  1.0e-7
 
 [INDEPENDENT_VARIABLES_SCAN]
 IV_Declarations
-SYMTAB_SCALAR free_space_wavelength Y :  IV_LINEAR_STEPS : 1.480 : 1.620 : 0.07 : 3 :  :  :
+SYMTAB_SCALAR free_space_wavelength Y :  IV_LINEAR_INCR : 1.480 : 1.620 : 0.01 : 15 :  :  :
 SYMTAB_SCALAR TricouplerCoupleLength N :  IV_LINEAR_INCR : 800 : 1.5e+03 : 25 : 29 :  :  :
 SYMTAB_SCALAR WidthOut N :  IV_LINEAR_INCR : 3.4 : 5 : 0.1 : 17 :  :  :
 SYMTAB_SCALAR WidthIn N :  IV_LINEAR_INCR : 2 : 3.4 : 0.1 : 15 :  :  :
-SYMTAB_SCALAR Phase Y :  IV_LINEAR_INCR : 0 : 180 : 90 : 3 :  :  :
+SYMTAB_SCALAR Phase N :  IV_LINEAR_INCR : 0 : 180 : 15 : 13 :  :  :
 
 [INDEPENDENT_VARIABLES_OPT]
 IV_Declarations
